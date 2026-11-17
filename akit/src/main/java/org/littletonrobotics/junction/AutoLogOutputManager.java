@@ -23,6 +23,7 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.units.Measure;
+import org.wpilib.units.Unit;
 import org.wpilib.util.WPISerializable;
 import org.wpilib.util.struct.StructSerializable;
 
@@ -486,6 +487,17 @@ public class AutoLogOutputManager {
               names[i] = enumValue[i].name();
             }
             Logger.recordOutput(key, names);
+          }
+        });
+      } else if (Measure.class.isAssignableFrom(componentType)) {
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) {
+            // Casts the array of measures to Measure<Unit> to be able to fit into the Measure<U
+            // extends Unit> signature.
+            @SuppressWarnings("unchecked")
+            Measure<Unit>[] measures = (Measure<Unit>[]) value;
+            Logger.recordOutputMeasures(key, measures);
           }
         });
       } else if (componentType.isRecord()) {
