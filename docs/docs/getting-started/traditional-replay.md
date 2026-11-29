@@ -34,7 +34,7 @@ Logger.setReplaySource(new WPILOGReader(logPath));
 ```java
 // The addPathSuffix function generates a new filename by adding the suffix.
 // If running replay repeatedly, a numeric index is added to the filename instead.
-Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
+Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")).withNoCompression());
 ```
 
 - Optionally, the robot program can be configured to run faster than real-time. This allows log replay to complete faster than the duration of the original log file and **does not affect the accuracy of log replay**.
