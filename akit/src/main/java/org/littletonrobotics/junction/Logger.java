@@ -41,6 +41,8 @@ import us.hebi.quickbuf.ProtoMessage;
 /** Central class for recording and replaying log data. */
 public class Logger {
   private static final int receiverQueueCapacity = 2000; // 10s at 200Hz
+  private static final int receiverQueueWarningThreshold = (int) (receiverQueueCapacity * 0.2);
+  private static final double receiverQueueWarningRiseTime = 3.0;
   private static final double receiverQueueAlertMinTime = 30.0;
 
   private static boolean running = false;
@@ -62,12 +64,20 @@ public class Logger {
   private static final ReceiverThread receiverThread = new ReceiverThread(receiverQueue);
   private static boolean receiverQueueFault = false;
   private static double lastReceiverQueueFault = Double.NEGATIVE_INFINITY;
+  private static double receiverQueueWarningStart = Double.POSITIVE_INFINITY;
+  private static double lastReceiverQueueWarning = Double.NEGATIVE_INFINITY;
   private static final Alert receiverQueueAlert =
       new Alert(
           "AdvantageKit",
           "receiver-queue",
-          "Log data receivers are not keeping up, some AdvantageKit data will be lost.",
+          "Log data receivers are not keeping up, some AdvantageKit data will be lost. If logging with compression, consider lowering the preset or disabling compression.",
           Level.MEDIUM);
+  private static final Alert receiverQueueWarningAlert =
+      new Alert(
+          "AdvantageKit",
+          "receiver-queue-warning",
+          "Log data receivers are falling behind. If logging with compression, consider lowering the preset or disabling compression.",
+          Level.LOW);
 
   private Logger() {}
 
@@ -391,8 +401,7 @@ public class Logger {
       if (!hasReplaySource() && vendorLogCaptureDirectory != null) {
         VendorLogCapture.periodic(
             entry,
-            receiverQueue.remainingCapacity() > receiverQueueCapacity * 0.8
-                && !receiverThread.getFileFault());
+            receiverQueue.size() < receiverQueueWarningThreshold && !receiverThread.getFileFault());
       }
       long consoleCaptureStart = RobotController.getMonotonicTime();
       if (enableConsole) {
@@ -447,15 +456,36 @@ public class Logger {
         receiverQueueFault = false;
       } catch (IllegalStateException exception) {
         receiverQueueFault = true;
-        lastReceiverQueueFault = Timer.getMonotonicTimestamp();
         DriverStationErrors.reportError(
             "[AdvantageKit] Capacity of receiver queue exceeded, some data will be lost. If logging with compression, consider lowering the preset or disabling compression.",
             false);
       } catch (InterruptedException e) {
         e.printStackTrace();
       }
-      receiverQueueAlert.set(
-          (Timer.getMonotonicTimestamp() - lastReceiverQueueFault) < receiverQueueAlertMinTime);
+
+      // Update receiver queue alerts
+      if (!hasReplaySource()) {
+        double now = Timer.getMonotonicTimestamp();
+        if (receiverQueueFault) {
+          lastReceiverQueueFault = now;
+        }
+        if (receiverQueue.size() >= receiverQueueWarningThreshold) {
+          if (receiverQueueWarningStart == Double.POSITIVE_INFINITY) {
+            receiverQueueWarningStart = now;
+          }
+          if ((now - receiverQueueWarningStart) >= receiverQueueWarningRiseTime) {
+            lastReceiverQueueWarning = now;
+          }
+        } else {
+          receiverQueueWarningStart = Double.POSITIVE_INFINITY;
+        }
+
+        boolean faultAlertActive = (now - lastReceiverQueueFault) < receiverQueueAlertMinTime;
+        boolean warningAlertActive =
+            !faultAlertActive && (now - lastReceiverQueueWarning) < receiverQueueAlertMinTime;
+        receiverQueueAlert.set(faultAlertActive);
+        receiverQueueWarningAlert.set(warningAlertActive);
+      }
     }
   }
 
