@@ -1616,6 +1616,9 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CoreInputs FLATBUFFERS_FINAL_CLASS {
   org::littletonrobotics::conduit::schema::DSData ds_;
   org::littletonrobotics::conduit::schema::PDPData pdp_;
   org::littletonrobotics::conduit::schema::SystemData sys_;
+  int64_t alerts_generation_;
+  int32_t alerts_buffer_version_;
+  int32_t alerts_buffer_size_;
 
  public:
   static const ::flatbuffers::TypeTable *MiniReflectTypeTable() {
@@ -1625,13 +1628,19 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CoreInputs FLATBUFFERS_FINAL_CLASS {
       : timestamp_(0),
         ds_(),
         pdp_(),
-        sys_() {
+        sys_(),
+        alerts_generation_(0),
+        alerts_buffer_version_(0),
+        alerts_buffer_size_(0) {
   }
-  CoreInputs(int64_t _timestamp, const org::littletonrobotics::conduit::schema::DSData &_ds, const org::littletonrobotics::conduit::schema::PDPData &_pdp, const org::littletonrobotics::conduit::schema::SystemData &_sys)
+  CoreInputs(int64_t _timestamp, const org::littletonrobotics::conduit::schema::DSData &_ds, const org::littletonrobotics::conduit::schema::PDPData &_pdp, const org::littletonrobotics::conduit::schema::SystemData &_sys, int64_t _alerts_generation, int32_t _alerts_buffer_version, int32_t _alerts_buffer_size)
       : timestamp_(::flatbuffers::EndianScalar(_timestamp)),
         ds_(_ds),
         pdp_(_pdp),
-        sys_(_sys) {
+        sys_(_sys),
+        alerts_generation_(::flatbuffers::EndianScalar(_alerts_generation)),
+        alerts_buffer_version_(::flatbuffers::EndianScalar(_alerts_buffer_version)),
+        alerts_buffer_size_(::flatbuffers::EndianScalar(_alerts_buffer_size)) {
   }
   int64_t timestamp() const {
     return ::flatbuffers::EndianScalar(timestamp_);
@@ -1657,15 +1666,36 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CoreInputs FLATBUFFERS_FINAL_CLASS {
   org::littletonrobotics::conduit::schema::SystemData &mutable_sys() {
     return sys_;
   }
+  int64_t alerts_generation() const {
+    return ::flatbuffers::EndianScalar(alerts_generation_);
+  }
+  void mutate_alerts_generation(int64_t _alerts_generation) {
+    ::flatbuffers::WriteScalar(&alerts_generation_, _alerts_generation);
+  }
+  int32_t alerts_buffer_version() const {
+    return ::flatbuffers::EndianScalar(alerts_buffer_version_);
+  }
+  void mutate_alerts_buffer_version(int32_t _alerts_buffer_version) {
+    ::flatbuffers::WriteScalar(&alerts_buffer_version_, _alerts_buffer_version);
+  }
+  int32_t alerts_buffer_size() const {
+    return ::flatbuffers::EndianScalar(alerts_buffer_size_);
+  }
+  void mutate_alerts_buffer_size(int32_t _alerts_buffer_size) {
+    ::flatbuffers::WriteScalar(&alerts_buffer_size_, _alerts_buffer_size);
+  }
 };
-FLATBUFFERS_STRUCT_END(CoreInputs, 4344);
+FLATBUFFERS_STRUCT_END(CoreInputs, 4360);
 
 inline bool operator==(const CoreInputs &lhs, const CoreInputs &rhs) {
   return
       (lhs.timestamp() == rhs.timestamp()) &&
       (lhs.ds() == rhs.ds()) &&
       (lhs.pdp() == rhs.pdp()) &&
-      (lhs.sys() == rhs.sys());
+      (lhs.sys() == rhs.sys()) &&
+      (lhs.alerts_generation() == rhs.alerts_generation()) &&
+      (lhs.alerts_buffer_version() == rhs.alerts_buffer_version()) &&
+      (lhs.alerts_buffer_size() == rhs.alerts_buffer_size());
 }
 
 inline bool operator!=(const CoreInputs &lhs, const CoreInputs &rhs) {
@@ -2049,22 +2079,28 @@ inline const ::flatbuffers::TypeTable *CoreInputsTypeTable() {
     { ::flatbuffers::ET_LONG, 0, -1 },
     { ::flatbuffers::ET_SEQUENCE, 0, 0 },
     { ::flatbuffers::ET_SEQUENCE, 0, 1 },
-    { ::flatbuffers::ET_SEQUENCE, 0, 2 }
+    { ::flatbuffers::ET_SEQUENCE, 0, 2 },
+    { ::flatbuffers::ET_LONG, 0, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 }
   };
   static const ::flatbuffers::TypeFunction type_refs[] = {
     org::littletonrobotics::conduit::schema::DSDataTypeTable,
     org::littletonrobotics::conduit::schema::PDPDataTypeTable,
     org::littletonrobotics::conduit::schema::SystemDataTypeTable
   };
-  static const int64_t values[] = { 0, 8, 2712, 2968, 4344 };
+  static const int64_t values[] = { 0, 8, 2712, 2968, 4344, 4352, 4356, 4360 };
   static const char * const names[] = {
     "timestamp",
     "ds",
     "pdp",
-    "sys"
+    "sys",
+    "alerts_generation",
+    "alerts_buffer_version",
+    "alerts_buffer_size"
   };
   static const ::flatbuffers::TypeTable tt = {
-    ::flatbuffers::ST_STRUCT, 4, type_codes, type_refs, nullptr, values, names
+    ::flatbuffers::ST_STRUCT, 7, type_codes, type_refs, nullptr, values, names
   };
   return &tt;
 }

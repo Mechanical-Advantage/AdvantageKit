@@ -20,6 +20,17 @@ Java_org_littletonrobotics_conduit_ConduitJni_getBuffer(JNIEnv* env,
 			akit::conduit::wpilibio::BUF_SIZE);
 }
 
+JNIEXPORT jobject JNICALL
+Java_org_littletonrobotics_conduit_ConduitJni_getAlertBuffer(JNIEnv* env,
+		jclass clazz) {
+	void* buf = akit::conduit::wpilibio::get_alert_buffer();
+	size_t cap = akit::conduit::wpilibio::get_alert_buffer_capacity();
+	if (buf == nullptr || cap == 0) {
+		return nullptr;
+	}
+	return env->NewDirectByteBuffer(buf, static_cast<jlong>(cap));
+}
+
 JNIEXPORT void JNICALL Java_org_littletonrobotics_conduit_ConduitJni_capture(
 		JNIEnv* env, jclass clazz) {
 	akit::conduit::wpilibio::capture_data();

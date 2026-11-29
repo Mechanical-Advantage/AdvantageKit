@@ -28,6 +28,10 @@ void make_buffer();
 // Captures data into the shared buffer
 void capture_data();
 
+// Returns the shared buffer for serialized alert changes
+void* get_alert_buffer();
+size_t get_alert_buffer_capacity();
+
 void configurePDP(JNIEnv *env, jint busId, jint moduleNumber, jint type);
 
 }  // namespace wpilibio

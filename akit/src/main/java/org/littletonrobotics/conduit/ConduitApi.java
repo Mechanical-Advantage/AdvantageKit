@@ -50,6 +50,8 @@ public class ConduitApi {
   private final PDPData pdp;
   private final SystemData sys;
   private final Joystick[] joysticks = new Joystick[NUM_JOYSTICKS];
+  private ByteBuffer alertBuffer = null;
+  private int lastAlertBufferVersion = 0;
 
   private ConduitApi() {
     ConduitJni.start();
@@ -470,6 +472,29 @@ public class ConduitApi {
 
   public Rotation2d getIMUGyroYawPortrait() {
     return new Rotation2d(sys.imuGyroYawPortrait());
+  }
+
+  public long getAlertsGeneration() {
+    return inputs.alertsGeneration();
+  }
+
+  public int getAlertsBufferSize() {
+    return inputs.alertsBufferSize();
+  }
+
+  public ByteBuffer getAlertBuffer() {
+    int version = inputs.alertsBufferVersion();
+    if (version == 0) {
+      return null;
+    }
+    if (alertBuffer == null || version != lastAlertBufferVersion) {
+      alertBuffer = ConduitJni.getAlertBuffer();
+      if (alertBuffer != null) {
+        alertBuffer.order(ByteOrder.LITTLE_ENDIAN);
+      }
+      lastAlertBufferVersion = version;
+    }
+    return alertBuffer;
   }
 
   private static int availableToCount(long available) {

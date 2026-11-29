@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <iostream>
 
+#include "conduit/alert_reader.h"
 #include "conduit/ds_reader.h"
 #include "conduit/pdp_reader.h"
 #include "conduit/system_reader.h"
@@ -33,6 +34,7 @@ schema::DSData *ds_view;
 schema::PDPData *pdp_view;
 schema::SystemData *sys_view;
 
+AlertReader alert_reader;
 DsReader ds_reader;
 PDPReader pdp_reader;
 SystemReader sys_reader;
@@ -57,6 +59,15 @@ void capture_data(void) {
 	ds_reader.read(ds_view);
 	pdp_reader.read(pdp_view);
 	sys_reader.read(sys_view);
+	alert_reader.read(corein_view);
+}
+
+void* get_alert_buffer() {
+	return alert_reader.get_buffer();
+}
+
+size_t get_alert_buffer_capacity() {
+	return alert_reader.get_buffer_capacity();
 }
 
 void configurePDP(JNIEnv *env, jint busId, jint moduleNumber, jint type) {

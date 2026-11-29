@@ -166,4 +166,7 @@ struct CoreInputs {
     ds:DSData;
     pdp:PDPData;
     sys:SystemData;
+    alerts_generation:int64;
+    alerts_buffer_version:int32;
+    alerts_buffer_size:int32;
 }

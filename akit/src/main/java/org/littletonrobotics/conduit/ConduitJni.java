@@ -18,6 +18,8 @@ class ConduitJni {
 
   public static native ByteBuffer getBuffer();
 
+  public static native ByteBuffer getAlertBuffer();
+
   public static native void capture();
 
   public static native void start();
