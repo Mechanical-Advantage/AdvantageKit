@@ -21,7 +21,7 @@ pluginManagement {
             wpilibHome = new File(homeRoot, wpilibYear)
         } else {
             def userFolder = System.getProperty("user.home")
-            def homeRoot = new File(userFolder, ".wpilib")
+            def homeRoot = new File(userFolder, "wpilib")
             wpilibHome = new File(homeRoot, wpilibYear)
         }
         def wpilibHomeMaven = new File(wpilibHome, 'maven')
