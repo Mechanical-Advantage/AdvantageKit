@@ -10,6 +10,7 @@ package org.littletonrobotics.junction;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /** Utility functions for managing log file paths. */
@@ -130,7 +131,18 @@ public class LogFileUtil {
    */
   public static String findReplayLogUser() {
     System.out.print("[AdvantageKit] Enter path to log file: ");
+    System.out.flush();
     Scanner scanner = new Scanner(System.in);
+    if (!scanner.hasNextLine()) {
+      scanner.close();
+      System.out.println();
+      throw new NoSuchElementException(
+          "Standard input is unavailable. Provide a log path via the "
+              + environmentVariable
+              + " environment variable, open a log in AdvantageScope, or add"
+              + " \"run { standardInput = System.in }\" to build.gradle when launching via"
+              + " \"./gradlew run\".");
+    }
     String filename = scanner.nextLine();
     scanner.close();
     return filename;
