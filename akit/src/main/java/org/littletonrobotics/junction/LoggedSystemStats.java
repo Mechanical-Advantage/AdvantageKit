@@ -10,6 +10,7 @@ package org.littletonrobotics.junction;
 import java.nio.ByteBuffer;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.littletonrobotics.conduit.ConduitApi;
 import org.littletonrobotics.conduit.schema.CANInfo;
 import org.littletonrobotics.conduit.schema.NetworkDirStatus;
@@ -23,6 +24,8 @@ import org.wpilib.system.WPILibVersion;
 class LoggedSystemStats {
   private static Set<String> lastNTRemoteIds = new HashSet<>();
   private static ByteBuffer ntIntBuffer = ByteBuffer.allocate(4);
+  private static final AtomicBoolean ntClientsDirty = new AtomicBoolean(true);
+  private static boolean ntConnectionListenerAdded = false;
 
   private LoggedSystemStats() {}
 
@@ -96,28 +99,35 @@ class LoggedSystemStats {
     table.put("IMU/GyroYaw/Landscape", conduit.getIMUGyroYawLandscape());
     table.put("IMU/GyroYaw/Portrait", conduit.getIMUGyroYawPortrait());
 
-    // Log NT client list
-    final var ntClientsTable = table.getSubtable("NTClients");
-    ConnectionInfo[] ntConnections = NetworkTableInstance.getDefault().getConnections();
-    Set<String> ntRemoteIds = new HashSet<>();
-
-    for (int i = 0; i < ntConnections.length; i++) {
-      lastNTRemoteIds.remove(ntConnections[i].remoteId);
-      ntRemoteIds.add(ntConnections[i].remoteId);
-      final var ntClientTable = ntClientsTable.getSubtable(ntConnections[i].remoteId);
-
-      ntClientTable.put("Connected", true);
-      ntClientTable.put("IPAddress", ntConnections[i].remoteIp);
-      ntClientTable.put("RemotePort", ntConnections[i].remotePort);
-      ntIntBuffer.rewind();
-      ntClientTable.put(
-          "ProtocolVersion", ntIntBuffer.putInt(ntConnections[i].protocolVersion).array());
+    // Log NT client list when connections change
+    if (!ntConnectionListenerAdded) {
+      NetworkTableInstance.getDefault()
+          .addConnectionListener(true, event -> ntClientsDirty.set(true));
+      ntConnectionListenerAdded = true;
     }
+    if (ntClientsDirty.getAndSet(false)) {
+      final var ntClientsTable = table.getSubtable("NTClients");
+      ConnectionInfo[] ntConnections = NetworkTableInstance.getDefault().getConnections();
+      Set<String> ntRemoteIds = new HashSet<>();
 
-    for (var remoteId : lastNTRemoteIds) {
-      ntClientsTable.put(remoteId + "/Connected", false);
+      for (int i = 0; i < ntConnections.length; i++) {
+        lastNTRemoteIds.remove(ntConnections[i].remoteId);
+        ntRemoteIds.add(ntConnections[i].remoteId);
+        final var ntClientTable = ntClientsTable.getSubtable(ntConnections[i].remoteId);
+
+        ntClientTable.put("Connected", true);
+        ntClientTable.put("IPAddress", ntConnections[i].remoteIp);
+        ntClientTable.put("RemotePort", ntConnections[i].remotePort);
+        ntIntBuffer.rewind();
+        ntClientTable.put(
+            "ProtocolVersion", ntIntBuffer.putInt(ntConnections[i].protocolVersion).array());
+      }
+
+      for (var remoteId : lastNTRemoteIds) {
+        ntClientsTable.put(remoteId + "/Connected", false);
+      }
+      lastNTRemoteIds = ntRemoteIds;
     }
-    lastNTRemoteIds = ntRemoteIds;
   }
 
   private static void logNetworkStatus(LogTable table, NetworkStatus status) {
