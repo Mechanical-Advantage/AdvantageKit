@@ -9,13 +9,12 @@
 
 # Constants
 WPILIB_VERSION="2027.0.0-alpha-7"
-PROJECTS=(kitbot_2026 diff_drive spark_swerve talonfx_swerve vision skeleton)
+PROJECTS=(kitbot_2026 spark_swerve talonfx_swerve vision skeleton)
 VENDORDEPS=(
-    "Studica PathplannerLib Phoenix5 Phoenix6 REVLib URCL WPILibNewCommands" # kitbot_2026
-    "Studica PathplannerLib Phoenix5 Phoenix6 REVLib URCL WPILibNewCommands" # diff_drive
-    "Studica PathplannerLib Phoenix6 REVLib URCL WPILibNewCommands" # spark_swerve
-    "Studica PathplannerLib Phoenix6 WPILibNewCommands" # talonfx_swerve
-    "photonlib WPILibNewCommands" # vision
+    "CommandsV2 PathplannerLib Phoenix5 Phoenix6 ReduxLib REVLib Studica" # kitbot_2026
+    "CommandsV2 PathplannerLib Phoenix6 ReduxLib REVLib Studica" # spark_swerve
+    "CommandsV2 PathplannerLib Phoenix6 ReduxLib Studica" # talonfx_swerve
+    "CommandsV2 LimelightLib photonlib" # vision
     "" # skeleton
 )
 
