@@ -15,7 +15,7 @@ AdvantageKit includes two swerve project templates with built-in support for adv
 - Step-by-step setup and tuning instructions with a prebuilt AdvantageScope layout
 - **Deterministic replay** with a **guarantee of accuracy**
 
-By default, the Spark version of the swerve template is configured for robots with **MAXSwerve modules, four NEO Vortex drive motors, four NEO 550 turn motors, four duty cycle absolute encoders, and a NavX or Pigeon 2 gyro**. See the [TalonFX(S) Swerve Template](talonfx-swerve-template.md) for swerve robots using Talon FX.
+By default, the Spark version of the swerve template is configured for robots with **MAXSwerve modules, four NEO Vortex drive motors, four NEO 550 turn motors, four duty cycle absolute encoders, and the Systemcore onboard IMU** (with included implementations for a Pigeon 2, NavX 3, or Canandgyro). See the [TalonFX(S) Swerve Template](talonfx-swerve-template.md) for swerve robots using Talon FX.
 
 :::info
 The AdvantageKit swerve templates are **open-source** and **fully customizable**:
@@ -38,39 +38,37 @@ The swerve project folder includes a predefined AdvantageScope layout with tabs 
 
 3. If not already available, download and install [Git](https://git-scm.com/downloads).
 
-4. If the project will run **only on the roboRIO 2**, uncomment lines 39-42 of `build.gradle`. These contain additional [garbage collection](https://www.geeksforgeeks.org/garbage-collection-java/) optimizations for the RIO 2 to improve performance.
+4. Navigate to `src/main/java/first/robot/subsystems/drive/DriveConstants.java` in the AdvantageKit project.
 
-5. Navigate to `src/main/java/frc/robot/subsystems/drive/DriveConstants.java` in the AdvantageKit project.
+5. Update the values of `driveMotorReduction`, `turnMotorReduction`, and `turnEncoderReduction` based on the robot's module type and configuration. This information can typically be found on the product page for the swerve module. These values represent reductions and should generally be greater than or equal to one (`turnEncoderReduction` is `1.0` for a 1:1 absolute encoder).
 
-6. Update the values of `driveMotorReduction` and `turnMotorReduction` based on the robot's module type and configuration. This information can typically be found on the product page for the swerve module. These values represent reductions and should generally be greater than one.
+6. Update the values of `trackWidth` and `wheelBase` based on the distance between the left-right and front-back modules (respectively).
 
-7. Update the values of `trackWidth` and `wheelBase` based on the distance between the left-right and front-back modules (respectively).
+7. Update the value of `wheelRadiusMeters` to the theoretical radius of each wheel. This value can be further refined as described in the "Tuning" section below.
 
-8. Update the value of `wheelRadiusMeters` to the theoretical radius of each wheel. This value can be further refined as described in the "Tuning" section below.
+8. Update the value of `maxSpeedMetersPerSec` to the theoretical max speed of the robot. This value can be further refined as described in the "Tuning" section below.
 
-9. Update the value of `maxSpeedMetersPerSec` to the theoretical max speed of the robot. This value can be further refined as described in the "Tuning" section below.
+9. By default, the project uses the Systemcore onboard IMU (`GyroIOSystemcore`). Verify that the `MountOrientation` in `GyroIOSystemcore.java` matches how the Systemcore is mounted on your robot. **If using an external gyro (Pigeon 2, NavX 3, or Canandgyro), set `gyroCanBus` and `gyroCanId` in `DriveConstants.java` and see the [customization](#customization) section below.**
 
-10. Set the value of `pigeonCanId` to the correct CAN ID of the Pigeon 2 (as configured using Tuner X). **If using a NavX instead of a Pigeon 2, see the [customization](#customization) section below.**
+10. For each module, set the values of `...CanBus`, `...DriveCanId`, and `...TurnCanId` to the correct CAN bus and CAN IDs of the drive Spark Flex and turn Spark Max (as configured in the REV Hardware Client).
 
-11. For each module, set the values of `...DriveMotorId` and `...TurnMotorId` to the correct CAN IDs of the drive Spark Flex and turn Spark Max (as configured in the REV Hardware Client).
+11. For each module, set the value of `...ZeroRotation` to `new Rotation2d(0.0)`.
 
-12. For each module, set the value of `...ZeroRotation` to `new Rotation2d(0.0)`.
+12. Deploy the project to the robot and connect using AdvantageScope.
 
-13. Deploy the project to the robot and connect using AdvantageScope.
-
-14. Check that there are no dashboard alerts or errors in the Driver Station console. If any errors appear, verify that CAN IDs, firmware versions, and configurations of all devices.
+13. Check that there are no dashboard alerts or errors in the Driver Station console. If any errors appear, verify the CAN buses, CAN IDs, firmware versions, and configurations of all devices.
 
 :::warning
-The project is configured to save log files when running on a real robot. **A FAT32 formatted USB stick must be connected to one of the roboRIO USB ports to save log files.**
+The project is configured to save log files when running on a real robot. **A FAT32 formatted USB stick must be connected to one of the Systemcore USB ports to save log files.**
 :::
 
-15. Manually rotate the turning position of each module such that the position in AdvantageScope (`/Drive/Module.../TurnPosition`) is **increasing**. The module should be rotating **counter-clockwise** as viewed from above the robot. Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `turnInverted`, `turnEncoderInverted`, or `turnMotorReduction`.
+14. Manually rotate the turning position of each module such that the position in AdvantageScope (`/Drive/Module.../TurnPosition`) is **increasing**. The module should be rotating **counter-clockwise** as viewed from above the robot. Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `turnInverted`, `turnEncoderInverted`, or `turnEncoderReduction`.
 
-16. Manually rotate each drive wheel and view the position in AdvantageScope (`/Drive/Module.../DrivePositionRad`). Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `driveMotorReduction`.
+15. Manually rotate each drive wheel and view the position in AdvantageScope (`/Drive/Module.../DrivePositionRad`). Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `driveMotorReduction`.
 
-17. Manually rotate each module to align it directly forward. **Verify using AdvantageScope that the drive position _increases_ when the wheel rotates such that the robot would be propelled forward.** We recommend pressing a straight object such as aluminum tubing against the pairs of left and right modules to ensure accurate alignment.
+16. Manually rotate each module to align it directly forward. **Verify using AdvantageScope that the drive position _increases_ when the wheel rotates such that the robot would be propelled forward.** We recommend pressing a straight object such as aluminum tubing against the pairs of left and right modules to ensure accurate alignment.
 
-18. Record the value of `/Drive/Module.../TurnPosition` for each aligned module. Update the value of `...ZeroRotation` for each module to `new Rotation2d(<insert value>)`.
+17. Record the value of `/Drive/Module.../TurnPosition` for each aligned module. Update the value of `...ZeroRotation` for each module to `new Rotation2d(<insert value>)`.
 
 ## Tuning {#tuning}
 
@@ -96,10 +94,7 @@ The project includes a simple feedforward routine that can be used to quickly me
 The feedforward model used in simulation can be characterized using the same method. **Simulation gains are stored in the `driveSimKs` and `driveSimKv` constants.**
 :::
 
-Users who wish to characterize acceleration gains (`kA`) can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. Two options are available to load data in SysId:
-
-- The project is configured to use [URCL](https://docs.advantagescope.org/more-features/urcl) by default. This data can be exported as described [here](https://docs.advantagescope.org/more-features/urcl#sysid-usage).
-- Export the AdvantageKit log file as described [here](/data-flow/sysid-compatibility).
+Users who wish to characterize acceleration gains (`kA`) can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. The AdvantageKit log file can be exported for use in SysId as described [here](/data-flow/sysid-compatibility).
 
 :::tip
 The built-in SysId routines can be easily adapted to characterize the turn motor feedforward or the angular motion of the robot (for example, to estimate the robot's [moment of inertia](https://sleipnirgroup.github.io/Choreo/usage/estimating-moi/)). The code below shows how the `runCharacterization` method can be adapted for these use cases.
@@ -152,7 +147,7 @@ The project includes default gains for the drive velocity PID controllers and tu
 More information about PID tuning can be found in the [WPILib documentation](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html#introduction-to-pid).
 :::
 
-We recommend using AdvantageScope to plot the measured and setpoint values while tuning. Measured values are published to the `/RealOutputs/SwerveStates/Measured` field and setpoint values are published to the `/RealOutputs/SwerveStates/SetpointsOptimized` field.
+We recommend using AdvantageScope to plot the measured and setpoint values while tuning. Measured values are published to the `/RealOutputs/SwerveModuleVelocities/Measured` field and setpoint values are published to the `/RealOutputs/SwerveModuleVelocities/SetpointsOptimized` field.
 
 :::info
 The PID gains used in simulation can be tuned using the same method. **Simulation gains are stored separately from "real" gains in `DriveConstants.java`.**
@@ -160,13 +155,13 @@ The PID gains used in simulation can be tuned using the same method. **Simulatio
 
 ### Max Speed Measurement {#max-speed-measurement}
 
-The effective maximum speed of a robot is typically slightly less than the theroetically max speed based on motor free speed and gearing. To ensure that the robot remains controllable at high speeds, we recommend measuring the effective maximum speed of the robot.
+The effective maximum speed of a robot is typically slightly less than the theoretical max speed based on motor free speed and gearing. To ensure that the robot remains controllable at high speeds, we recommend measuring the effective maximum speed of the robot.
 
 1. Set `maxSpeedMetersPerSec` in `DriveConstants.java` to the theoretical max speed of the robot based on motor free speed and gearing. This value can typically be found on the product page for your chosen swerve modules.
 
-2. Place the robot in a open space.
+2. Place the robot in an open space.
 
-3. Plot the measured robot speed in AdvantageScope using the `/RealOutputs/SwerveChassisSpeeds/Measured` field.
+3. Plot the measured robot speed in AdvantageScope using the `/RealOutputs/SwerveChassisVelocities/Measured` field.
 
 4. In teleop, drive forwards at full speed until the robot velocity is no longer increasing.
 
@@ -200,33 +195,38 @@ By default, the project runs at **100Hz**. This value is stored as `odometryFreq
 
 ### Switching Between Spark Max and Flex {#switching-between-spark-max-and-flex}
 
-Switching between the Spark Max and Spark Flex for drive and turn motors is very simple. In the constructor of `ModuleIOSpark`, change the call instantiating the Spark object to use `CANSparkMax` or `CANSparkFlex`. The configuration object must also be changed to the corresponding `SparkMaxConfig` or `SparkFlexConfig` class.
+Switching between the Spark Max and Spark Flex for drive and turn motors is very simple. In the constructor of `ModuleIOSpark`, change the call instantiating the Spark object to use `SparkMax` or `SparkFlex`. The configuration object must also be changed to the corresponding `SparkMaxConfig` or `SparkFlexConfig` class.
 
 When switching between motor types, the `driveGearbox` and `turnGearbox` constants in `DriveConstants` should be updated accordingly.
 
 ### Custom Gyro Implementations {#custom-gyro-implementations}
 
-The project defaults to the Pigeon 2 gyro, but can be integrated with any standard gyro. An example implementation for a NavX is included.
+The project defaults to the Systemcore onboard IMU (`GyroIOSystemcore`), and includes ready-to-use implementations for the Pigeon 2 (`GyroIOPigeon2`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
 
-To change the gyro implementation, switch `new GyroIOPigeon2()` in the `RobotContainer` constructor to any other implementation. For example, the `GyroIONavX` implementation is pre-configured to use a NavX connected to the MXP SPI port. See the page on [IO interfaces](/data-flow/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
+To change the gyro implementation, switch `new GyroIOSystemcore()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOPigeon2()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update `gyroCanBus` and `gyroCanId` in `DriveConstants.java`. See the page on [IO interfaces](/data-flow/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
 
-The `SparkOdometryThread` class reads high-frequency gyro data for odometry alongside samples from drive encoders. This class supports both Spark devices and generic signals. Note that the gyro should be configured to publish signals at the same frequency as odometry. Call `registerSignal` with a double supplier to create a queue, as shown in the `GyroIONavX` implementation:
+The `SparkOdometryThread` class reads high-frequency gyro data for odometry alongside samples from drive encoders. This class supports both REV signals (`registerSparkSignal`) and generic signals (`registerSignal`). Note that the gyro should be configured to publish signals at the same frequency as odometry. Call `registerSignal` with a `Supplier<OptionalDouble>` (returning `OptionalDouble.empty()` when a sample is unavailable) to create a queue, as shown in `GyroIOSystemcore` and `GyroIONavX`:
 
 ```java
-Queue<Double> yawPositionQueue = SparkOdometryThread.getInstance().registerSignal(navX::getAngle);
+Queue<Double> yawPositionQueue =
+    SparkOdometryThread.getInstance()
+        .registerSignal(() -> OptionalDouble.of(imu.getYawRadians()));
 ```
 
 :::info
-Reference the full `GyroIONavX` implementation for an example of how to create a timestamp queue and update the odometry inputs for the gyro.
+Reference the full `GyroIOPigeon2`, `GyroIONavX`, or `GyroIORedux` implementations for examples of creating a timestamp queue, handling signal validity, and updating the odometry inputs for a CAN gyro.
 :::
 
 ### Custom Module Implementations {#custom-module-implementations}
 
 The implementation of `ModuleIOSpark` can be freely customized to support alternative hardware configurations, such as using a TalonFX(S)-based drive motor. When integrating with TalonFX(S) devices, we recommend referencing the implementation found in the `ModuleIOTalonFX` or `ModuleIOTalonFXS` classes of the [TalonFX(S) Swerve Template](talonfx-swerve-template.md).
 
-As described in the previous section, the `SparkOdometryThread` supports non-Spark signals through the `registerSignal` method. This allows devices from different vendors to be freely mixed.
+As described in the previous section, `SparkOdometryThread` supports non-Spark signals through `registerSignal(Supplier<OptionalDouble>)` and REV `Signal<Double>` sources (including detached encoders) through `registerSparkSignal(Supplier<Signal<Double>>)`. This allows devices from different vendors to be freely mixed.
 
-By default, the project uses a duty cycle encoder connected to a turn Spark Max. When using another absolute encoder (such as a CANcoder or HELIUM Canandmag), we recommend resetting the relative encoder based on the absolute encoder; the relative encoder can then be used for PID control. In this case, the following changes are required:
+By default, the project uses a duty cycle encoder connected to a turn Spark Max.
+
+- If using a **REV CAN detached encoder** (such as a `SplineEncoder`), you can configure it directly as the turn controller's closed-loop feedback sensor via `turnConfig.closedLoop.feedbackSensor(FeedbackSensor.kDetachedAbsoluteEncoder, encoder)` and register its angle signal with `SparkOdometryThread.getInstance().registerSparkSignal(...)` without seeding the relative encoder.
+- When using **another external absolute encoder** (such as a `CANcoder`, `Canandmag`, or analog encoder), we recommend resetting the motor's relative encoder based on the absolute encoder; the relative encoder can then be used for on-controller PID control. In this case, the following changes are required:
 
 1. Create the encoder object in `ModuleIOSpark` and configure it appropriately.
 
@@ -234,24 +234,42 @@ By default, the project uses a duty cycle encoder connected to a turn Spark Max.
 
 ```java
 turnEncoder = turnSpark.getEncoder(); // Change the type of turnEncoder to RelativeEncoder
-turnConfig.closedLoopConfig.feedbackSensor(FeedbackSensor.kPrimaryEncoder); // Was: kAbsoluteEncoder
+turnConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder); // Was: kAbsoluteEncoder
 ```
 
-3. Replace `turnConfig.absoluteEncoder...` with `turnConfig.encoder...`, and `averageDepth` with `uvwAverageDepth`. Remove the setter for `inverted(...)`.
+3. Remove the `turnConfig.absoluteEncoder...` configuration line.
 
-4. In the signal config for the turn motor, change all instances of `absoluteEncoderPosition...` and `absoluteEncoderVelocity...` to `primaryEncoderPosition...` and `primaryEncoderVelocity...`.
+4. In the signal config for the turn motor (`turnConfig.signals`), change `absoluteEncoderPositionAlwaysOn`, `absoluteEncoderPositionPeriodMs`, `absoluteEncoderVelocityAlwaysOn`, and `absoluteEncoderVelocityPeriodMs` to `primaryEncoderPositionAlwaysOn`, `primaryEncoderPositionPeriodMs`, `primaryEncoderVelocityAlwaysOn`, and `primaryEncoderVelocityPeriodMs`.
 
-5. Incorporate the turn motor reduction in the encoder position and velocity factors:
+5. In `DriveConstants.java`, update `turnEncoderReduction` to match `turnMotorReduction` (and re-tune `turnKp` and `turnKd`, since closed-loop error is now in motor rotations rather than module rotations):
 
 ```java
-public static final double turnEncoderPositionFactor = 2 * Math.PI / turnMotorReduction; // Rotor Rotations -> Wheel Radians
-public static final double turnEncoderVelocityFactor = (2 * Math.PI) / 60.0 / turnMotorReduction; // Rotor RPM -> Wheel Rad/Sec
+public static final double turnEncoderReduction = turnMotorReduction;
 ```
 
-6. Reset the relative encoder position at startup:
+6. Reset the relative encoder position at startup in motor rotations (incorporating `zeroRotation`):
 
 ```java
-tryUntilOk(turnSpark, 5, () -> turnEncoder.setPosition(customEncoder.getPositionRadians()));
+SparkUtil.tryUntilOk(
+    5,
+    () ->
+        turnEncoder.setPosition(
+            customEncoderRotation.minus(zeroRotation).getRotations() * turnEncoderReduction));
+```
+
+7. Because `zeroRotation` is now applied when seeding the relative encoder, remove `.minus(zeroRotation)` and `.plus(zeroRotation)` from `updateInputs(...)` and `setTurnPosition(...)` so the zero offset is not applied twice:
+
+```java
+// In updateInputs(...)
+inputs.turnPosition = Rotation2d.fromRotations(turnPosition.get() / turnEncoderReduction);
+
+inputs.odometryTurnPositions =
+    turnPositionQueue.stream()
+        .map((Double value) -> Rotation2d.fromRotations(value / turnEncoderReduction))
+        .toArray(Rotation2d[]::new);
+
+// In setTurnPosition(...)
+double setpoint = MathUtil.inputModulus(rotation.getRotations(), 0.0, 1.0) * turnEncoderReduction;
 ```
 
 ### Vision Integration {#vision-integration}
@@ -274,25 +292,17 @@ public Drive(...) {
     // ...
 
     setpointGenerator = new SwerveSetpointGenerator(...);
-    previousSetpoint = new SwerveSetpoint(getChassisSpeeds(), getModuleStates(), DriveFeedforwards.zeroes(4));
+    previousSetpoint =
+        new SwerveSetpoint(getChassisVelocities(), getModuleVelocities(), DriveFeedforwards.zeroes(4));
 
     // ...
 }
 
-public void runVelocity(ChassisSpeeds speeds) {
-    previousSetpoint = setpointGenerator.generateSetpoint(previousSetpoint, speeds, 0.02);
-    SwerveModuleStatep[] setpointStates = previousSetpoint.moduleStates();
+public void runVelocity(ChassisVelocities velocities) {
+    previousSetpoint =
+        setpointGenerator.generateSetpoint(previousSetpoint, velocities, Constants.loopPeriodSecs);
+    SwerveModuleVelocity[] setpointVelocities = previousSetpoint.moduleStates();
 
     // ...
 }
 ```
-
-### Advanced Physics Simulation {#advanced-physics-simulation}
-
-The project can be easily adapted to utilize Team 5516's [maple-sim](https://github.com/Shenzhen-Robotics-Alliance/Maple-Sim) library for simulation, which provides a full rigid-body simulation of the swerve drive and its interactions with the field. Check the documentation for more details on how to install and use the library.
-
-### Real-Time Thread Priority {#real-time-thread-priority}
-
-Optionally, the main thread can be configured to use [real-time](https://blogs.oracle.com/linux/post/task-priority) priority when running the command scheduler by removing the comments [here](https://github.com/Mechanical-Advantage/AdvantageKit/blob/a86d21b27034a36d051798e3eaef167076cd302b/template_projects/sources/spark_swerve/src/main/java/frc/robot/Robot.java#L94) and [here](https://github.com/Mechanical-Advantage/AdvantageKit/blob/a86d21b27034a36d051798e3eaef167076cd302b/template_projects/sources/spark_swerve/src/main/java/frc/robot/Robot.java#L104) (**IMPORTANT:** You must uncomment _both_ lines). This may improve the consistency of loop cycle timing in some cases, but should be used with caution as it will prevent other threads from running during the user code loop cycle (including internal threads required by NetworkTables, vendors, etc).
-
-This customization **should only be used if the loop cycle time is significantly less than 20ms**, which allows other threads to continue running between user code cycles. We always recommend **thoroughly testing this change** to ensure that it does not cause unintended side effects (examples include NetworkTables lag, CAN timeouts, etc). In general, **this customization is only recommended for advanced users** who understand the potential side-effects.

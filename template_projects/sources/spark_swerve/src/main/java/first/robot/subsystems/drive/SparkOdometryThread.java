@@ -7,7 +7,6 @@
 
 package first.robot.subsystems.drive;
 
-import com.revrobotics.spark.SparkBase;
 import com.revrobotics.util.Signal;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +49,7 @@ public class SparkOdometryThread {
   }
 
   /** Registers a Spark signal to be read from the thread. */
-  public Queue<Double> registerSignal(SparkBase spark, Supplier<Signal<Double>> signal) {
+  public Queue<Double> registerSparkSignal(Supplier<Signal<Double>> signal) {
     Queue<Double> queue = new ArrayBlockingQueue<>(20);
     Drive.odometryLock.lock();
     try {
@@ -104,7 +103,6 @@ public class SparkOdometryThread {
     Drive.odometryLock.lock();
     try {
       // Get sample timestamp
-      // TODO: Use Spark signal timestamps
       double timestamp = Timer.getMonotonicTimestamp();
 
       // Read signals, checking if any are invalid

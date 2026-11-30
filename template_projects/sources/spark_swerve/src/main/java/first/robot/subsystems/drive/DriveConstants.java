@@ -79,6 +79,7 @@ public class DriveConstants {
   public static final boolean turnEncoderInverted = true;
   public static final int turnMotorCurrentLimit = 20;
   public static final double turnMotorReduction = 9424.0 / 203.0;
+  public static final double turnEncoderReduction = 1.0;
   public static final DCMotor turnGearbox = DCMotor.getNeo550(1);
 
   // Turn PID configuration
@@ -86,8 +87,6 @@ public class DriveConstants {
   public static final double turnKd = 0.0;
   public static final double turnSimP = 8.0;
   public static final double turnSimD = 0.0;
-  public static final double turnPIDMinInput = 0.0;
-  public static final double turnPIDMaxInput = 1.0;
 
   // PathPlanner configuration
   public static final double robotMassKg = 74.088;

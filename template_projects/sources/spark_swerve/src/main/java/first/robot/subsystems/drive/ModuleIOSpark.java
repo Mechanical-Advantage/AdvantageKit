@@ -145,7 +145,7 @@ public class ModuleIOSpark implements ModuleIO {
         .closedLoop
         .feedbackSensor(FeedbackSensor.kAbsoluteEncoder)
         .positionWrappingEnabled(true)
-        .positionWrappingInputRange(turnPIDMinInput, turnPIDMaxInput)
+        .positionWrappingInputRange(0.0, turnEncoderReduction)
         .pid(turnKp, 0.0, turnKd);
     turnConfig
         .signals
@@ -165,9 +165,9 @@ public class ModuleIOSpark implements ModuleIO {
     // Create odometry queues
     timestampQueue = SparkOdometryThread.getInstance().makeTimestampQueue();
     drivePositionQueue =
-        SparkOdometryThread.getInstance().registerSignal(driveSpark, driveEncoder::getPosition);
+        SparkOdometryThread.getInstance().registerSparkSignal(driveEncoder::getPosition);
     turnPositionQueue =
-        SparkOdometryThread.getInstance().registerSignal(turnSpark, turnEncoder::getPosition);
+        SparkOdometryThread.getInstance().registerSparkSignal(turnEncoder::getPosition);
   }
 
   @Override
@@ -206,25 +206,25 @@ public class ModuleIOSpark implements ModuleIO {
                 && turnAppliedOutput.isValid()
                 && turnBusVoltage.isValid()
                 && turnCurrentAmps.isValid());
-    inputs.turnPosition = Rotation2d.fromRotations(turnPosition.get()).minus(zeroRotation);
-    inputs.turnVelocityRadPerSec = Units.rotationsPerMinuteToRadiansPerSecond(turnVelocity.get());
+    inputs.turnPosition =
+        Rotation2d.fromRotations(turnPosition.get() / turnEncoderReduction).minus(zeroRotation);
+    inputs.turnVelocityRadPerSec =
+        Units.rotationsPerMinuteToRadiansPerSecond(turnVelocity.get()) / turnEncoderReduction;
     inputs.turnAppliedVolts = turnAppliedOutput.get() * turnBusVoltage.get();
     inputs.turnCurrentAmps = turnCurrentAmps.get();
 
     // Update odometry inputs
     inputs.odometryTimestamps =
-        timestampQueue.stream()
-            .mapToDouble((Double value) -> Units.rotationsToRadians(value) / driveMotorReduction)
-            .toArray();
+        timestampQueue.stream().mapToDouble((Double value) -> value).toArray();
     inputs.odometryDrivePositionsRad =
         drivePositionQueue.stream()
-            .mapToDouble(
-                (Double value) ->
-                    Units.rotationsPerMinuteToRadiansPerSecond(value) / driveMotorReduction)
+            .mapToDouble((Double value) -> Units.rotationsToRadians(value) / driveMotorReduction)
             .toArray();
     inputs.odometryTurnPositions =
         turnPositionQueue.stream()
-            .map((Double value) -> Rotation2d.fromRotations(value).minus(zeroRotation))
+            .map(
+                (Double value) ->
+                    Rotation2d.fromRotations(value / turnEncoderReduction).minus(zeroRotation))
             .toArray(Rotation2d[]::new);
     timestampQueue.clear();
     drivePositionQueue.clear();
@@ -255,8 +255,8 @@ public class ModuleIOSpark implements ModuleIO {
   @Override
   public void setTurnPosition(Rotation2d rotation) {
     double setpoint =
-        MathUtil.inputModulus(
-            rotation.plus(zeroRotation).getRotations(), turnPIDMinInput, turnPIDMaxInput);
+        MathUtil.inputModulus(rotation.plus(zeroRotation).getRotations(), 0.0, 1.0)
+            * turnEncoderReduction;
     turnController.setSetpoint(setpoint, ControlType.kPosition);
   }
 }
