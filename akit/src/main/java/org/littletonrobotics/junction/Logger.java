@@ -409,9 +409,7 @@ public class Logger {
         if (extraConsoleData != null) {
           consoleData += extraConsoleData;
         }
-        if (!consoleData.isEmpty()) {
-          recordOutput("Console", consoleData.trim());
-        }
+        recordOutput("Console", consoleData.trim());
       }
       long gcStatsStart = RobotController.getMonotonicTime();
       gcStatsCollector.update();
