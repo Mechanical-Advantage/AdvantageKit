@@ -348,7 +348,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: maven
-          path: ~/.m2/repository
+          path: template_projects/maven_offline
       - name: "Download template projects"
         uses: actions/download-artifact@v8
         with:
@@ -358,7 +358,7 @@ jobs:
         working-directory: template_projects
         run: |
           chmod +x generated/*/gradlew
-          python3 build_generated_projects.py
+          python3 build_generated_projects.py --maven-repo maven_offline
 
   build-docs:
     name: "Build Docs"
