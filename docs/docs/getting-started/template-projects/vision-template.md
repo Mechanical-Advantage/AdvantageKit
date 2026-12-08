@@ -6,7 +6,7 @@ sidebar_position: 4
 
 The vision template project provides a starting point for creating a high-performance vision or pose estimation system compatible with AdvantageKit's deterministic log replay. It includes support for the following features:
 
-- Integration with both Limelight and PhotonVision
+- Integration with Limelight (including Systemcore USB cameras) and PhotonVision
 - Vision simulation via PhotonLib
 - Options for both simple targeting and full pose estimation
 - High-frequency sampling to ensure that every observation is processed (and never duplicated)
@@ -41,8 +41,12 @@ High-quality pose estimation requires frequent iteration of all aspects of the c
 The project is primarily configured via the `VisionConstants` class, with comments explaining the purpose of each field. The selected vision implementation can be changed in the constructor of `RobotContainer`.
 
 :::tip
-In addition to pose estimation, this project include an example of simple targeting with AprilTags. For many games and robots, this is a significantly simpler method of accomplishing game objectives. Check the `getTargetX` method of `Vision` and `configureButtonBindings` method of `RobotContainer` for details.
+In addition to pose estimation, this project includes an example of simple targeting with AprilTags. For many games and robots, this is a significantly simpler method of accomplishing game objectives. Check the `getTargetX` method of `Vision` and `configureButtonBindings` method of `RobotContainer` for details.
 :::
+
+### Coordinate System {#coordinate-system}
+
+This template uses the **Center/Red (Systemcore)** coordinate system (origin at the center of the field, with `+X` facing away from the red alliance wall). See the AdvantageScope [coordinate systems documentation](https://docs.advantagescope.org/more-features/coordinate-systems) for more details.
 
 ### Logging {#logging}
 
@@ -55,16 +59,10 @@ The vision subsystem logs a large set of outputs that can be used for debugging 
 
 The `Summary` table includes identical fields which include samples from every camera.
 
-### Limelight 4 {#limelight-4}
+### Limelight IMU {#limelight-imu}
 
-This project is compatible with all variants of Limelight by default (in addition to PhotonVision). **Limelight 4** users who wish to take advantage of the built-in IMU for MegaTag 2 should check the [Limelight documentation](https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltag-robot-localization-megatag2#using-limelight-4s-built-in-imu-with-imumode_set--setimumode) for details. Note that the template already publishes the robot orientation every loop cycle.
+This project is compatible with all variants of Limelight by default (in addition to PhotonVision). Users with a Limelight that includes a built-in IMU (such as **Limelight 4**) who wish to use it for MegaTag 2 should check the [Limelight documentation](https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltag-robot-localization-megatag2#using-limelight-4s-built-in-imu-with-imumode_set--setimumode) for details. Note that the template already publishes the robot orientation every loop cycle.
 
 :::info
-Users can configure the IMU mode by importing [LimelightLib](https://docs.limelightvision.io/docs/docs-limelight/apis/limelight-lib) or by publishing an integer to the `imumode_set` key in NetworkTables.
+You can configure the IMU mode in `VisionIOLimelight` using `camera.setIMUMode(IMUMode...)` (and optionally `camera.setIMUAssistAlpha(...)`).
 :::
-
-### Real-Time Thread Priority {#real-time-thread-priority}
-
-Optionally, the main thread can be configured to use [real-time](https://blogs.oracle.com/linux/post/task-priority) priority when running the command scheduler by removing the comments [here](https://github.com/Mechanical-Advantage/AdvantageKit/blob/a86d21b27034a36d051798e3eaef167076cd302b/template_projects/sources/vision/src/main/java/frc/robot/Robot.java#L90) and [here](https://github.com/Mechanical-Advantage/AdvantageKit/blob/a86d21b27034a36d051798e3eaef167076cd302b/template_projects/sources/vision/src/main/java/frc/robot/Robot.java#L100) (**IMPORTANT:** You must uncomment _both_ lines). This may improve the consistency of loop cycle timing in some cases, but should be used with caution as it will prevent other threads from running during the user code loop cycle (including internal threads required by NetworkTables, vendors, etc).
-
-This customization **should only be used if the loop cycle time is significantly less than 20ms**, which allows other threads to continue running between user code cycles. We always recommend **thoroughly testing this change** to ensure that it does not cause unintended side effects (examples include NetworkTables lag, CAN timeouts, etc). In general, **this customization is only recommended for advanced users** who understand the potential side-effects.

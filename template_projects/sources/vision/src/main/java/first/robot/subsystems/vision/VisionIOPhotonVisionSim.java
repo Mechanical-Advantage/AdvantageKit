@@ -5,9 +5,9 @@
 // that can be found in the AdvantageKit-License.md file
 // at the root directory of this project.
 
-package frc.robot.subsystems.vision;
+package first.robot.subsystems.vision;
 
-import static frc.robot.subsystems.vision.VisionConstants.aprilTagLayout;
+import static first.robot.subsystems.vision.VisionConstants.field;
 
 import java.util.function.Supplier;
 import org.photonvision.simulation.PhotonCameraSim;
@@ -27,6 +27,7 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
    * Creates a new VisionIOPhotonVisionSim.
    *
    * @param name The name of the camera.
+   * @param robotToCamera The 3D position of the camera relative to the robot.
    * @param poseSupplier Supplier for the robot pose to use in simulation.
    */
   public VisionIOPhotonVisionSim(
@@ -37,12 +38,12 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
     // Initialize vision sim
     if (visionSim == null) {
       visionSim = new VisionSystemSim("main");
-      visionSim.addAprilTags(aprilTagLayout);
+      visionSim.addAprilTags(field);
     }
 
     // Add sim camera
     var cameraProperties = new SimCameraProperties();
-    cameraSim = new PhotonCameraSim(camera, cameraProperties, aprilTagLayout);
+    cameraSim = new PhotonCameraSim(camera, cameraProperties, field);
     visionSim.addCamera(cameraSim, robotToCamera);
   }
 

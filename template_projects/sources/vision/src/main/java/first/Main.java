@@ -5,9 +5,9 @@
 // that can be found in the AdvantageKit-License.md file
 // at the root directory of this project.
 
-package frc.robot;
+package first;
 
-import org.wpilib.wpilibj.RobotBase;
+import org.wpilib.framework.RobotBase;
 
 /**
  * Do NOT add any static variables to this class, or any initialization at all. Unless you know what
@@ -23,6 +23,6 @@ public final class Main {
    * <p>If you change your main robot class, change the parameter type.
    */
   public static void main(String... args) {
-    RobotBase.startRobot(Robot::new);
+    RobotBase.startRobot(first.robot.Robot::new);
   }
 }

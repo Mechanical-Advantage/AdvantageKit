@@ -5,7 +5,7 @@
 // that can be found in the AdvantageKit-License.md file
 // at the root directory of this project.
 
-package frc.robot.subsystems.vision;
+package first.robot.subsystems.vision;
 
 import org.littletonrobotics.junction.AutoLog;
 import org.wpilib.math.geometry.Pose3d;
@@ -16,7 +16,7 @@ public interface VisionIO {
   public static class VisionIOInputs {
     public boolean connected = false;
     public TargetObservation latestTargetObservation =
-        new TargetObservation(Rotation2d.kZero, Rotation2d.kZero);
+        new TargetObservation(Rotation2d.ZERO, Rotation2d.ZERO);
     public PoseObservation[] poseObservations = new PoseObservation[0];
     public int[] tagIds = new int[0];
   }

@@ -5,26 +5,25 @@
 // that can be found in the AdvantageKit-License.md file
 // at the root directory of this project.
 
-package frc.robot.subsystems.drive;
+package first.robot.subsystems.drive;
 
+import first.robot.Constants;
 import org.littletonrobotics.junction.AutoLogOutput;
-import org.wpilib.math.Matrix;
+import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.estimator.DifferentialDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.DifferentialDriveKinematics;
+import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
-import org.wpilib.math.util.Units;
-import org.wpilib.wpilibj.simulation.DifferentialDrivetrainSim;
-import org.wpilib.wpilibj.simulation.DifferentialDrivetrainSim.KitbotGearing;
-import org.wpilib.wpilibj.simulation.DifferentialDrivetrainSim.KitbotMotor;
-import org.wpilib.wpilibj.simulation.DifferentialDrivetrainSim.KitbotWheelSize;
-import org.wpilib.wpilibj2.command.SubsystemBase;
+import org.wpilib.simulation.DifferentialDrivetrainSim;
+import org.wpilib.simulation.DifferentialDrivetrainSim.KitbotGearing;
+import org.wpilib.simulation.DifferentialDrivetrainSim.KitbotMotor;
+import org.wpilib.simulation.DifferentialDrivetrainSim.KitbotWheelSize;
 
 /**
  * <b>IMPORTANT: This is a simple simulator for a differential drive, and has no support for real
- * hardware or IO implementations. It it intended only for simple testing in simulation.</b>
+ * hardware or IO implementations. It is intended only for simple testing in simulation.</b>
  *
  * <p>Please reference the other AdvantageKit template projects for more complete examples of drive
  * subsystems, including swerve and differential drive. Any subsystem with equivalent {@link
@@ -34,20 +33,14 @@ import org.wpilib.wpilibj2.command.SubsystemBase;
 public class DemoDrive extends SubsystemBase {
   private final DifferentialDrivetrainSim sim =
       DifferentialDrivetrainSim.createKitbotSim(
-          KitbotMotor.kDualCIMPerSide, KitbotGearing.k10p71, KitbotWheelSize.kSixInch, null);
+          KitbotMotor.DUAL_CIM_PER_SIDE, KitbotGearing.RATIO_10P71, KitbotWheelSize.SIX_INCH, null);
   private final DifferentialDrivePoseEstimator poseEstimator =
-      new DifferentialDrivePoseEstimator(
-          new DifferentialDriveKinematics(Units.inchesToMeters(26)),
-          Rotation2d.kZero,
-          0.0,
-          0.0,
-          Pose2d.kZero);
+      new DifferentialDrivePoseEstimator(Rotation2d.ZERO, 0.0, 0.0, Pose2d.ZERO);
 
   @Override
   public void periodic() {
-    sim.update(0.02);
-    poseEstimator.update(
-        sim.getHeading(), sim.getLeftPositionMeters(), sim.getRightPositionMeters());
+    sim.update(Constants.loopPeriodSecs);
+    poseEstimator.update(sim.getHeading(), sim.getLeftPosition(), sim.getRightPosition());
   }
 
   /**

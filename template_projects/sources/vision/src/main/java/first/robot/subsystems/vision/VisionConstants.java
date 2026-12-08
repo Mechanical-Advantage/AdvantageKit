@@ -5,24 +5,25 @@
 // that can be found in the AdvantageKit-License.md file
 // at the root directory of this project.
 
-package frc.robot.subsystems.vision;
+package first.robot.subsystems.vision;
 
-import org.wpilib.apriltag.AprilTagFieldLayout;
-import org.wpilib.apriltag.AprilTagFields;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Transform3d;
 
 public class VisionConstants {
-  // AprilTag layout
-  public static AprilTagFieldLayout aprilTagLayout =
-      AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+  // Field layout (defaults to the Center/Red coordinate system)
+  // See here for details:
+  // https://docs.advantagescope.org/more-features/coordinate-systems#center-red
+  public static Field field = Field.loadField(Fields.DEFAULT_FIELD);
 
   // Camera names, must match names configured on coprocessor
+  // (For Limelight on Systemcore USB, use Limelight.SYSTEMCORE_USB0, etc.)
   public static String camera0Name = "camera_0";
   public static String camera1Name = "camera_1";
 
   // Robot to camera transforms
-  // (Not used by Limelight, configure in web UI instead)
   public static Transform3d robotToCamera0 =
       new Transform3d(0.2, 0.0, 0.2, new Rotation3d(0.0, -0.4, 0.0));
   public static Transform3d robotToCamera1 =
