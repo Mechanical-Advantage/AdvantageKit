@@ -15,12 +15,13 @@ import first.robot.subsystems.drive.GyroIOSystemcore;
 import first.robot.subsystems.drive.ModuleIO;
 import first.robot.subsystems.drive.ModuleIOSim;
 import first.robot.subsystems.drive.ModuleIOSpark;
-import org.littletonrobotics.junction.networktables.LoggedNetworkChooser;
+import first.robot.util.OpModeChooser;
 import org.wpilib.command2.Command; // COMMANDS_V2
 import org.wpilib.command2.Commands; // COMMANDS_V2
 import org.wpilib.command2.button.CommandGamepad; // COMMANDS_V2
 import org.wpilib.command2.button.Trigger; // COMMANDS_V2
 import org.wpilib.command2.sysid.SysIdRoutine; // COMMANDS_V2
+import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -44,8 +45,8 @@ public class RobotContainer {
   // Controller
   private final CommandGamepad controller = new CommandGamepad(0);
 
-  // Dashboard inputs
-  private final LoggedNetworkChooser<Command> autoChooser;
+  // Autonomous chooser
+  private final OpModeChooser<Command> autoChooser;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -86,10 +87,10 @@ public class RobotContainer {
 
     // Set up auto routines
     // COMMANDS_V2_START
-    autoChooser = new LoggedNetworkChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
+    autoChooser = new OpModeChooser<>(RobotMode.AUTONOMOUS, AutoBuilder.buildAutoChooser());
     // COMMANDS_V3_START
     // // TODO: Enable PathPlanner AutoBuilder once PathPlannerLib supports Commands v3
-    // autoChooser = new LoggedNetworkChooser<>("Auto Choices");
+    // autoChooser = new OpModeChooser<>(RobotMode.AUTONOMOUS);
     // autoChooser.addDefault("None", Command.noRequirements(coroutine -> {}).named("None"));
     // COMMANDS_END
 

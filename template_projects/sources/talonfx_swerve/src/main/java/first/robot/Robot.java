@@ -84,7 +84,7 @@ public class Robot extends LoggedRobot {
     }
 
     // Instantiate our RobotContainer. This will perform all our button bindings,
-    // and put our autonomous chooser on the dashboard.
+    // and publish our autonomous OpMode options to the Driver Station.
     robotContainer = new RobotContainer();
   }
 
