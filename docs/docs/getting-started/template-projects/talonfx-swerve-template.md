@@ -361,7 +361,3 @@ public void runVelocity(ChassisVelocities velocities) {
     // ...
 }
 ```
-
-### Advanced Physics Simulation {#advanced-physics-simulation}
-
-The project can be easily adapted to utilize Team 5516's [maple-sim](https://github.com/Shenzhen-Robotics-Alliance/Maple-Sim) library for simulation, which provides a full rigid-body simulation of the swerve drive and its interactions with the field. Check the documentation for more details on how to install and use the library.
