@@ -7,6 +7,7 @@
 
 package first.robot;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.revrobotics.util.StatusLogger;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
@@ -70,9 +71,11 @@ public class Robot extends LoggedRobot {
     // Start AdvantageKit logger
     Logger.start();
 
-    // Start REV status logger
+    // Start vendor loggers
     StatusLogger.setLogDirectory("/home/systemcore/logs/");
     StatusLogger.start();
+    SignalLogger.setPath("/home/systemcore/logs/");
+    SignalLogger.start();
 
     // Instantiate our RobotContainer. This will perform all our button bindings,
     // and put our autonomous chooser on the dashboard.
