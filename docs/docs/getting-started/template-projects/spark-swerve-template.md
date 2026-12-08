@@ -62,7 +62,7 @@ The swerve project folder includes a predefined AdvantageScope layout with tabs 
 The project is configured to save log files when running on a real robot. **A FAT32 formatted USB stick must be connected to one of the Systemcore USB ports to save log files.**
 :::
 
-14. Manually rotate the turning position of each module such that the position in AdvantageScope (`/Drive/Module.../TurnPosition`) is **increasing**. The module should be rotating **counter-clockwise** as viewed from above the robot. Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `turnInverted`, `turnEncoderInverted`, or `turnEncoderReduction`.
+14. Manually rotate the turning position of each module such that the position in AdvantageScope (`/Drive/Module.../TurnPosition`) is **increasing**. The module should be rotating **counter-clockwise** as viewed from above the robot. Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `turnEncoderInverted` or `turnEncoderReduction` (and ensure `turnInverted` matches the motor direction).
 
 15. Manually rotate each drive wheel and view the position in AdvantageScope (`/Drive/Module.../DrivePositionRad`). Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `driveMotorReduction`.
 
@@ -84,7 +84,7 @@ The project includes a simple feedforward routine that can be used to quickly me
 
 3. Select the "Drive Simple FF Characterization" auto routine.
 
-4. Enable the robot in autonomous. The robot will slowly accelerate forward, similar to a SysId quasistic test.
+4. Enable the robot in autonomous. The robot will slowly accelerate forward, similar to a SysId quasistatic test.
 
 5. Disable the robot after at least ~5-10 seconds.
 
