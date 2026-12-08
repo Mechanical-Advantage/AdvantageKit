@@ -55,17 +55,17 @@ public class Module {
   }
 
   /** Runs the module with the specified setpoint velocity. Returns the optimized velocity. */
-  public SwerveModuleVelocity runVelocity(SwerveModuleVelocity state) {
+  public SwerveModuleVelocity runVelocity(SwerveModuleVelocity velocity) {
     // Optimize velocity setpoint
-    state = state.optimize(getAngle());
-    state = state.cosineScale(inputs.turnPosition);
+    velocity = velocity.optimize(getAngle());
+    velocity = velocity.cosineScale(inputs.turnPosition);
 
     // Apply setpoints
-    io.setDriveVelocity(state.velocity / wheelRadiusMeters);
-    io.setTurnPosition(state.angle);
+    io.setDriveVelocity(velocity.velocity / wheelRadiusMeters);
+    io.setTurnPosition(velocity.angle);
 
     // Return optimized velocity
-    return state;
+    return velocity;
   }
 
   /** Runs the module with the specified output while controlling to zero degrees. */

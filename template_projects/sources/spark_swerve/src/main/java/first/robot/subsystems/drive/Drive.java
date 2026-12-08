@@ -249,20 +249,20 @@ public class Drive extends SubsystemBase {
   /** Returns the module velocities (turn angles and drive velocities) for all of the modules. */
   @AutoLogOutput(key = "SwerveModuleVelocities/Measured")
   private SwerveModuleVelocity[] getModuleVelocities() {
-    SwerveModuleVelocity[] states = new SwerveModuleVelocity[4];
+    SwerveModuleVelocity[] velocities = new SwerveModuleVelocity[4];
     for (int i = 0; i < 4; i++) {
-      states[i] = modules[i].getVelocity();
+      velocities[i] = modules[i].getVelocity();
     }
-    return states;
+    return velocities;
   }
 
   /** Returns the module positions (turn angles and drive positions) for all of the modules. */
   private SwerveModulePosition[] getModulePositions() {
-    SwerveModulePosition[] states = new SwerveModulePosition[4];
+    SwerveModulePosition[] positions = new SwerveModulePosition[4];
     for (int i = 0; i < 4; i++) {
-      states[i] = modules[i].getPosition();
+      positions[i] = modules[i].getPosition();
     }
-    return states;
+    return positions;
   }
 
   /** Returns the measured chassis speeds of the robot. */
