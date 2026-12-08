@@ -13,7 +13,7 @@ import first.robot.subsystems.vision.VisionIO.PoseObservationType;
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.SubsystemBase; // COMMANDS_V2
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -23,7 +23,16 @@ import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.util.Alert;
 
+// COMMANDS_V3_START
+// import org.wpilib.command3.Mechanism;
+// import org.wpilib.command3.Scheduler;
+// COMMANDS_END
+
+// COMMANDS_V2_START
 public class Vision extends SubsystemBase {
+  // COMMANDS_V3_START
+  // public class Vision implements Mechanism {
+  // COMMANDS_END
   private final VisionConsumer consumer;
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
@@ -46,6 +55,11 @@ public class Vision extends SubsystemBase {
           new Alert(
               "Vision camera " + Integer.toString(i) + " is disconnected.", Alert.Level.MEDIUM);
     }
+    // COMMANDS_V3_START
+
+    // // Register periodic method with scheduler
+    // Scheduler.getDefault().addPeriodic(this::periodic);
+    // COMMANDS_END
   }
 
   /**
@@ -57,7 +71,9 @@ public class Vision extends SubsystemBase {
     return inputs[cameraIndex].latestTargetObservation.tx();
   }
 
+  // COMMANDS_V2_START
   @Override
+  // COMMANDS_END
   public void periodic() {
     for (int i = 0; i < io.length; i++) {
       io[i].updateInputs(inputs[i]);

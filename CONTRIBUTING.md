@@ -88,20 +88,20 @@ repositories {
 
 ## Building Template Projects
 
-Template projects are stored in the `template_projects` folder and can be built using a Bash script:
+Template projects are stored in the `template_projects` folder and can be generated using Python:
 
 ```bash
 cd template_projects
-./generate_projects.sh
+python3 generate_projects.py
 ```
 
-Generated projects are stored in the `template_projects/generated` folder and can be opened separately in VSCode for editing with full IntelliSense. Note that the `./generate_projects.sh` script will _overwrite_ any changes in the generated projects. Copy any changes to the `template_projects/sources` folder first.
+Generated projects are stored in the `template_projects/generated` folder (including both Commands v2 and Commands v3 variants) and can be opened separately in VSCode for editing with full IntelliSense. Note that `generate_projects.py` will _overwrite_ any changes in the generated projects. Copy any changes to the `template_projects/sources` folder first.
 
 You can also run the following script to verify that all generated projects can build successfully:
 
 ```bash
 cd template_projects
-./build_generated_projects.sh
+python3 build_generated_projects.py
 ```
 
 ## Developing Documentation

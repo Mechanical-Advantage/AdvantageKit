@@ -10,21 +10,21 @@ package first.robot.subsystems.drive;
 import static first.robot.subsystems.drive.DriveConstants.*;
 import static org.wpilib.units.Units.*;
 
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.controllers.PPLTVController;
+import com.pathplanner.lib.auto.AutoBuilder; // COMMANDS_V2
+import com.pathplanner.lib.controllers.PPLTVController; // COMMANDS_V2
 import com.pathplanner.lib.pathfinding.Pathfinding;
 import com.pathplanner.lib.util.PathPlannerLogging;
 import first.robot.Constants;
 import first.robot.Constants.Mode;
 import first.robot.util.LocalADStarAK;
-import java.util.Optional;
+import java.util.Optional; // COMMANDS_V2
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.sysid.SysIdRoutine;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchState;
+import org.wpilib.command2.Command; // COMMANDS_V2
+import org.wpilib.command2.SubsystemBase; // COMMANDS_V2
+import org.wpilib.command2.sysid.SysIdRoutine; // COMMANDS_V2
+import org.wpilib.driverstation.Alliance; // COMMANDS_V2
+import org.wpilib.driverstation.MatchState; // COMMANDS_V2
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.estimator.DifferentialDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
@@ -32,10 +32,21 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Twist2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.DifferentialDriveKinematics;
-import org.wpilib.math.kinematics.DifferentialDriveWheelVelocities;
+import org.wpilib.math.kinematics.DifferentialDriveWheelVelocities; // COMMANDS_V2
 import org.wpilib.util.Alert;
 
+// COMMANDS_V3_START
+// import org.wpilib.command3.Command;
+// import org.wpilib.command3.Mechanism;
+// import org.wpilib.command3.Scheduler;
+// import org.wpilib.command3.sysid.SysIdRoutine;
+// COMMANDS_END
+
+// COMMANDS_V2_START
 public class Drive extends SubsystemBase {
+  // COMMANDS_V3_START
+  // public class Drive implements Mechanism {
+  // COMMANDS_END
   private final DriveIO io;
   private final DriveIOInputsAutoLogged inputs = new DriveIOInputsAutoLogged();
   private final GyroIO gyroIO;
@@ -59,6 +70,7 @@ public class Drive extends SubsystemBase {
     this.gyroIO = gyroIO;
 
     // Configure AutoBuilder for PathPlanner
+    // COMMANDS_V2_START
     AutoBuilder.configure(
         this::getPose,
         this::setPose,
@@ -71,6 +83,9 @@ public class Drive extends SubsystemBase {
         ppConfig,
         () -> MatchState.getAlliance().equals(Optional.of(Alliance.BLUE)),
         this);
+    // COMMANDS_V3_START
+    // // TODO: Enable PathPlanner AutoBuilder once PathPlannerLib supports Commands v3
+    // COMMANDS_END
     Pathfinding.setPathfinder(new LocalADStarAK());
     PathPlannerLogging.setLogActivePathCallback(
         (activePath) -> {
@@ -82,6 +97,7 @@ public class Drive extends SubsystemBase {
         });
 
     // Configure SysId
+    // COMMANDS_V2_START
     sysId =
         new SysIdRoutine(
             new SysIdRoutine.Config(
@@ -91,9 +107,25 @@ public class Drive extends SubsystemBase {
                 (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
             new SysIdRoutine.Mechanism(
                 (voltage) -> runOpenLoop(voltage.in(Volts), voltage.in(Volts)), null, this));
+    // COMMANDS_V3_START
+    // sysId =
+    //     new SysIdRoutine(
+    //         new SysIdRoutine.Config(
+    //             SysIdRoutine.Config.DEFAULT_RAMP_RATE,
+    //             SysIdRoutine.Config.DEFAULT_STEP_VOLTAGE,
+    //             SysIdRoutine.Config.DEFAULT_TIMEOUT,
+    //             (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
+    //         new SysIdRoutine.SysIdMechanism(
+    //             (voltage) -> runOpenLoop(voltage.in(Volts), voltage.in(Volts)), null, this));
+    //
+    // // Register periodic method with scheduler
+    // Scheduler.getDefault().addPeriodic(this::periodic);
+    // COMMANDS_END
   }
 
+  // COMMANDS_V2_START
   @Override
+  // COMMANDS_END
   public void periodic() {
     io.updateInputs(inputs);
     gyroIO.updateInputs(gyroInputs);

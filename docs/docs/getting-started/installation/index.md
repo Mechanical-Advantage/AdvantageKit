@@ -18,6 +18,15 @@ For new projects, we highly recommend starting with one of the [template project
 - **[Vision Template](../template-projects/vision-template.md)**: Example code for running simple vision targeting and pose estimation.
 - **[Skeleton Template](../template-projects/skeleton-template.md)**: Simple project with AdvantageKit installed but without subsystems or control logic.
 
+:::note
+All command-based templates (KitBot, Spark Swerve, TalonFX Swerve, and Vision) are published in two versions:
+
+- **Commands v2** (default filename, e.g. `AdvantageKit_TalonFXSwerveTemplate.zip`)
+- **Commands v3** (`_CommandsV3` suffix, e.g. `AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`)
+
+The skeleton template does not depend on commands and is published as a single zip.
+:::
+
 ## Existing Projects {#existing-projects}
 
 Users wishing to install AdvantageKit in an existing project should check the documentation page for [existing projects](./existing-projects.md).

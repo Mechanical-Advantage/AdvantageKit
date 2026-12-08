@@ -7,8 +7,8 @@
 
 package first.robot;
 
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.auto.AutoBuilder; // COMMANDS_V2
+import com.pathplanner.lib.auto.NamedCommands; // COMMANDS_V2
 import first.robot.commands.DriveCommands;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.DriveIO;
@@ -21,10 +21,17 @@ import first.robot.subsystems.superstructure.SuperstructureIO;
 import first.robot.subsystems.superstructure.SuperstructureIOSim;
 import first.robot.subsystems.superstructure.SuperstructureIOSpark;
 import org.littletonrobotics.junction.networktables.LoggedNetworkChooser;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.button.CommandGamepad;
-import org.wpilib.command2.button.Trigger;
-import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command2.Command; // COMMANDS_V2
+import org.wpilib.command2.button.CommandGamepad; // COMMANDS_V2
+import org.wpilib.command2.button.Trigger; // COMMANDS_V2
+import org.wpilib.command2.sysid.SysIdRoutine; // COMMANDS_V2
+
+// COMMANDS_V3_START
+// import org.wpilib.command3.Command;
+// import org.wpilib.command3.Trigger;
+// import org.wpilib.command3.button.CommandGamepad;
+// import org.wpilib.command3.sysid.SysIdRoutine;
+// COMMANDS_END
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -66,8 +73,14 @@ public class RobotContainer {
     }
 
     // Set up auto routines
+    // COMMANDS_V2_START
     NamedCommands.registerCommand("Launch", superstructure.launch().withTimeout(6.0));
     autoChooser = new LoggedNetworkChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
+    // COMMANDS_V3_START
+    // // TODO: Enable PathPlanner AutoBuilder once PathPlannerLib supports Commands v3
+    // autoChooser = new LoggedNetworkChooser<>("Auto Choices");
+    // autoChooser.addDefault("None", Command.noRequirements(coroutine -> {}).named("None"));
+    // COMMANDS_END
 
     // Set up SysId routines
     autoChooser.add(
@@ -90,9 +103,8 @@ public class RobotContainer {
   /**
    * Use this method to define your trigger->command mappings. Triggers can be created via the
    * {@link Trigger#Trigger(java.util.function.BooleanSupplier)} constructor with an arbitrary
-   * predicate, or via the named factories in {@link org.wpilib.command2.button.CommandGenericHID}'s
-   * subclasses for {@link CommandGamepad Gamepad} gamepads or {@link
-   * org.wpilib.command2.button.CommandJoystick Flight joysticks}.
+   * predicate, or via the named factories in CommandGenericHID's subclasses for {@link
+   * CommandGamepad Gamepad} gamepads or flight joysticks.
    */
   private void configureButtonBindings() {
     // Default drive command, normal arcade drive

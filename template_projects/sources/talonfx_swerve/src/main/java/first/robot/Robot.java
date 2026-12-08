@@ -14,8 +14,13 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Command; // COMMANDS_V2
+import org.wpilib.command2.CommandScheduler; // COMMANDS_V2
+
+// COMMANDS_V3_START
+// import org.wpilib.command3.Command;
+// import org.wpilib.command3.Scheduler;
+// COMMANDS_END
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -91,7 +96,11 @@ public class Robot extends LoggedRobot {
     // finished or interrupted commands, and running subsystem periodic() methods.
     // This must be called from the robot's periodic block in order for anything in
     // the Command-based framework to work.
+    // COMMANDS_V2_START
     CommandScheduler.getInstance().run();
+    // COMMANDS_V3_START
+    // Scheduler.getDefault().run();
+    // COMMANDS_END
   }
 
   /** This function is called once when the robot is disabled. */
@@ -109,7 +118,11 @@ public class Robot extends LoggedRobot {
 
     // schedule the autonomous command (example)
     if (autonomousCommand != null) {
+      // COMMANDS_V2_START
       CommandScheduler.getInstance().schedule(autonomousCommand);
+      // COMMANDS_V3_START
+      // Scheduler.getDefault().schedule(autonomousCommand);
+      // COMMANDS_END
     }
   }
 
@@ -125,7 +138,11 @@ public class Robot extends LoggedRobot {
     // continue until interrupted by another command, remove
     // this line or comment it out.
     if (autonomousCommand != null) {
+      // COMMANDS_V2_START
       autonomousCommand.cancel();
+      // COMMANDS_V3_START
+      // Scheduler.getDefault().cancel(autonomousCommand);
+      // COMMANDS_END
     }
   }
 
@@ -137,7 +154,11 @@ public class Robot extends LoggedRobot {
   @Override
   public void utilityInit() {
     // Cancels all running commands at the start of utility mode.
+    // COMMANDS_V2_START
     CommandScheduler.getInstance().cancelAll();
+    // COMMANDS_V3_START
+    // Scheduler.getDefault().cancelAll();
+    // COMMANDS_END
   }
 
   /** This function is called periodically during utility mode. */

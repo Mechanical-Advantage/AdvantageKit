@@ -38,6 +38,8 @@ High-quality pose estimation requires frequent iteration of all aspects of the c
 
 ## Configuration {#configuration}
 
+Download the vision template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub. Both a Commands v2 version (`AdvantageKit_VisionTemplate.zip`) and a Commands v3 version (`AdvantageKit_VisionTemplate_CommandsV3.zip`) are provided.
+
 The project is primarily configured via the `VisionConstants` class, with comments explaining the purpose of each field. The selected vision implementation can be changed in the constructor of `RobotContainer`.
 
 :::tip

@@ -32,7 +32,7 @@ The AdvantageKit swerve templates are **open-source** and **fully customizable**
 The swerve project folder includes a predefined AdvantageScope layout with tabs for each setup and tuning step described below. To open it, click `File` > `Import Layout...` in the tab bar of AdvantageScope and select the file `AdvantageScope Swerve Calibration.json` in the swerve project folder.
 :::
 
-1. Download the Spark swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode.
+1. Download the Spark swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_SparkSwerveTemplate.zip`) and a Commands v3 version (`AdvantageKit_SparkSwerveTemplate_CommandsV3.zip`) are provided.
 
 2. Click the WPILib icon in the VSCode toolbar and find the task `WPILib: Set Team Number`. Enter your team number and press enter.
 

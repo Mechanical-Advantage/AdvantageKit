@@ -61,9 +61,7 @@ jobs:
           path: akit/build/repos/releases
       - name: "Generate template projects"
         working-directory: template_projects
-        run: |
-          chmod +x generate_projects.sh
-          ./generate_projects.sh
+        run: python3 generate_projects.py
       - name: "Upload template projects"
         uses: actions/upload-artifact@v7
         with:
@@ -79,6 +77,16 @@ jobs:
           asset_path: template_projects/generated/kitbot_2026.zip
           asset_name: AdvantageKit_KitBot2026Template.zip
           asset_content_type: application/zip
+      - name: "Release: Upload template project (kitbot_2026_commandsv3)"
+        if: github.event_name == 'release'
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
+          asset_path: template_projects/generated/kitbot_2026_commandsv3.zip
+          asset_name: AdvantageKit_KitBot2026Template_CommandsV3.zip
+          asset_content_type: application/zip
       - name: "Release: Upload template project (spark_swerve)"
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
@@ -88,6 +96,16 @@ jobs:
           upload_url: ${{ steps.get_release_info.outputs.upload_url }}
           asset_path: template_projects/generated/spark_swerve.zip
           asset_name: AdvantageKit_SparkSwerveTemplate.zip
+          asset_content_type: application/zip
+      - name: "Release: Upload template project (spark_swerve_commandsv3)"
+        if: github.event_name == 'release'
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
+          asset_path: template_projects/generated/spark_swerve_commandsv3.zip
+          asset_name: AdvantageKit_SparkSwerveTemplate_CommandsV3.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (talonfx_swerve)"
         if: github.event_name == 'release'
@@ -99,6 +117,16 @@ jobs:
           asset_path: template_projects/generated/talonfx_swerve.zip
           asset_name: AdvantageKit_TalonFXSwerveTemplate.zip
           asset_content_type: application/zip
+      - name: "Release: Upload template project (talonfx_swerve_commandsv3)"
+        if: github.event_name == 'release'
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
+          asset_path: template_projects/generated/talonfx_swerve_commandsv3.zip
+          asset_name: AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip
+          asset_content_type: application/zip
       - name: "Release: Upload template project (vision)"
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
@@ -108,6 +136,16 @@ jobs:
           upload_url: ${{ steps.get_release_info.outputs.upload_url }}
           asset_path: template_projects/generated/vision.zip
           asset_name: AdvantageKit_VisionTemplate.zip
+          asset_content_type: application/zip
+      - name: "Release: Upload template project (vision_commandsv3)"
+        if: github.event_name == 'release'
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
+          asset_path: template_projects/generated/vision_commandsv3.zip
+          asset_name: AdvantageKit_VisionTemplate_CommandsV3.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (skeleton)"
         if: github.event_name == 'release'

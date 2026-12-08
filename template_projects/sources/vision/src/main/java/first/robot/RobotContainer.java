@@ -14,12 +14,19 @@ import first.robot.subsystems.vision.Vision;
 import first.robot.subsystems.vision.VisionIO;
 import first.robot.subsystems.vision.VisionIOLimelight;
 import first.robot.subsystems.vision.VisionIOPhotonVisionSim;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
-import org.wpilib.command2.button.CommandGamepad;
-import org.wpilib.command2.button.CommandGenericHID;
-import org.wpilib.command2.button.Trigger;
+import org.wpilib.command2.Command; // COMMANDS_V2
+import org.wpilib.command2.Commands; // COMMANDS_V2
+import org.wpilib.command2.button.CommandGamepad; // COMMANDS_V2
+import org.wpilib.command2.button.CommandGenericHID; // COMMANDS_V2
+import org.wpilib.command2.button.Trigger; // COMMANDS_V2
 import org.wpilib.math.controller.PIDController;
+
+// COMMANDS_V3_START
+// import org.wpilib.command3.Command;
+// import org.wpilib.command3.Trigger;
+// import org.wpilib.command3.button.CommandGamepad;
+// import org.wpilib.command3.button.CommandGenericHID;
+// COMMANDS_END
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -73,23 +80,33 @@ public class RobotContainer {
   /**
    * Use this method to define your trigger->command mappings. Triggers can be created via the
    * {@link Trigger#Trigger(java.util.function.BooleanSupplier)} constructor with an arbitrary
-   * predicate, or via the named factories in {@link org.wpilib.command2.button.CommandGenericHID}'s
-   * subclasses for {@link CommandGamepad Gamepad} gamepads or {@link
-   * org.wpilib.command2.button.CommandJoystick Flight joysticks}.
+   * predicate, or via the named factories in {@link CommandGenericHID}'s subclasses for {@link
+   * CommandGamepad Gamepad} gamepads or flight joysticks.
    */
   private void configureButtonBindings() {
     // Joystick drive command
+    // COMMANDS_V2_START
     drive.setDefaultCommand(
         Commands.run(
             () -> {
               drive.run(-keyboard.getRawAxis(1), -keyboard.getRawAxis(0));
             },
             drive));
+    // COMMANDS_V3_START
+    // drive.setDefaultCommand(
+    //     drive
+    //         .runRepeatedly(
+    //             () -> {
+    //               drive.run(-keyboard.getRawAxis(1), -keyboard.getRawAxis(0));
+    //             })
+    //         .named("JoystickDrive"));
+    // COMMANDS_END
 
     // Auto aim command example
     @SuppressWarnings("resource")
     PIDController aimController = new PIDController(0.2, 0.0, 0.0);
     aimController.enableContinuousInput(-Math.PI, Math.PI);
+    // COMMANDS_V2_START
     keyboard
         .button(1)
         .whileTrue(
@@ -101,6 +118,22 @@ public class RobotContainer {
                   drive.run(0.0, aimController.calculate(vision.getTargetX(0).getRadians()));
                 },
                 drive));
+    // COMMANDS_V3_START
+    // keyboard
+    //     .button(1)
+    //     .whileTrue(
+    //         drive
+    //             .run(
+    //                 coroutine -> {
+    //                   aimController.reset();
+    //                   while (true) {
+    //                     drive.run(
+    //                         0.0, aimController.calculate(vision.getTargetX(0).getRadians()));
+    //                     coroutine.yield();
+    //                   }
+    //                 })
+    //             .named("AutoAim"));
+    // COMMANDS_END
   }
 
   /**
@@ -109,6 +142,10 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
+    // COMMANDS_V2_START
     return Commands.none();
+    // COMMANDS_V3_START
+    // return Command.noRequirements(coroutine -> {}).named("None");
+    // COMMANDS_END
   }
 }

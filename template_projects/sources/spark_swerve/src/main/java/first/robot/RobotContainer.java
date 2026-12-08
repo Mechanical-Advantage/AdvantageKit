@@ -7,7 +7,7 @@
 
 package first.robot;
 
-import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.AutoBuilder; // COMMANDS_V2
 import first.robot.commands.DriveCommands;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.GyroIO;
@@ -16,13 +16,20 @@ import first.robot.subsystems.drive.ModuleIO;
 import first.robot.subsystems.drive.ModuleIOSim;
 import first.robot.subsystems.drive.ModuleIOSpark;
 import org.littletonrobotics.junction.networktables.LoggedNetworkChooser;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
-import org.wpilib.command2.button.CommandGamepad;
-import org.wpilib.command2.button.Trigger;
-import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command2.Command; // COMMANDS_V2
+import org.wpilib.command2.Commands; // COMMANDS_V2
+import org.wpilib.command2.button.CommandGamepad; // COMMANDS_V2
+import org.wpilib.command2.button.Trigger; // COMMANDS_V2
+import org.wpilib.command2.sysid.SysIdRoutine; // COMMANDS_V2
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+
+// COMMANDS_V3_START
+// import org.wpilib.command3.Command;
+// import org.wpilib.command3.Trigger;
+// import org.wpilib.command3.button.CommandGamepad;
+// import org.wpilib.command3.sysid.SysIdRoutine;
+// COMMANDS_END
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -78,7 +85,13 @@ public class RobotContainer {
     }
 
     // Set up auto routines
+    // COMMANDS_V2_START
     autoChooser = new LoggedNetworkChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
+    // COMMANDS_V3_START
+    // // TODO: Enable PathPlanner AutoBuilder once PathPlannerLib supports Commands v3
+    // autoChooser = new LoggedNetworkChooser<>("Auto Choices");
+    // autoChooser.addDefault("None", Command.noRequirements(coroutine -> {}).named("None"));
+    // COMMANDS_END
 
     // Set up SysId routines
     autoChooser.add(
@@ -103,9 +116,8 @@ public class RobotContainer {
   /**
    * Use this method to define your trigger->command mappings. Triggers can be created via the
    * {@link Trigger#Trigger(java.util.function.BooleanSupplier)} constructor with an arbitrary
-   * predicate, or via the named factories in {@link org.wpilib.command2.button.CommandGenericHID}'s
-   * subclasses for {@link CommandGamepad Gamepad} gamepads or {@link
-   * org.wpilib.command2.button.CommandJoystick Flight joysticks}.
+   * predicate, or via the named factories in CommandGenericHID's subclasses for {@link
+   * CommandGamepad Gamepad} gamepads or flight joysticks.
    */
   private void configureButtonBindings() {
     // Disable Gamepad's built-in per-axis deadbands (0.1 by default) so DriveCommands
@@ -135,9 +147,14 @@ public class RobotContainer {
                 () -> Rotation2d.ZERO));
 
     // Switch to X pattern when the left face button is pressed
+    // COMMANDS_V2_START
     controller.faceLeft().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    // COMMANDS_V3_START
+    // controller.faceLeft().onTrue(drive.run(coroutine -> drive.stopWithX()).named("StopWithX"));
+    // COMMANDS_END
 
-    // Reset gyro to 0° when the right face button is pressed
+    // Reset gyro to 0° when the right face button is pressed
+    // COMMANDS_V2_START
     controller
         .faceRight()
         .onTrue(
@@ -147,6 +164,16 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO)),
                     drive)
                 .ignoringDisable(true));
+    // COMMANDS_V3_START
+    // controller
+    //     .faceRight()
+    //     .onTrue(
+    //         Command.noRequirements(
+    //                 coroutine ->
+    //                     drive.setPose(
+    //                         new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO)))
+    //             .named("ResetGyro"));
+    // COMMANDS_END
   }
 
   /**

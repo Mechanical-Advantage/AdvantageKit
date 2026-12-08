@@ -9,7 +9,7 @@ package first.robot.subsystems.drive;
 
 import first.robot.Constants;
 import org.littletonrobotics.junction.AutoLogOutput;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.SubsystemBase; // COMMANDS_V2
 import org.wpilib.math.estimator.DifferentialDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -21,6 +21,11 @@ import org.wpilib.simulation.DifferentialDrivetrainSim.KitbotGearing;
 import org.wpilib.simulation.DifferentialDrivetrainSim.KitbotMotor;
 import org.wpilib.simulation.DifferentialDrivetrainSim.KitbotWheelSize;
 
+// COMMANDS_V3_START
+// import org.wpilib.command3.Mechanism;
+// import org.wpilib.command3.Scheduler;
+// COMMANDS_END
+
 /**
  * <b>IMPORTANT: This is a simple simulator for a differential drive, and has no support for real
  * hardware or IO implementations. It is intended only for simple testing in simulation.</b>
@@ -30,14 +35,26 @@ import org.wpilib.simulation.DifferentialDrivetrainSim.KitbotWheelSize;
  * #getPose()}, {@link #getRotation()}, and {@link #addVisionMeasurement(Pose2d, double, Matrix)}
  * methods is compatible with this project's vision code.
  */
+// COMMANDS_V2_START
 public class DemoDrive extends SubsystemBase {
+  // COMMANDS_V3_START
+  // public class DemoDrive implements Mechanism {
+  // COMMANDS_END
   private final DifferentialDrivetrainSim sim =
       DifferentialDrivetrainSim.createKitbotSim(
           KitbotMotor.DUAL_CIM_PER_SIDE, KitbotGearing.RATIO_10P71, KitbotWheelSize.SIX_INCH, null);
   private final DifferentialDrivePoseEstimator poseEstimator =
       new DifferentialDrivePoseEstimator(Rotation2d.ZERO, 0.0, 0.0, Pose2d.ZERO);
 
+  // COMMANDS_V2_START
   @Override
+  // COMMANDS_V3_START
+  // public DemoDrive() {
+  //   // Register periodic method with scheduler
+  //   Scheduler.getDefault().addPeriodic(this::periodic);
+  // }
+  //
+  // COMMANDS_END
   public void periodic() {
     sim.update(Constants.loopPeriodSecs);
     poseEstimator.update(sim.getHeading(), sim.getLeftPosition(), sim.getRightPosition());
