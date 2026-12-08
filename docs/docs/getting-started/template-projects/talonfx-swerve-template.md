@@ -16,11 +16,11 @@ AdvantageKit includes two swerve project templates with built-in support for adv
 - Physics simulation
 - Automated characterization routines
 - Dashboard alerts for disconnected devices
-- Pose estimator integration using standard FPGA timestamps
+- Pose estimator integration
 - Step-by-step setup and tuning instructions with a prebuilt AdvantageScope layout
 - **Deterministic replay** with a **guarantee of accuracy**
 
-By default, the TalonFX(S) version of the swerve template is configured for robots with **four TalonFX drive motors, four TalonFX turn motors, four CANcoders, and a NavX or Pigeon 2 gyro**. An alternative IO implementation is provided for robots with **four TalonFXS drive motors, four TalonFXS turn motors, and four PWM encoders connected to CANdis**. These implementations can be freely mixed to support [alternative hardware configurations](#custom-module-implementations). Also see the [Spark Swerve Template](spark-swerve-template.md) for swerve robots using Spark Max/Flex.
+By default, the TalonFX(S) version of the swerve template is configured for robots with **four TalonFX drive motors, four TalonFX turn motors, four CANcoders, and a Pigeon 2 gyro** (with included implementations for the Systemcore onboard IMU, NavX 3, and Boron Canandgyro). An alternative IO implementation is provided for robots with **four TalonFXS drive motors, four TalonFXS turn motors, and four PWM encoders connected to CANdis**. These implementations can be freely mixed to support [alternative hardware configurations](#custom-module-implementations). Also see the [Spark Swerve Template](spark-swerve-template.md) for swerve robots using Spark Max/Flex.
 
 :::info
 The AdvantageKit swerve templates are **open-source** and **fully customizable**:
@@ -50,24 +50,22 @@ CTRE only permits the swerve project generator to be used on swerve robots with 
 
 3. If not already available, download and install [Git](https://git-scm.com/downloads).
 
-4. If the project will run **only on the roboRIO 2**, uncomment lines 39-42 of `build.gradle`. These contain additional [garbage collection](https://www.geeksforgeeks.org/garbage-collection-java/) optimizations for the RIO 2 to improve performance.
+4. Follow the instructions in the Phoenix documentation for the [Tuner X Swerve Project Generator](https://v6.docs.ctr-electronics.com/en/latest/docs/tuner/tuner-swerve/index.html).
 
-5. Follow the instructions in the Phoenix documentation for the [Tuner X Swerve Project Generator](https://v6.docs.ctr-electronics.com/en/latest/docs/tuner/tuner-swerve/index.html).
+5. On the final screen in Tuner X, choose "Generate only TunerConstants" and overwrite the file located at `src/main/java/first/robot/generated/TunerConstants.java`.
 
-6. On the final screen in Tuner X, choose "Generate only TunerConstants" and overwrite the file located at `src/main/java/frc/robot/generated/TunerConstants.java`.
+6. In `TunerConstants.java`, remove or comment out the `CommandSwerveDrivetrain` import and the `createDrivetrain()` method. Before removing them, both will be marked as errors in VSCode.
 
-7. In `TunerConstants.java`, comment out the [last import](https://github.com/CrossTheRoadElec/Phoenix6-Examples/blob/88be410fdbfd811e6f776197d41c0bea5f109b0e/java/SwerveWithPathPlanner/src/main/java/frc/robot/generated/TunerConstants.java#L17) and [last method](https://github.com/CrossTheRoadElec/Phoenix6-Examples/blob/88be410fdbfd811e6f776197d41c0bea5f109b0e/java/SwerveWithPathPlanner/src/main/java/frc/robot/generated/TunerConstants.java#L198-L202). Before removing them, both lines will be marked as errors in VSCode.
+7. In `TunerConstants.java`, change `kSteerInertia` to `0.004` and `kDriveInertia` to `0.025`.
 
-8. In `TunerConstants.java`, change `kSteerInertia` to 0.004 and `kDriveInertia` to 0.025.
-
-9. If the robot does not use the default arrangement of 8 TalonFXs and 4 CANcoders, please see the section [here](#custom-module-implementations) on alternative module IO implementations.
+8. If the robot does not use the default arrangement of 8 TalonFXs and 4 CANcoders, please see the section [here](#custom-module-implementations) on alternative module IO implementations.
 
 :::warning
-The project is configured to save log files when running on a real robot. **A FAT32 formatted USB stick must be connected to one of the roboRIO USB ports to save log files.**
+The project is configured to save log files when running on a real robot. **A FAT32 formatted USB stick must be connected to one of the Systemcore USB ports to save log files.**
 :::
 
 </TabItem>
-<TabItem value="manual" label="Manual" default>
+<TabItem value="manual" label="Manual">
 
 1. Download the TalonFX swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode.
 
@@ -75,43 +73,41 @@ The project is configured to save log files when running on a real robot. **A FA
 
 3. If not already available, download and install [Git](https://git-scm.com/downloads).
 
-4. If the project will run **only on the roboRIO 2**, uncomment lines 39-42 of `build.gradle`. These contain additional [garbage collection](https://www.geeksforgeeks.org/garbage-collection-java/) optimizations for the RIO 2 to improve performance.
+4. Navigate to `src/main/java/first/robot/generated/TunerConstants.java` in the AdvantageKit project.
 
-5. Navigate to `src/main/java/frc/robot/generated/TunerConstants.java` in the AdvantageKit project.
+5. Update the values of `kDriveGearRatio` and `kSteerGearRatio` based on the robot's module type and configuration. This information can typically be found on the product page for the swerve module. These values represent reductions and should generally be greater than one.
 
-6. Update the values of `kDriveGearRatio` and `kSteerGearRatio` based on the robot's module type and configuration. This information can typically be found on the product page for the swerve module. These values represent reductions and should generally be greater than one.
+6. Update the value of `kWheelRadius` to the theoretical radius of each wheel. This value can be further refined as described in the "Tuning" section below.
 
-7. Update the value of `kWheelRadius` to the theoretical radius of each wheel. This value can be further refined as described in the "Tuning" section below.
+7. Update the value of `kSpeedAt12Volts` to the theoretical max speed of the robot. This value can be further refined as described in the "Tuning" section below.
 
-8. Update the value of `kSpeedAt12Volts` to the theoretical max speed of the robot. This value can be further refined as described in the "Tuning" section below.
+8. Update the value of `kCANBus` based on the CAN bus used by the drive devices. Use `new CANBus(CANPort.CAN_S2)` (or another `CANPort`) for native Systemcore CAN buses, or `new CANBus("<name>")` for a CANivore. Check the [`CANBus`](https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/CANBus.html) API documentation for details on possible values.
 
-9. Update the value of `kCANBus` based on the CAN bus used by the drive devices. Check the [`CANBus`](https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/CANBus.html) API documentation for details on possible values.
+9. Set the value of `kPigeonId` to the correct CAN ID of the Pigeon 2 (as configured using Tuner X). **If using the Systemcore onboard IMU, a NavX 3, or a Canandgyro instead of a Pigeon 2, see the [customization](#customization) section below.**
 
-10. Set the value of `kPigeonId` to the correct CAN ID of the Pigeon 2 (as configured using Tuner X). **If using a NavX instead of a Pigeon 2, see the [customization](#customization) section below.**
+10. For each module, set the values of `k...DriveMotorId`, `k...SteerMotorId`, and `k...EncoderId` to the correct CAN IDs of the drive TalonFX(S), turn TalonFX(S), and CANcoder/CANdi (as configured in Tuner X).
 
-11. For each module, set the values of `k...DriveMotorId`, `k...SteerMotorId`, and `k...EncoderId` to the correct CAN IDs of the drive TalonFX(S), turn TalonFX(S), and CANcoder/CANdi (as configured in Tuner X).
+11. For each module, set the values of `k...XPos` and `k...YPos` based on the distance from each module to the center of the robot. Positive X values are closer to the front of the robot and positive Y values are closer to the left side of the robot.
 
-12. For each module, set the values of `k...XPos` and `k...YPos` based on the distance from each module to the center of the robot. Positive X values are closer to the front of the robot and positive Y values are closer to the left side of the robot.
+12. For each module, set the value of `k...EncoderOffset` to `Radians.of(0.0)`.
 
-13. For each module, set the value of `k...EncoderOffset` to `Radians.of(0.0)`.
+13. Deploy the project to the robot and connect using AdvantageScope.
 
-14. Deploy the project to the robot and connect using AdvantageScope.
-
-15. Check that there are no dashboard alerts or errors in the Driver Station console. If any errors appear, verify tha CAN IDs, firmware versions, and configurations of all devices.
+14. Check that there are no dashboard alerts or errors in the Driver Station console. If any errors appear, verify the CAN bus, CAN IDs, firmware versions, and configurations of all devices.
 
 :::warning
-The project is configured to save log files when running on a real robot. **A FAT32 formatted USB stick must be connected to one of the roboRIO USB ports to save log files.**
+The project is configured to save log files when running on a real robot. **A FAT32 formatted USB stick must be connected to one of the Systemcore USB ports to save log files.**
 :::
 
-16. Manually rotate the turning position of each module such that the position in AdvantageScope (`/Drive/Module.../TurnPosition`) is **increasing**. The module should be rotating **counter-clockwise** as viewed from above the robot. Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `k...SteerMotorInverted` or `kSteerGearRatio`.
+15. Manually rotate the turning position of each module such that the position in AdvantageScope (`/Drive/Module.../TurnPosition`) is **increasing**. The module should be rotating **counter-clockwise** as viewed from above the robot. Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `k...SteerMotorInverted` or `kSteerGearRatio`.
 
-17. Manually rotate each drive wheel and view the position in AdvantageScope (`/Drive/Module.../DrivePositionRad`). Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `kDriveGearRatio`.
+16. Manually rotate each drive wheel and view the position in AdvantageScope (`/Drive/Module.../DrivePositionRad`). Verify that the units visible in AdvantageScope (radians) match the physical motion of the module. If necessary, change the value of `kDriveGearRatio`.
 
-18. Manually rotate each module to align it directly forward. **Verify using AdvantageScope that the drive position _increases_ when the wheel rotates such that the robot would be propelled forward.** We recommend pressing a straight object such as aluminum tubing against the pairs of left and right modules to ensure accurate alignment.
+17. Manually rotate each module to align it directly forward. **Verify using AdvantageScope that the drive position _increases_ when the wheel rotates such that the robot would be propelled forward.** We recommend pressing a straight object such as aluminum tubing against the pairs of left and right modules to ensure accurate alignment.
 
-19. Record the value of `/Drive/Module.../TurnPosition` for each aligned module. Update the value of `k...EncoderOffset` for each module to `Radians.of(<insert value>)`. **The value saved in `TunerConstants` must be the _negative_ of the value displayed in AdvantageScope (i.e. positive values become negative and vice versa).**
+18. Record the value of `/Drive/Module.../TurnPosition` for each aligned module. Update the value of `k...EncoderOffset` for each module to `Radians.of(<insert value>)`. **The value saved in `TunerConstants` must be the _negative_ of the value displayed in AdvantageScope (i.e. positive values become negative and vice versa).**
 
-20. If the robot does not use the default arrangement of 8 TalonFXs and 4 CANcoders, please see the section [here](#custom-module-implementations) on alternative module IO implementations. If the robot does not use a Pigeon 2, please see the section [here](#custom-gyro-implementations) on alternative gyro options.
+19. If the robot does not use the default arrangement of 8 TalonFXs and 4 CANcoders, please see the section [here](#custom-module-implementations) on alternative module IO implementations. If the robot does not use a Pigeon 2, please see the section [here](#custom-gyro-implementations) on alternative gyro options.
 
 </TabItem>
 </Tabs>
@@ -135,7 +131,7 @@ CTRE does not allow torque-current control on the TalonFXS.
 The project includes default [feedforward gains](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-feedforward.html#introduction-to-dc-motor-feedforward) for velocity control of the drive motors (`kS` and `kV`), acceleration control of the drive motors (`kA`), and velocity control of the turn motors (`kS` and `kV`).
 
 :::info
-The AdvantageKit template requires different feedforward gains than CTRE's default swerve code, because it applies the swerve gear ratio using the TalonFX(S) firmware and not on the RIO.
+The AdvantageKit template requires different feedforward gains than CTRE's default swerve code, because it applies the swerve gear ratio using the TalonFX(S) firmware and not on Systemcore.
 :::
 
 :::tip
@@ -150,7 +146,7 @@ The project includes a simple feedforward routine that can be used to quickly me
 
 3. Select the "Drive Simple FF Characterization" auto routine.
 
-4. Enable the robot in autonomous. The robot will slowly accelerate forwards, similar to a SysId quasistic test.
+4. Enable the robot in autonomous. The robot will slowly accelerate forward, similar to a SysId quasistatic test.
 
 5. Disable the robot after at least ~5-10 seconds.
 
@@ -160,10 +156,7 @@ The project includes a simple feedforward routine that can be used to quickly me
 The feedforward model used in simulation can be characterized using the same method. **Simulation gains are stored in `ModuleIOSim.java` instead of `TunerConstants.java`.**
 :::
 
-Users who wish to characterize acceleration gains (`kA`) or turn gains can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. Two options are available to load data in SysId:
-
-- Export the Hoot log file as described [here](https://pro.docs.ctr-electronics.com/en/latest/docs/api-reference/wpilib-integration/sysid-integration/index.html).
-- Export the AdvantageKit log file as described [here](/data-flow/sysid-compatibility). Note that AdvantageKit values are logged in radians while Phoenix requires rotations to be used. Gains must be converted appropriately.
+Users who wish to characterize acceleration gains (`kA`) or turn gains can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. The AdvantageKit log file can be exported for use in SysId as described [here](/data-flow/sysid-compatibility). Note that AdvantageKit values are logged in radians while Phoenix requires rotations to be used, so gains must be converted appropriately.
 
 :::tip
 The built-in SysId routines can be easily adapted to characterize the turn motor feedforward or the angular motion of the robot (for example, to estimate the robot's [moment of inertia](https://sleipnirgroup.github.io/Choreo/usage/estimating-moi/)). The code below shows how the `runCharacterization` method can be adapted for these use cases.
@@ -178,7 +171,7 @@ public void runCharacterization(double output) {
 /** Characterize robot angular motion. */
 public void runCharacterization(double output) {
     io.setDriveOpenLoop(output);
-    io.setTurnPosition(new Rotation2d(constants.LocationX, constants.LocationY).plus(Rotation2d.kCCW_Pi_2));
+    io.setTurnPosition(new Rotation2d(constants.LocationX, constants.LocationY).plus(Rotation2d.CCW_PI_2));
 }
 ```
 
@@ -205,14 +198,14 @@ The project includes an automated wheel radius characterization routine, which o
 The project includes default gains for the drive velocity PID controllers and turn position PID controllers, which can be found in the `steerGains` and `driveGains` configs in `TunerConstants.java`. These gains should be tuned for each robot.
 
 :::info
-The AdvantageKit template requires different PID gains than CTRE's default swerve code, because it applies the swerve gear ratio using the TalonFX(S) firmware and not on the RIO.
+The AdvantageKit template requires different PID gains than CTRE's default swerve code, because it applies the swerve gear ratio using the TalonFX(S) firmware and not on Systemcore.
 :::
 
 :::tip
 More information about PID tuning can be found in the [WPILib documentation](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html#introduction-to-pid).
 :::
 
-We recommend using AdvantageScope to plot the measured and setpoint values while tuning. Measured values are published to the `/RealOutputs/SwerveStates/Measured` field and setpoint values are published to the `/RealOutputs/SwerveStates/SetpointsOptimized` field.
+We recommend using AdvantageScope to plot the measured and setpoint values while tuning. Measured values are published to the `/RealOutputs/SwerveModuleVelocities/Measured` field and setpoint values are published to the `/RealOutputs/SwerveModuleVelocities/SetpointsOptimized` field.
 
 :::info
 The PID gains used in simulation can be tuned using the same method. **Simulation gains are stored in `ModuleIOSim.java` instead of `TunerConstants.java`.**
@@ -220,15 +213,15 @@ The PID gains used in simulation can be tuned using the same method. **Simulatio
 
 ### Max Speed Measurement {#max-speed-measurement}
 
-The effective maximum speed of a robot is typically slightly less than the theroetically max speed based on motor free speed and gearing. To ensure that the robot remains controllable at high speeds, we recommend measuring the effective maximum speed of the robot.
+The effective maximum speed of a robot is typically slightly less than the theoretical max speed based on motor free speed and gearing. To ensure that the robot remains controllable at high speeds, we recommend measuring the effective maximum speed of the robot.
 
 1. Set `kSpeedAt12Volts` in `TunerConstants.java` to the theoretical max speed of the robot based on motor free speed and gearing. This value can typically be found on the product page for your chosen swerve modules.
 
 2. Place the robot in an open space.
 
-3. Plot the measured robot speed in AdvantageScope using the `/RealOutputs/SwerveChassisSpeeds/Measured` field.
+3. Plot the measured robot speed in AdvantageScope using the `/RealOutputs/SwerveChassisVelocities/Measured` field.
 
-4. In teleop, drive forward at full speed until the robot's velocity is no longer increasing.
+4. In teleop, drive forwards at full speed until the robot velocity is no longer increasing.
 
 5. Record the maximum velocity achieved and update the value of `kSpeedAt12Volts`.
 
@@ -256,22 +249,40 @@ The project includes a built-in configuration for [PathPlanner](https://pathplan
 
 ### Setting Odometry Frequency {#setting-odometry-frequency}
 
-By default, the project runs at **100Hz** on the RIO CAN bus and **250Hz** on CAN FD buses. These values are stored at the top of `Drive.java` and can be freely customized. The project configures all devices to minimize CAN bus utilization, but we recommend monitoring utilization carefully when increasing frequency.
+By default, the project runs at **100Hz** on CAN 2.0 buses and **250Hz** on CAN FD buses. These values are stored at the top of `Drive.java` and can be freely customized. The project configures all devices to minimize CAN bus utilization, but we recommend monitoring utilization carefully when increasing frequency.
+
+### Splitting Across Multiple CAN Buses {#splitting-across-multiple-can-buses}
+
+On Systemcore, the swerve drive can be split across multiple native CAN 2.0 buses (for example, placing two modules on `CAN_S1` and two modules on `CAN_S2`).
+
+:::warning
+Each module's steer motor and its azimuth encoder (`CANcoder` or `CANdi`) **must remain on the same CAN bus** so device-to-device remote/fused/sync feedback continues to work. Different modules and the gyro can be placed on separate buses.
+:::
+
+Because `TunerConstants` only defines a single `kCANBus`, splitting the drive across buses requires a few small changes:
+
+1. Add a `CANBus` parameter to the `ModuleIOTalonFX` (or `ModuleIOTalonFXS`) constructor and pass it to the `TalonFX`/`TalonFXS` and `CANcoder`/`CANdi` constructors instead of `TunerConstants.kCANBus`. Pass the appropriate `new CANBus(CANPort.CAN_S...)` for each module in `RobotContainer`.
+
+2. If using a `Pigeon2`, update `GyroIOPigeon2` to use the `CANBus` where the Pigeon 2 is connected.
+
+3. If you mix devices across a CANivore (CAN FD) and a native Systemcore bus (CAN 2.0), set `isCANFD = false` in `PhoenixOdometryThread.java` so the thread uses `refreshAll` instead of `waitForAll` (which requires all signals to be on a supported CAN FD bus).
 
 ### Custom Gyro Implementations {#custom-gyro-implementations}
 
-The project defaults to the Pigeon 2 gyro, but can be integrated with any standard gyro. An example implementation for a NavX is included.
+The project defaults to the Pigeon 2 gyro (`GyroIOPigeon2`), and includes ready-to-use implementations for the Systemcore onboard IMU (`GyroIOSystemcore`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
 
-To change the gyro implementation, switch `new GyroIOPigeon2()` in the `RobotContainer` constructor to any other implementation. For example, the `GyroIONavX` implementation is pre-configured to use a NavX connected to the MXP SPI port. See the page on [IO interfaces](/data-flow/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
+To change the gyro implementation, switch `new GyroIOPigeon2()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOSystemcore()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update the CAN bus/ID constants in the corresponding gyro IO class if applicable. See the page on [IO interfaces](/data-flow/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
 
-The `PhoenixOdometryThread` class reads high-frequency gyro data for odometry alongside samples from drive encoders. This class supports both Phoenix signals and generic signals. Note that the gyro should be configured to publish signals at the same frequency as odometry. Call `registerSignal` with a double supplier to create a queue, as shown in the `GyroIONavX` implementation:
+The `PhoenixOdometryThread` class reads high-frequency gyro data for odometry alongside samples from drive encoders. This class supports both Phoenix signals (`StatusSignal<Angle>`) and generic signals (`Supplier<OptionalDouble>`). Note that the gyro should be configured to publish signals at the same frequency as odometry. Call `registerSignal` with a `Supplier<OptionalDouble>` (returning `OptionalDouble.empty()` when a sample is unavailable) to create a queue, as shown in `GyroIOSystemcore` and `GyroIONavX`:
 
 ```java
-Queue<Double> yawPositionQueue = PhoenixOdometryThread.getInstance().registerSignal(navX::getAngle);
+Queue<Double> yawPositionQueue =
+    PhoenixOdometryThread.getInstance()
+        .registerSignal(() -> OptionalDouble.of(imu.getYawRadians()));
 ```
 
 :::info
-Reference the full `GyroIONavX` implementation for an example of how to create a timestamp queue and update the odometry inputs for the gyro.
+Reference the full `GyroIOSystemcore`, `GyroIONavX`, or `GyroIORedux` implementations for examples of creating a timestamp queue, handling signal validity, and updating the odometry inputs for a non-Phoenix gyro.
 :::
 
 ### Custom Module Implementations {#custom-module-implementations}
@@ -285,7 +296,7 @@ The implementations of `ModuleIOTalonFX` and `ModuleIOTalonFXS` can be freely cu
 
 As described in the previous section, the `PhoenixOdometryThread` supports non-Phoenix signals through the `registerSignal` method. This allows devices from different vendors to be freely mixed.
 
-By default, the project uses a CANcoder/CANdi in remote/fused/sync mode. When using another absolute encoder (such as a duty cycle encoder or HELIUM Canandmag), we recommend reseting the relative encoder based on the absolute encoder; the relative encoder can then be used for PID control. In this case, the following changes are required:
+By default, the project uses a CANcoder/CANdi in remote/fused/sync mode. When using another absolute encoder (such as a duty cycle encoder or Canandmag), we recommend resetting the relative encoder based on the absolute encoder; the relative encoder can then be used for PID control. In this case, the following changes are required:
 
 1. Create the encoder object in `ModuleIOTalonFX` and configure it appropriately.
 
@@ -320,8 +331,6 @@ private final MotionMagicTorqueCurrentFOC positionTorqueCurrentRequest = new Mot
 
 The `Drive` subsystem uses WPILib's [`SwerveDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/math/estimator/SwerveDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
 
-Users migrating from CTRE's swerve library should note that the AdvantageKit template uses **standard FPGA timestamps** for pose estimation rather than CTRE's "current time." This means that pose estimates from Limelight or PhotonVision can be passed _directly_ to the pose estimator without needing to call [`Utils.fpgaToCurrentTime`](<https://api.ctr-electronics.com/phoenix6/release/java/com/ctre/phoenix6/Utils.html#fpgaToCurrentTime(double)>).
-
 :::tip
 This project is compatible with AdvantageKit's [vision template project](./vision-template.md), which provides a starting point for implementing a pose estimation algorithm based on Limelight or PhotonVision.
 :::
@@ -338,14 +347,16 @@ public Drive(...) {
     // ...
 
     setpointGenerator = new SwerveSetpointGenerator(...);
-    previousSetpoint = new SwerveSetpoint(getChassisSpeeds(), getModuleStates(), DriveFeedforwards.zeroes(4));
+    previousSetpoint =
+        new SwerveSetpoint(getChassisVelocities(), getModuleVelocities(), DriveFeedforwards.zeroes(4));
 
     // ...
 }
 
-public void runVelocity(ChassisSpeeds speeds) {
-    previousSetpoint = setpointGenerator.generateSetpoint(previousSetpoint, speeds, 0.02);
-    SwerveModuleStatep[] setpointStates = previousSetpoint.moduleStates();
+public void runVelocity(ChassisVelocities velocities) {
+    previousSetpoint =
+        setpointGenerator.generateSetpoint(previousSetpoint, velocities, Constants.loopPeriodSecs);
+    SwerveModuleVelocity[] setpointVelocities = previousSetpoint.moduleStates();
 
     // ...
 }
@@ -354,9 +365,3 @@ public void runVelocity(ChassisSpeeds speeds) {
 ### Advanced Physics Simulation {#advanced-physics-simulation}
 
 The project can be easily adapted to utilize Team 5516's [maple-sim](https://github.com/Shenzhen-Robotics-Alliance/Maple-Sim) library for simulation, which provides a full rigid-body simulation of the swerve drive and its interactions with the field. Check the documentation for more details on how to install and use the library.
-
-### Real-Time Thread Priority {#real-time-thread-priority}
-
-Optionally, the main thread can be configured to use [real-time](https://blogs.oracle.com/linux/post/task-priority) priority when running the command scheduler by removing the comments [here](https://github.com/Mechanical-Advantage/AdvantageKit/blob/a86d21b27034a36d051798e3eaef167076cd302b/template_projects/sources/talonfx_swerve/src/main/java/frc/robot/Robot.java#L110) and [here](https://github.com/Mechanical-Advantage/AdvantageKit/blob/a86d21b27034a36d051798e3eaef167076cd302b/template_projects/sources/talonfx_swerve/src/main/java/frc/robot/Robot.java#L120) (**IMPORTANT:** You must uncomment _both_ lines). This may improve the consistency of loop cycle timing in some cases, but should be used with caution as it will prevent other threads from running during the user code loop cycle (including internal threads required by NetworkTables, vendors, etc).
-
-This customization **should only be used if the loop cycle time is significantly less than 20ms**, which allows other threads to continue running between user code cycles. We always recommend **thoroughly testing this change** to ensure that it does not cause unintended side effects (examples include NetworkTables lag, CAN timeouts, etc). In general, **this customization is only recommended for advanced users** who understand the potential side-effects.

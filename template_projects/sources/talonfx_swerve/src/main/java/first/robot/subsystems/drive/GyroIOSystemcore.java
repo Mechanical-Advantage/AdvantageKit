@@ -5,36 +5,39 @@
 // that can be found in the AdvantageKit-License.md file
 // at the root directory of this project.
 
-package frc.robot.subsystems.drive;
+package first.robot.subsystems.drive;
 
-import com.studica.frc.AHRS;
-import com.studica.frc.AHRS.NavXComType;
+import java.util.OptionalDouble;
 import java.util.Queue;
+import org.wpilib.hardware.imu.OnboardIMU;
+import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.Units;
 
-/** IO implementation for NavX. */
-public class GyroIONavX implements GyroIO {
-  private final AHRS navX = new AHRS(NavXComType.kMXP_SPI, (byte) Drive.ODOMETRY_FREQUENCY);
+/** IO implementation for the Systemcore onboard IMU. */
+public class GyroIOSystemcore implements GyroIO {
+  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
+
   private final Queue<Double> yawPositionQueue;
   private final Queue<Double> yawTimestampQueue;
 
-  public GyroIONavX() {
+  public GyroIOSystemcore() {
     yawTimestampQueue = PhoenixOdometryThread.getInstance().makeTimestampQueue();
-    yawPositionQueue = PhoenixOdometryThread.getInstance().registerSignal(navX::getYaw);
+    yawPositionQueue =
+        PhoenixOdometryThread.getInstance()
+            .registerSignal(() -> OptionalDouble.of(imu.getYawRadians()));
   }
 
   @Override
   public void updateInputs(GyroIOInputs inputs) {
-    inputs.connected = navX.isConnected();
-    inputs.yawPosition = Rotation2d.fromDegrees(-navX.getYaw());
-    inputs.yawVelocityRadPerSec = Units.degreesToRadians(-navX.getRawGyroZ());
+    inputs.connected = true;
+    inputs.yawPosition = imu.getRotation2d();
+    inputs.yawVelocityRadPerSec = imu.getGyroRateZ();
 
     inputs.odometryYawTimestamps =
         yawTimestampQueue.stream().mapToDouble((Double value) -> value).toArray();
     inputs.odometryYawPositions =
         yawPositionQueue.stream()
-            .map((Double value) -> Rotation2d.fromDegrees(-value))
+            .map((Double value) -> Rotation2d.fromRadians(value))
             .toArray(Rotation2d[]::new);
     yawTimestampQueue.clear();
     yawPositionQueue.clear();

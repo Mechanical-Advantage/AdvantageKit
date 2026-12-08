@@ -69,7 +69,7 @@ public class Drive extends SubsystemBase {
         (ChassisVelocities speeds) -> runClosedLoop(speeds),
         new PPLTVController(Constants.loopPeriodSecs),
         ppConfig,
-        () -> MatchState.getAlliance().equals(Optional.of(Alliance.RED)),
+        () -> MatchState.getAlliance().equals(Optional.of(Alliance.BLUE)),
         this);
     Pathfinding.setPathfinder(new LocalADStarAK());
     PathPlannerLogging.setLogActivePathCallback(
