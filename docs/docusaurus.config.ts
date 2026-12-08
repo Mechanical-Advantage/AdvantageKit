@@ -87,6 +87,10 @@ const config: Config = {
           {
             to: "/getting-started/template-projects/kitbot-template",
             from: "/getting-started/template-projects/kitbot-2025-template"
+          },
+          {
+            to: "/getting-started/template-projects/kitbot-template",
+            from: "/getting-started/template-projects/diff-drive-template"
           }
         ]
       }
