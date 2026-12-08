@@ -72,10 +72,12 @@ public class Robot extends LoggedRobot {
     Logger.start();
 
     // Start vendor loggers
-    StatusLogger.setLogDirectory("/home/systemcore/logs/");
-    StatusLogger.start();
-    SignalLogger.setPath("/home/systemcore/logs/");
-    SignalLogger.start();
+    if (Constants.currentMode == Constants.Mode.REAL) {
+      StatusLogger.setLogDirectory("/home/systemcore/logs/");
+      StatusLogger.start();
+      SignalLogger.setPath("/home/systemcore/logs/");
+      SignalLogger.start();
+    }
 
     // Instantiate our RobotContainer. This will perform all our button bindings,
     // and put our autonomous chooser on the dashboard.
