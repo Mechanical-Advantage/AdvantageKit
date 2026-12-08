@@ -36,7 +36,7 @@ public class GyroIORedux implements GyroIO {
             .registerSignal(
                 () -> {
                   var yawFrame = gyro.getYawFrame();
-                  if (yawFrame.hasData()) {
+                  if (gyro.isConnected() && yawFrame.hasData()) {
                     return OptionalDouble.of(yawFrame.getValue());
                   } else {
                     return OptionalDouble.empty();

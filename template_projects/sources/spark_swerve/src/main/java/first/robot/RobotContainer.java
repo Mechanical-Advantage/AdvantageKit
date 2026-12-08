@@ -108,6 +108,14 @@ public class RobotContainer {
    * org.wpilib.command2.button.CommandJoystick Flight joysticks}.
    */
   private void configureButtonBindings() {
+    // Disable Gamepad's built-in per-axis deadbands (0.1 by default) so DriveCommands
+    // can apply a radial deadband to the left stick without double-deadbanding or
+    // snapping near-cardinal inputs to the axes.
+    controller.getGamepad().setLeftXDeadband(0.0);
+    controller.getGamepad().setLeftYDeadband(0.0);
+    controller.getGamepad().setRightXDeadband(0.0);
+    controller.getGamepad().setRightYDeadband(0.0);
+
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(

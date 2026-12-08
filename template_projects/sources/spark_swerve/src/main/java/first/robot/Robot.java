@@ -132,11 +132,11 @@ public class Robot extends LoggedRobot {
   /** This function is called once when utility mode is enabled. */
   @Override
   public void utilityInit() {
-    // Cancels all running commands at the start of test mode.
+    // Cancels all running commands at the start of utility mode.
     CommandScheduler.getInstance().cancelAll();
   }
 
-  /** This function is called periodically during test mode. */
+  /** This function is called periodically during utility mode. */
   @Override
   public void utilityPeriodic() {}
 
