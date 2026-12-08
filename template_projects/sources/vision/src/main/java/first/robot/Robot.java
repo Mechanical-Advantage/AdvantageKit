@@ -18,8 +18,10 @@ import org.wpilib.command2.CommandScheduler;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
- * the LoggedRobot documentation. If you change the name of this class or the package after creating
- * this project, you must also update the Main.java file in the project.
+ * the LoggedRobot documentation. This class handles logging configuration and global robot
+ * lifecycle flow, keeping it isolated from robot-specific subsystems, commands, and bindings in
+ * {@link RobotContainer}. If you change the name of this class or the package after creating this
+ * project, you must also update the Main.java file in the project.
  */
 public class Robot extends LoggedRobot {
   private Command autonomousCommand;
