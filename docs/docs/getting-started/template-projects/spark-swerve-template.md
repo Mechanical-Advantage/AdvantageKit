@@ -191,7 +191,7 @@ The project includes a built-in configuration for [PathPlanner](https://pathplan
 
 ### Setting Odometry Frequency {#setting-odometry-frequency}
 
-By default, the project runs at **100Hz**. This value is stored as `odometryFrequency` at the top of `DriveConstants.java` and can be changed. The project configures all devices to minimize CAN bus utilization, but we recommend monitoring utilization carefully when increasing frequency.
+By default, the project runs at **200Hz**. This value is stored as `odometryFrequency` at the top of `DriveConstants.java` and can be changed. The project configures all devices to minimize CAN bus utilization, but we recommend placing the drive on its own dedicated CAN bus for redundancy and reduced utilization, and monitoring utilization carefully when increasing frequency.
 
 ### Switching Between Spark Max and Flex {#switching-between-spark-max-and-flex}
 
