@@ -32,12 +32,6 @@ jobs:
         id: get_version
         if: github.event_name == 'release'
         uses: battila7/get-version-action@v2
-      - name: "Release: Get release info"
-        id: get_release_info
-        if: github.event_name == 'release'
-        uses: bruceadams/get-release@v1.2.3
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - name: "Release: Publish remote"
         if: github.event_name == 'release'
         run: ./gradlew :akit:publish -Ponlylinuxsystemcore "-PpublishingVersion=${{ steps.get_version.outputs.version-without-v }}"
@@ -46,14 +40,9 @@ jobs:
           ARTIFACTORY_PASSWORD: ${{ secrets.ARTIFACTORY_PASSWORD }}
       - name: "Release: Upload vendordep"
         if: github.event_name == 'release'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+        uses: softprops/action-gh-release@v3
         with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: akit/build/vendordep/AdvantageKit.json
-          asset_name: AdvantageKit.json
-          asset_content_type: application/json
+          files: akit/build/vendordep/AdvantageKit.json
       - name: "Upload local repo"
         uses: actions/upload-artifact@v7
         with:
@@ -69,66 +58,27 @@ jobs:
         with:
           name: template_projects
           path: template_projects/generated
-      - name: "Release: Upload template project (kitbot_2026)"
+      - name: "Release: Rename template projects"
         if: github.event_name == 'release'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: template_projects/generated/kitbot_2026.zip
-          asset_name: AdvantageKit_KitBot2026Template.zip
-          asset_content_type: application/zip
-      - name: "Release: Upload template project (diff_drive)"
+        working-directory: template_projects/generated
+        run: |
+          mv kitbot_2026.zip AdvantageKit_KitBot2026Template.zip
+          mv diff_drive.zip AdvantageKit_DiffDriveTemplate.zip
+          mv spark_swerve.zip AdvantageKit_SparkSwerveTemplate.zip
+          mv talonfx_swerve.zip AdvantageKit_TalonFXSwerveTemplate.zip
+          mv vision.zip AdvantageKit_VisionTemplate.zip
+          mv skeleton.zip AdvantageKit_SkeletonTemplate.zip
+      - name: "Release: Upload template projects"
         if: github.event_name == 'release'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+        uses: softprops/action-gh-release@v3
         with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: template_projects/generated/diff_drive.zip
-          asset_name: AdvantageKit_DiffDriveTemplate.zip
-          asset_content_type: application/zip
-      - name: "Release: Upload template project (spark_swerve)"
-        if: github.event_name == 'release'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: template_projects/generated/spark_swerve.zip
-          asset_name: AdvantageKit_SparkSwerveTemplate.zip
-          asset_content_type: application/zip
-      - name: "Release: Upload template project (talonfx_swerve)"
-        if: github.event_name == 'release'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: template_projects/generated/talonfx_swerve.zip
-          asset_name: AdvantageKit_TalonFXSwerveTemplate.zip
-          asset_content_type: application/zip
-      - name: "Release: Upload template project (vision)"
-        if: github.event_name == 'release'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: template_projects/generated/vision.zip
-          asset_name: AdvantageKit_VisionTemplate.zip
-          asset_content_type: application/zip
-      - name: "Release: Upload template project (skeleton)"
-        if: github.event_name == 'release'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: template_projects/generated/skeleton.zip
-          asset_name: AdvantageKit_SkeletonTemplate.zip
-          asset_content_type: application/zip
+          files: |
+            template_projects/generated/AdvantageKit_KitBot2026Template.zip
+            template_projects/generated/AdvantageKit_DiffDriveTemplate.zip
+            template_projects/generated/AdvantageKit_SparkSwerveTemplate.zip
+            template_projects/generated/AdvantageKit_TalonFXSwerveTemplate.zip
+            template_projects/generated/AdvantageKit_VisionTemplate.zip
+            template_projects/generated/AdvantageKit_SkeletonTemplate.zip
 
   build-desktop:
     strategy:
@@ -287,22 +237,11 @@ jobs:
         with:
           name: maven
           path: maven_offline
-      - name: "Release: Get release info"
-        id: get_release_info
-        if: github.event_name == 'release'
-        uses: bruceadams/get-release@v1.2.3
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - name: "Release: Upload artifact"
-        uses: actions/upload-release-asset@v1
+        uses: softprops/action-gh-release@v3
         if: github.event_name == 'release'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         with:
-          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: maven_offline.zip
-          asset_name: maven_offline.zip
-          asset_content_type: application/zip
+          files: maven_offline.zip
 
   build-docs:
     name: "Build Docs"
@@ -318,7 +257,7 @@ jobs:
       - name: "Setup Node.js"
         uses: actions/setup-node@v7
         with:
-          node-version: "20.x"
+          node-version: "24.x"
           cache: "npm"
           cache-dependency-path: docs/package-lock.json
       - name: "Install Node.js dependencies"
