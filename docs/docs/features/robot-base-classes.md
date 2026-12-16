@@ -37,7 +37,7 @@ Unlike WPILib's robot base classes, **neither `LoggedRobot` nor `LoggedOpModeRob
 
 ### Recommended Alternatives {#callback-alternatives}
 
-- **For slower periodic tasks** (e.g., polling a slow status update once per second): Run a simple check inside your normal periodic method using a WPILib `Timer` (which uses deterministic AdvantageKit timestamps) or a loop cycle counter (see [`Logger.runEveryN`](</javadoc/org/littletonrobotics/junction/Logger.html#runEveryN(int,java.lang.Runnable)>)):
+- **For slower periodic tasks** (e.g., polling a slow status update once per second): Run a simple check inside your normal periodic method using a WPILib `Timer` (which uses deterministic AdvantageKit timestamps) or a loop cycle counter (see [`Logger.runEveryN`](<pathname:///javadoc/org/littletonrobotics/junction/Logger.html#runEveryN(int,java.lang.Runnable)>)):
 
 ```java
 private final Timer slowTimer = new Timer();

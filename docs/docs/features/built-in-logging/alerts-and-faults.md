@@ -26,7 +26,7 @@ All built-in AdvantageKit alerts are published in the `AdvantageKit` alert group
 </div>
 
 :::tip
-If you see receiver queue alerts on the real robot, check [Performance Debugging](/workflows/performance-debugging#improving-receiver-performance); lowering/disabling `WPILOGXZ` compression or switching to a different USB drive usually resolves the issue.
+If you see receiver queue alerts on the real robot, check [Performance Debugging](/workflows/performance-debugging#diagnosing-io); lowering/disabling `WPILOGXZ` compression or switching to a different USB drive usually resolves the issue.
 :::
 
 ## Programmatic Fault Getters {#fault-getters}

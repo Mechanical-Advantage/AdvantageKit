@@ -49,7 +49,7 @@ The `LogFileUtil` class provides helper functions for selecting the log files us
 
 `LogFileUtil.findReplayLog()` returns the path of the log to replay, checking the following sources in order:
 
-1. **`AKIT_LOG_PATH` environment variable:** If set, its value is used as the log path. This is useful when launching replay from a script or the [command line](./replay-configuration.md#selecting-the-mode-from-the-command-line).
+1. **`AKIT_LOG_PATH` environment variable:** If set, its value is used as the log path. This is useful when launching replay from a script or the [command line](./replay-configuration.md#gradle-properties).
 2. **AdvantageScope:** The log file currently open in AdvantageScope is used, so replay can be started without providing a path after opening the original log.
 3. **Prompt:** If neither source is available, the path is requested in the terminal. Quotes around the path are removed, so paths copied or dragged into the terminal can be used directly.
 
