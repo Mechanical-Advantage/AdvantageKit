@@ -59,7 +59,7 @@ public class Example {
 
 ### Force Serializable {#force-serializable}
 
-The `forceSerializable` parameter can be used to force the use of struct or Protobuf serialization for enum types, as shown in the example below. The class should inherit from [`StructSerializable`](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/util/struct/StructSerializable.html), [`ProtobufSerializable`](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/util/protobuf/ProtobufSerializable.html), or [`WPISerializable`](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/util/WPISerializable.html).
+The `forceSerializable` parameter can be used to force the use of struct or Protobuf serialization for enum types, as shown in the example below. The class should inherit from [`StructSerializable`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/struct/StructSerializable.html), [`ProtobufSerializable`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/protobuf/ProtobufSerializable.html), or [`WPISerializable`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/WPISerializable.html).
 
 ```java
 enum CustomEnum implements StructSerializable {
@@ -86,7 +86,7 @@ CustomEnum setpoint = CustomEnum.A; // Logs as a struct
 By default, the parent class where `@AutoLogOutput` is used must be within the same package as `Robot` (or a subpackage). The following method can be called in the constructor of `Robot` to allow additional packages, such as a "lib" package outside of normal robot code:
 
 ```java
-AutoLogOutputManager.addPackage("frc.lib");
+AutoLogOutputManager.addPackage("first.lib");
 ```
 
 The `addObject` method can also be used to manually scan an object for loggable fields. This method should only be called during initialization:

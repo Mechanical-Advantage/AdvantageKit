@@ -21,6 +21,10 @@ AdvantageKit provides several solutions to deal with this issue:
 
 Example use of `LoggedNetworkChooser` for auto routines in a command-based project:
 
+:::tip
+In WPILib 2027, you can also select autonomous routines natively from the Driver Station using OpModes (either with [`LoggedOpModeRobot`](/features/robot-base-classes#loggedopmoderobot) or the `OpModeChooser` helper included in the AdvantageKit template projects), which are automatically logged and replayed without NetworkTables.
+:::
+
 ```java
 private final LoggedNetworkChooser<Command> autoChooser = new LoggedNetworkChooser<>("Auto Routine");
 

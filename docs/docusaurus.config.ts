@@ -65,12 +65,68 @@ const config: Config = {
             from: "/category/template-projects"
           },
           {
-            to: "/getting-started/common-issues",
-            from: "/category/common-issues"
+            to: "/workflows/common-issues",
+            from: ["/category/common-issues", "/getting-started/common-issues"]
           },
           {
-            to: "/data-flow/recording-inputs",
-            from: "/category/recording-inputs"
+            to: "/workflows/common-issues/non-deterministic-data-sources",
+            from: "/getting-started/common-issues/non-deterministic-data-sources"
+          },
+          {
+            to: "/workflows/common-issues/multithreading",
+            from: "/getting-started/common-issues/multithreading"
+          },
+          {
+            to: "/workflows/common-issues/uninitialized-inputs",
+            from: "/getting-started/common-issues/uninitialized-inputs"
+          },
+          {
+            to: "/workflows/traditional-replay",
+            from: "/getting-started/traditional-replay"
+          },
+          {
+            to: "/workflows/replay-watch",
+            from: "/getting-started/replay-watch"
+          },
+          {
+            to: "/workflows/replay-configuration",
+            from: "/getting-started/replay-configuration"
+          },
+          {
+            to: "/features/recording-inputs",
+            from: ["/category/recording-inputs", "/data-flow/recording-inputs"]
+          },
+          {
+            to: "/features/recording-inputs/io-interfaces",
+            from: "/data-flow/recording-inputs/io-interfaces"
+          },
+          {
+            to: "/features/recording-inputs/annotation-logging",
+            from: "/data-flow/recording-inputs/annotation-logging"
+          },
+          {
+            to: "/features/recording-inputs/dashboard-inputs",
+            from: "/data-flow/recording-inputs/dashboard-inputs"
+          },
+          {
+            to: "/features/recording-outputs",
+            from: "/data-flow/recording-outputs"
+          },
+          {
+            to: "/features/recording-outputs/annotation-logging",
+            from: "/data-flow/recording-outputs/annotation-logging"
+          },
+          {
+            to: "/features/built-in-logging",
+            from: "/data-flow/built-in-logging"
+          },
+          {
+            to: "/features/supported-types",
+            from: "/data-flow/supported-types"
+          },
+          {
+            to: "/features/sysid-compatibility",
+            from: "/data-flow/sysid-compatibility"
           },
           {
             to: "/theory/high-frequency-odometry",

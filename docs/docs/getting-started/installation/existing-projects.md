@@ -31,10 +31,7 @@ dependencies {
 
 ## Robot Configuration {#robot-configuration}
 
-The main `Robot` class **must inherit from `LoggedRobot`** (see below). `LoggedRobot` performs the same functions as `TimedRobot`, with some exceptions:
-
-- It does not support adding extra periodic functions.
-- The method `setUseTiming` allows the user code to disable periodic timing and run cycles as fast as possible during replay. The timestamp read by methods like `Timer.getFPGATimstamp()` will still match the timestamp from the real robot.
+The main `Robot` class **must inherit from `LoggedRobot`** (or `LoggedOpModeRobot` for OpMode-based projects). See [Robot Base Classes](/features/robot-base-classes) for more details.
 
 ```java
 public class Robot extends LoggedRobot {
@@ -42,7 +39,7 @@ public class Robot extends LoggedRobot {
 }
 ```
 
-The user program is responsible for configuring and initializing the logging framework. This setup should be placed in the constructor of `Robot` _before any other initialization_. More information on the importance of initializing the robot code in order can be found [here](/getting-started/common-issues/uninitialized-inputs). An example configuration is provided below:
+The user program is responsible for configuring and initializing the logging framework. This setup should be placed in the constructor of `Robot` _before any other initialization_. More information on the importance of initializing the robot code in order can be found under [Uninitialized Inputs](/workflows/common-issues/uninitialized-inputs). An example configuration is provided below:
 
 ```java
 Logger.recordMetadata("ProjectName", "MyProject"); // Set a metadata value
@@ -62,7 +59,7 @@ Logger.start(); // Start logging! No more data receivers, replay sources, or met
 ```
 
 :::info
-By default, the `WPILOGWriter` class writes to a USB stick when running on the roboRIO. **A FAT32 formatted USB stick must be connected to one of the roboRIO USB ports**.
+By default, `WPILOGWriter` writes to a USB stick (`"/U/logs"`) when running on Systemcore. **A FAT32-formatted USB stick must be connected to one of the Systemcore USB ports.** See [Log Receivers & Data Sources](/features/log-receivers) for details.
 :::
 
-This setup enters replay mode for all simulator runs. If you need to run the simulator without replay (e.g. a physics simulator or Romi), extra constants or selection logic is required. See the template projects for one method of implementing this logic.
+This setup enters replay mode for all simulator runs. If you also want to run physics simulation, see [Replay Configuration](/workflows/replay-configuration) for different ways to switch between simulation and replay.

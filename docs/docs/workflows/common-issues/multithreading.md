@@ -8,7 +8,7 @@ The main robot code logic must be single-threaded to work with log replay. This 
 
 There are two solutions to this issue:
 
-- Threads are rarely required in FRC code, so start by considering alternatives. Control loop can often run great at 50Hz in the main robot thread, or consider using the closed-loop features of your preferred motor controller instead.
+- Threads are rarely required in robot code, so start by considering alternatives. Control loop can often run well in the main robot thread, or consider using the closed-loop features of your preferred motor controller instead.
 - If a thread is truly required, it must be isolated to an IO implementation. Since the inputs to the rest of the robot code are logged periodically, long-running tasks or high-frequency control loops are possible (but as part of an IO implementation, they cannot be recreated during log replay).
 
 ## Logging From Threads {#logging-from-threads}

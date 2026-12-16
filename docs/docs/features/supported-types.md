@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 6
 ---
 
 # 📊 Supported Types {#supported-types}
@@ -47,9 +47,9 @@ Record logging can take an extended period (>100ms) the first time that a value 
 
 AdvantageKit includes extensive support for unit-safe logging, including compatibility with AdvantageScope's [unit visualization](https://docs.advantagescope.org/tab-reference/line-graph/units) and the WPILib [units library](https://docs.wpilib.org/en/latest/docs/software/basic-programming/java-units.html). See the sections below for more information:
 
-- Input logging ([link](/data-flow/recording-inputs/annotation-logging#units))
-- Output logging ([link](/data-flow/recording-outputs/#units))
-- Output annotation logging ([link](/data-flow/recording-outputs/annotation-logging#unit))
+- Input logging ([link](/features/recording-inputs/annotation-logging#units))
+- Output logging ([link](/features/recording-outputs/#units))
+- Output annotation logging ([link](/features/recording-outputs/annotation-logging#unit))
 
 :::info
 In WPILib, measure implementations (like `Angle`, `Distance`, etc.) are defined as Java records. These record-based measures can be passed to the generic `put()`, `get()`, or `recordOutput()` methods. If a variable is declared using the interface type directly (e.g. `Measure<AngleUnit>`), you must use the explicit measure-specific methods: `putMeasure()`, `getMeasure()`, and `recordOutputMeasure()`.
@@ -57,7 +57,7 @@ In WPILib, measure implementations (like `Angle`, `Distance`, etc.) are defined 
 
 ### Colors {#colors}
 
-WPILib includes a [color library](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/wpilibj/util/Color.html) that can be used to simplify color operations. These values will be stored in the log as a string formatted in [Hex Triplet](https://en.wikipedia.org/wiki/Web_colors) color notation.
+WPILib includes a [color library](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/Color.html) that can be used to simplify color operations. These values will be stored in the log as a string formatted in [Hex Triplet](https://en.wikipedia.org/wiki/Web_colors) color notation.
 
 ### Enums {#enums}
 
@@ -65,7 +65,7 @@ WPILib includes a [color library](https://github.wpilib.org/allwpilib/docs/relea
 
 ### Suppliers (Output Only) {#suppliers-output-only}
 
-Primitive suppliers (`BooleanSupplier`, `IntSupplier`, `LongSupplier`, and `DoubleSupplier`) can be used in place of their single values for output logging, including annotation logging with `@AutoLogOutput`. One application of this feature is logging [`Trigger`](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/wpilibj2/command/button/Trigger.html) values, which extend from `BooleanSupplier`.
+Primitive suppliers (`BooleanSupplier`, `IntSupplier`, `LongSupplier`, and `DoubleSupplier`) can be used in place of their single values for output logging, including annotation logging with `@AutoLogOutput`. One application of this feature is logging [`Trigger`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.command2/org/wpilib/command2/button/Trigger.html) values, which extend from `BooleanSupplier`.
 
 ### Mechanisms (Output Only) {#mechanisms-output-only}
 

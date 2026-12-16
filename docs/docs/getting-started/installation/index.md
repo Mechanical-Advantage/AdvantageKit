@@ -6,10 +6,6 @@ Looking to install AdvantageKit in a [Python robot project](https://docs.wpilib.
 
 ## New Projects {#new-projects}
 
-:::info
-Template projects are not currently available for the 2027 alpha versions of AdvantageKit.
-:::
-
 For new projects, we highly recommend starting with one of the [template projects](/getting-started/template-projects) attached to the [latest release](https://github.com/Mechanical-Advantage/AdvantageKit/releases). These projects include detailed documentation and setup instructions for many common use cases:
 
 - **[2026 KitBot Template](../template-projects/kitbot-template.md)**: For robots based on the 2026 FIRST KitBot and other differential drive (tank) robots.
@@ -36,7 +32,10 @@ Users wishing to install AdvantageKit in an existing project should check the do
 Maven artifacts for AdvantageKit can be downloaded and installed for offline use. This allows AdvantageKit to be accessed even if the Maven repository is blocked on school networks.
 
 1. Download the "maven_offline.zip" asset attached to the latest [GitHub release](https://github.com/Mechanical-Advantage/AdvantageKit/releases/latest).
-2. Unzip the file into "C:\Users\Public\wpilib\YEAR\maven" on Windows or "~/wpilib/YEAR/maven" on macOS/Linux.
+2. Unzip the file into the following directory:
+   - Windows: `C:\Users\Public\wpilib\YEAR\maven`
+   - macOS: `~/wpilib/YEAR/maven`
+   - Linux: `$XDG_DATA_HOME/wpilib/YEAR/maven` (e.g. `~/.local/share/wpilib/YEAR/maven`)
 
 ## Legacy Projects {#legacy-projects}
 

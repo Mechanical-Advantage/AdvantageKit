@@ -156,7 +156,7 @@ The project includes a simple feedforward routine that can be used to quickly me
 The feedforward model used in simulation can be characterized using the same method. **Simulation gains are stored in `ModuleIOSim.java` instead of `TunerConstants.java`.**
 :::
 
-Users who wish to characterize acceleration gains (`kA`) or turn gains can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. The AdvantageKit log file can be exported for use in SysId as described [here](/data-flow/sysid-compatibility). Note that AdvantageKit values are logged in radians while Phoenix requires rotations to be used, so gains must be converted appropriately.
+Users who wish to characterize acceleration gains (`kA`) or turn gains can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. The AdvantageKit log file can be exported for use in SysId as described [here](/features/sysid-compatibility). Note that AdvantageKit values are logged in radians while Phoenix requires rotations to be used, so gains must be converted appropriately.
 
 :::tip
 The built-in SysId routines can be easily adapted to characterize the turn motor feedforward or the angular motion of the robot (for example, to estimate the robot's [moment of inertia](https://sleipnirgroup.github.io/Choreo/usage/estimating-moi/)). The code below shows how the `runCharacterization` method can be adapted for these use cases.
@@ -271,7 +271,7 @@ Because `TunerConstants` only defines a single `kCANBus`, splitting the drive ac
 
 The project defaults to the Pigeon 2 gyro (`GyroIOPigeon2`), and includes ready-to-use implementations for the Systemcore onboard IMU (`GyroIOSystemcore`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
 
-To change the gyro implementation, switch `new GyroIOPigeon2()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOSystemcore()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update the CAN bus/ID constants in the corresponding gyro IO class if applicable. See the page on [IO interfaces](/data-flow/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
+To change the gyro implementation, switch `new GyroIOPigeon2()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOSystemcore()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update the CAN bus/ID constants in the corresponding gyro IO class if applicable. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
 
 The `PhoenixOdometryThread` class reads high-frequency gyro data for odometry alongside samples from drive encoders. This class supports both Phoenix signals (`StatusSignal<Angle>`) and generic signals (`Supplier<OptionalDouble>`). Note that the gyro should be configured to publish signals at the same frequency as odometry. Call `registerSignal` with a `Supplier<OptionalDouble>` (returning `OptionalDouble.empty()` when a sample is unavailable) to create a queue, as shown in `GyroIOSystemcore` and `GyroIONavX`:
 
@@ -329,7 +329,7 @@ private final MotionMagicTorqueCurrentFOC positionTorqueCurrentRequest = new Mot
 
 ### Vision Integration {#vision-integration}
 
-The `Drive` subsystem uses WPILib's [`SwerveDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/math/estimator/SwerveDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
+The `Drive` subsystem uses WPILib's [`SwerveDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.math/org/wpilib/math/estimator/SwerveDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
 
 :::tip
 This project is compatible with AdvantageKit's [vision template project](./vision-template.md), which provides a starting point for implementing a pose estimation algorithm based on Limelight or PhotonVision.
@@ -361,3 +361,11 @@ public void runVelocity(ChassisVelocities velocities) {
     // ...
 }
 ```
+
+### Higher Loop Cycle Rates {#higher-loop-cycle-rates}
+
+To run the main robot loop faster than the default 50 Hz (`0.02` s), update `Constants.loopPeriodSecs`, adjust the loop overrun warning timeout if needed, and verify your cycle times on Systemcore. See [Robot Base Classes](/features/robot-base-classes) and [Performance Debugging](/workflows/performance-debugging).
+
+### Using `LoggedOpModeRobot` {#using-loggedopmoderobot}
+
+If you prefer organizing your robot code into separate `OpMode` classes instead of a single periodic loop, change `Robot` to extend `LoggedOpModeRobot` instead of `LoggedRobot`. See [Robot Base Classes: `LoggedOpModeRobot`](/features/robot-base-classes#loggedopmoderobot).

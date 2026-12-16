@@ -2,6 +2,9 @@
 sidebar_position: 1
 ---
 
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
 # IO Interfaces {#io-interfaces}
 
 By necessity, any interaction with external hardware must be isolated such that all input data is logged and can be replayed in the simulator where that hardware is not present. Most hardware interaction occurs in subsystem classes (read [this section](./dashboard-inputs) for information on using NetworkTables as an input). Traditionally, a subsystem has three main components:
@@ -22,7 +25,7 @@ Data logging of inputs should occur between the control logic and hardware inter
 Refer to the [AdvantageKit templates](/getting-started/template-projects) for some reference IO interfaces and implementations.
 :::
 
-Outputs (setting voltage, setpoint, PID constants, etc.) make use of simple methods for each command. Input data is more controlled such that it can be logged and replayed. Each IO interface defines a class with public attributes for all input data, along with methods for saving and replaying that data from a log (`toLog` and `fromLog`). We recommend using the [`@AutoLog`](/data-flow/recording-inputs/annotation-logging) annotation to generate these methods automatically.
+Outputs (setting voltage, setpoint, PID constants, etc.) make use of simple methods for each command. Input data is more controlled such that it can be logged and replayed. Each IO interface defines a class with public attributes for all input data, along with methods for saving and replaying that data from a log (`toLog` and `fromLog`). We recommend using the [`@AutoLog`](/features/recording-inputs/annotation-logging) annotation to generate these methods automatically.
 
 The IO layer includes a single method (`updateInputs`) for updating all of the input data. The subsystem class contains an instance of both the current IO implementation and the "inputs" object. Once per cycle, it updates the input data and sends it to the logging framework:
 
@@ -57,3 +60,54 @@ public RobotContainer() {
 :::tip
 We suggest the use of an IO layer to minimize the chance of interacting with hardware that doesn't exist. However, any structure will work where all input data flows through an inputs object implementing `LoggableInputs` and the two methods `fromLog` and `toLog`. Feel free to make use of whatever structure best fits your own requirements.
 :::
+
+## Periodic Methods for Command-Based Projects {#periodic-command-based}
+
+Each subsystem must call `io.updateInputs(inputs)` and `Logger.processInputs(...)` once per loop cycle. How you register that periodic method depends on which version of WPILib's Command-Based library you use:
+
+<Tabs>
+<TabItem value="v2" label="Commands v2" default>
+
+Subsystems extending `SubsystemBase` automatically register their `periodic()` method with `CommandScheduler`:
+
+```java
+public class ExampleSubsystem extends SubsystemBase {
+  private final ExampleIO io;
+  private final ExampleIOInputsAutoLogged inputs = new ExampleIOInputsAutoLogged();
+
+  public ExampleSubsystem(ExampleIO io) {
+    this.io = io;
+  }
+
+  @Override
+  public void periodic() {
+    io.updateInputs(inputs);
+    Logger.processInputs("ExampleSubsystem", inputs);
+  }
+}
+```
+
+</TabItem>
+<TabItem value="v3" label="Commands v3">
+
+In Commands v3, mechanisms implement `Mechanism` rather than extending `SubsystemBase`, so there is no built-in `periodic()` override. Register your periodic method with `Scheduler.getDefault().addPeriodic(...)` in the constructor:
+
+```java
+public class ExampleSubsystem implements Mechanism {
+  private final ExampleIO io;
+  private final ExampleIOInputsAutoLogged inputs = new ExampleIOInputsAutoLogged();
+
+  public ExampleSubsystem(ExampleIO io) {
+    this.io = io;
+    Scheduler.getDefault().addPeriodic(this::periodic);
+  }
+
+  public void periodic() {
+    io.updateInputs(inputs);
+    Logger.processInputs("ExampleSubsystem", inputs);
+  }
+}
+```
+
+</TabItem>
+</Tabs>

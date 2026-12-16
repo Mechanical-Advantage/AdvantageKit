@@ -1,6 +1,9 @@
 ---
-sidebar_position: 5
+sidebar_position: 7
 ---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
 
 # ⚙️ SysId Compatibility {#sysid-compatibility}
 
@@ -9,12 +12,15 @@ WPILib provides tools to perform [system identification](https://docs.wpilib.org
 Since AdvantageKit already requires subsystems to log relevant sensor data, setting up identification routines in user code is simplified considerably. This document outlines how the process of collecting SysId data differs when using AdvantageKit for data logging. **Please refer to the [WPILib SysId documentation](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) for more details.**
 
 :::tip
-Device logging systems like AdvantageScope's [URCL](https://docs.advantagescope.org/more-features/urcl) (Unofficial REV-Compatible Logger) and CTRE's [signal logger](https://pro.docs.ctr-electronics.com/en/latest/docs/api-reference/api-usage/signal-logging.html) can be used to collect data instead of AdvantageKit. In this case, please follow the instructions in the corresponding documentation.
+Vendor logging systems like REV's [status logger](https://docs.revrobotics.com/revlib/logs) and CTRE's [signal logger](https://pro.docs.ctr-electronics.com/en/latest/docs/api-reference/api-usage/signal-logging.html) can be used to collect data instead of AdvantageKit. In this case, please follow the instructions in the corresponding documentation.
 :::
 
 ## Code Setup {#code-setup}
 
-Create the `SysIdRoutine` based on the template shown below. Note that the test state is logged as an output through AdvantageKit and the log consumer is set to `null`. This configuration can be performed within the subsystem class.
+Create the `SysIdRoutine` based on the template shown below. Note that the test state is logged as an output through AdvantageKit and the log consumer is set to `null`. This configuration can be performed within the subsystem/mechanism class.
+
+<Tabs>
+<TabItem value="v2" label="Commands v2" default>
 
 ```java
 // Create the SysId routine
@@ -31,11 +37,40 @@ var sysIdRoutine = new SysIdRoutine(
 );
 
 // The methods below return Command objects
-sysIdRoutine.quasistatic(SysIdRoutine.Direction.kForward);
-sysIdRoutine.quasistatic(SysIdRoutine.Direction.kReverse);
-sysIdRoutine.dynamic(SysIdRoutine.Direction.kForward);
-sysIdRoutine.dynamic(SysIdRoutine.Direction.kReverse);
+sysIdRoutine.quasistatic(SysIdRoutine.Direction.FORWARD);
+sysIdRoutine.quasistatic(SysIdRoutine.Direction.REVERSE);
+sysIdRoutine.dynamic(SysIdRoutine.Direction.FORWARD);
+sysIdRoutine.dynamic(SysIdRoutine.Direction.REVERSE);
 ```
+
+</TabItem>
+<TabItem value="v3" label="Commands v3">
+
+```java
+// Create the SysId routine
+var sysIdRoutine = new SysIdRoutine(
+  new SysIdRoutine.Config(
+    SysIdRoutine.Config.DEFAULT_RAMP_RATE,
+    SysIdRoutine.Config.DEFAULT_STEP_VOLTAGE,
+    SysIdRoutine.Config.DEFAULT_TIMEOUT,
+    (state) -> Logger.recordOutput("SysIdTestState", state.toString())
+  ),
+  new SysIdRoutine.SysIdMechanism(
+    (voltage) -> mechanism.runVolts(voltage.in(Volts)),
+    null, // No log consumer, since data is recorded by AdvantageKit
+    mechanism
+  )
+);
+
+// The methods below return Command objects
+sysIdRoutine.quasistatic(SysIdRoutine.Direction.FORWARD);
+sysIdRoutine.quasistatic(SysIdRoutine.Direction.REVERSE);
+sysIdRoutine.dynamic(SysIdRoutine.Direction.FORWARD);
+sysIdRoutine.dynamic(SysIdRoutine.Direction.REVERSE);
+```
+
+</TabItem>
+</Tabs>
 
 Run the SysId routines as normal (described [here](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/running-routine.html)), then download the AdvantageKit log file from the robot.
 
@@ -45,7 +80,7 @@ Run the SysId routines as normal (described [here](https://docs.wpilib.org/en/st
 AdvantageKit log files **should NOT be used directly with SysId**. Follow the instructions below to convert it to the correct format.
 :::
 
-AdvantageKit synchronizes all log updates to the robot loop cycle to enable replay. However, only _changes_ to each field are recorded directly to the log file; by saving the timestamps of each loop cycle, the full set of timestamps where a field was originally recorded can be recreated during replay. This design was chosen because it significantly reduces file size, but it is not compatible with WPILib's SysId analyzer (where explicit updates are expected for every sample, regardless of whether the value changed).
+AdvantageKit synchronizes all log updates to the robot loop cycle to enable replay. However, only _changes_ to each field are recorded directly to the log file (see [WPILOG Efficiency & Compression](/theory/wpilog-efficiency)). This design significantly reduces file size, but it is not compatible with WPILib's SysId analyzer (where explicit updates are expected for every sample, regardless of whether the value changed).
 
 To convert the AdvantageKit log file to a SysId-compatible format, follow the instructions below:
 

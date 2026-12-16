@@ -82,7 +82,7 @@ The project includes a simple feedforward routine that can be used to quickly me
 The feedforward model used in simulation can be characterized using the same method. **Simulation gains are stored in the `simKs` and `simKv` constants.**
 :::
 
-Users who wish to characterize acceleration gains (`kA`) can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. The AdvantageKit log file can be exported for use in SysId as described [here](/data-flow/sysid-compatibility).
+Users who wish to characterize acceleration gains (`kA`) can choose to use the full [SysId](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/index.html) application. The project includes auto routines for each of the four required SysId tests. The AdvantageKit log file can be exported for use in SysId as described [here](/features/sysid-compatibility).
 
 ### Wheel Radius Characterization {#wheel-radius-characterization}
 
@@ -140,7 +140,7 @@ The project includes a built-in configuration for [PathPlanner](https://pathplan
 
 The project defaults to the Systemcore onboard IMU (`GyroIOSystemcore`), and includes ready-to-use implementations for the Pigeon 2 (`GyroIOPigeon2`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
 
-To change the gyro implementation, switch `new GyroIOSystemcore()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOPigeon2()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update `gyroCanBus` and `gyroCanId` in `DriveConstants.java`. See the page on [IO interfaces](/data-flow/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
+To change the gyro implementation, switch `new GyroIOSystemcore()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOPigeon2()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update `gyroCanBus` and `gyroCanId` in `DriveConstants.java`. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
 
 ### Custom Motor Implementations {#custom-motor-implementations}
 
@@ -148,8 +148,16 @@ The implementations of `DriveIO` and `SuperstructureIO` can be freely customized
 
 ### Vision Integration {#vision-integration}
 
-The `Drive` subsystem uses WPILib's [`DifferentialDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/math/estimator/DifferentialDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
+The `Drive` subsystem uses WPILib's [`DifferentialDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.math/org/wpilib/math/estimator/DifferentialDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
 
 :::tip
 This project is compatible with AdvantageKit's [vision template project](./vision-template.md), which provides a starting point for implementing a pose estimation algorithm based on Limelight or PhotonVision.
 :::
+
+### Higher Loop Cycle Rates {#higher-loop-cycle-rates}
+
+To run the main robot loop faster than the default 50 Hz (`0.02` s), update `Constants.loopPeriodSecs`, adjust the loop overrun warning timeout if needed, and verify your cycle times on Systemcore. See [Robot Base Classes](/features/robot-base-classes) and [Performance Debugging](/workflows/performance-debugging).
+
+### Using `LoggedOpModeRobot` {#using-loggedopmoderobot}
+
+If you prefer organizing your robot code into separate `OpMode` classes instead of a single periodic loop, change `Robot` to extend `LoggedOpModeRobot` instead of `LoggedRobot`. See [Robot Base Classes: `LoggedOpModeRobot`](/features/robot-base-classes#loggedopmoderobot).

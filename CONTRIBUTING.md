@@ -18,7 +18,7 @@ Please remember to behave with **Gracious Professionalism** in all interactions.
 
 ## Development Setup
 
-1. **Java Version:** Ensure you have JDK 17 or newer installed.
+1. **Java Version:** Ensure you have JDK 25 or newer installed.
 2. **Clone the Repository:**
 
 ```bash
@@ -26,10 +26,10 @@ git clone https://github.com/Mechanical-Advantage/AdvantageKit.git
 cd AdvantageKit
 ```
 
-3. **Install the roboRIO Toolchain:** (if needed)
+3. **Install the Systemcore Toolchain:** (if needed)
 
 ```bash
-./gradlew :akit:installRoboRioToolchain
+./gradlew :akit:installSystemcoreToolchain
 ```
 
 4. **Build the Project:**
@@ -62,15 +62,27 @@ To use your locally built version of AdvantageKit in a robot project:
 
 1. Open your robot project.
 2. Locate the `vendordeps/AdvantageKit.json` file.
-3. **Update the Version:** Change the version field to `"dev"`.
+3. **Update the Version:** Change all version fields to `"dev"`.
 
 ```json
 {
-  "fileName": "AdvantageKit.json",
-  "name": "AdvantageKit",
+  // ...
   "version": "dev",
-  "uuid": "...",
-  ...
+  // ...
+  "javaDependencies": [
+    {
+      // ...
+      "version": "dev"
+      // ...
+    }
+  ],
+  "jniDependencies": [
+    {
+      // ...
+      "version": "dev"
+      // ...
+    }
+  ]
 }
 ```
 

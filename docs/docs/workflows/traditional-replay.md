@@ -1,8 +1,8 @@
 ---
-sidebar_position: 4
+sidebar_position: 1
 ---
 
-# ⏪ How To: Traditional Replay {#how-to-traditional-replay}
+# ⏪ Traditional Replay {#traditional-replay}
 
 ## Setup {#setup}
 
@@ -59,14 +59,16 @@ The `LogFileUtil` class provides helper functions for selecting the log files us
 
 To launch log replay, start the robot project in [simulation](https://docs.wpilib.org/en/stable/docs/software/wpilib-tools/robot-simulation/introduction.html). The generated log file will be opened automatically in AdvantageScope. Replay outputs are stored in the `ReplayOutputs` table alongside the unmodified inputs and outputs (stored in the `RealOutputs` table).
 
-The behavior for opening log files in AdvantageScope can be customized by passing an `AdvantageScopeOpenBehavior` to the `WPILOGWriter` constructor (check the [API docs](pathname:///javadoc/org/littletonrobotics/junction/wpilog/WPILOGWriter.AdvantageScopeOpenBehavior.html) for details):
+The behavior for opening log files in AdvantageScope can be customized using `.withAdvantageScopeOpenBehavior(...)` on `WPILOGWriter` (see [Log Receivers & Data Sources](/features/log-receivers#advantagescope-open-behavior) or the [API docs](pathname:///javadoc/org/littletonrobotics/junction/wpilog/WPILOGWriter.AdvantageScopeOpenBehavior.html) for details):
 
 - `AUTO` (default): Open the log file in AdvantageScope when running in replay.
 - `ALWAYS`: Always open the log file in AdvantageScope when running in simulation.
 - `NEVER`: Never open the log file in AdvantageScope.
 
 ```java
-Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"), AdvantageScopeOpenBehavior.NEVER));
+Logger.addDataReceiver(
+    new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"))
+        .withAdvantageScopeOpenBehavior(AdvantageScopeOpenBehavior.NEVER));
 ```
 
 :::tip
@@ -75,7 +77,7 @@ The simulation GUI **must be disabled** when running in replay. The GUI is disab
 
 ## Replay Bubble {#replay-bubble}
 
-The most straightforward uses of replay involve [logging additional outputs](./what-is-advantagekit/example-output-logging.md). Code can also be modified when running in log replay. However, this use case comes with limitations as **modified outputs cannot affect replayed inputs**. This issue is discussed in more detail in the clip below, which is part of 6328's [2025 Championship Conference](./what-is-advantagekit/champs-conference.md).
+The most straightforward uses of replay involve [logging additional outputs](/getting-started/what-is-advantagekit/example-output-logging). Code can also be modified when running in log replay. However, this use case comes with limitations as **modified outputs cannot affect replayed inputs**. This issue is discussed in more detail in the clip below, which is part of 6328's [2025 Championship Conference](/getting-started/what-is-advantagekit/champs-conference).
 
 <iframe width="100%" style={{"aspect-ratio": "16 / 9"}} src="https://www.youtube.com/embed/8FfwFQcvRmU?start=1957" title="FRC Log Replay and Simulation (2025) -  FRC 6328 FIRST Championship Conference" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 

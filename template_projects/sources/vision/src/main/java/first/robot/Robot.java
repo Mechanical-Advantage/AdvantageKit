@@ -76,6 +76,12 @@ public class Robot extends LoggedRobot {
     // Start AdvantageKit logger
     Logger.start();
 
+    // COMMANDS_V2_START
+    // Match CommandScheduler loop overrun timeout to LoggedRobot default (4x loop period)
+    // https://docs.advantagekit.org/features/robot-base-classes#loop-overrun-timeouts
+    CommandScheduler.getInstance().setPeriod(Constants.loopPeriodSecs * 4.0);
+    // COMMANDS_END
+
     // Instantiate our RobotContainer. This will perform all our button bindings,
     // and put our autonomous chooser on the dashboard.
     robotContainer = new RobotContainer();
