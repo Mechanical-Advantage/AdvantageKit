@@ -540,7 +540,6 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     RobotState.publishOpModes();
 
     UsageReporting.reportUsage("Framework", "AdvantageKit_LoggedOpModeRobot");
-    UsageReporting.reportUsage("LoggingFramework", "AdvantageKit");
   }
 
   /**

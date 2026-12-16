@@ -25,6 +25,7 @@ import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.networktables.LoggedNetworkInput;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.hardware.hal.HAL;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
 import org.wpilib.units.Measure;
@@ -32,6 +33,7 @@ import org.wpilib.units.Unit;
 import org.wpilib.util.Alert;
 import org.wpilib.util.Alert.Level;
 import org.wpilib.util.Color;
+import org.wpilib.util.UsageReporting;
 import org.wpilib.util.WPISerializable;
 import org.wpilib.util.protobuf.Protobuf;
 import org.wpilib.util.struct.Struct;
@@ -235,6 +237,10 @@ public class Logger {
         }
       }
 
+      // Report usage and publish version
+      UsageReporting.reportUsage("AdvantageKit/Logger", "");
+      HAL.publishVersion("AdvantageKit", AdvantageKitVersion.version);
+
       // Start console capture
       if (enableConsole && console == null) {
         if (RobotBase.isReal()) {
@@ -246,6 +252,7 @@ public class Logger {
 
       // Start vendor log capture
       if (!hasReplaySource() && vendorLogCaptureDirectory != null) {
+        UsageReporting.reportUsage("AdvantageKit/VendorLogCapture", "");
         VendorLogCapture.start(vendorLogCaptureDirectory);
       }
 

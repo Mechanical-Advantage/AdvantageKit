@@ -66,7 +66,6 @@ public class LoggedRobot extends IterativeRobotBase {
     }
 
     UsageReporting.reportUsage("Framework", "AdvantageKit_LoggedRobot");
-    UsageReporting.reportUsage("LoggingFramework", "AdvantageKit");
   }
 
   @Override

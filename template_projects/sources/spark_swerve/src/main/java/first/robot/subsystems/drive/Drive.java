@@ -88,7 +88,7 @@ public class Drive extends SubsystemBase {
     modules[3] = new Module(brModuleIO, 3);
 
     // Usage reporting for swerve template
-    UsageReporting.reportUsage("RobotDrive", "Swerve_AdvantageKit");
+    UsageReporting.reportUsage("AdvantageKit/Template/SparkSwerve", "");
 
     // Start odometry thread
     SparkOdometryThread.getInstance().start();

@@ -39,6 +39,7 @@ import org.wpilib.framework.RobotBase;
 import org.wpilib.system.RobotController;
 import org.wpilib.util.Alert;
 import org.wpilib.util.Alert.Level;
+import org.wpilib.util.UsageReporting;
 
 /** Records log values to a WPILOG file. */
 public class WPILOGWriter implements LogDataReceiver {
@@ -206,6 +207,14 @@ public class WPILOGWriter implements LogDataReceiver {
   public void start() {
     isStarted = true;
     filename = baseFilename + getExtension();
+
+    // Publish usage reporting
+    UsageReporting.reportUsage(
+        "AdvantageKit/WPILOGWriter", usbPrefix.isPresent() ? "USB" : "Onboard");
+    if (xzPreset.isPresent()) {
+      UsageReporting.reportUsage(
+          "AdvantageKit/WPILOGWriter/XZ", Integer.toString(xzPreset.getAsInt()));
+    }
 
     // Reset data
     lastTable = new LogTable(0);

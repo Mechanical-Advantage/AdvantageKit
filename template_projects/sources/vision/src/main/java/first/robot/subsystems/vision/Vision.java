@@ -22,6 +22,7 @@ import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.util.Alert;
+import org.wpilib.util.UsageReporting;
 
 // COMMANDS_V3_START
 // import org.wpilib.command3.Mechanism;
@@ -41,6 +42,9 @@ public class Vision extends SubsystemBase {
   public Vision(VisionConsumer consumer, VisionIO... io) {
     this.consumer = consumer;
     this.io = io;
+
+    // Usage reporting for vision template
+    UsageReporting.reportUsage("AdvantageKit/Template/Vision", "");
 
     // Initialize inputs
     this.inputs = new VisionIOInputsAutoLogged[io.length];

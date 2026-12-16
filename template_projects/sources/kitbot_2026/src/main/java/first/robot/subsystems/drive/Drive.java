@@ -34,6 +34,7 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.DifferentialDriveKinematics;
 import org.wpilib.math.kinematics.DifferentialDriveWheelVelocities; // COMMANDS_V2
 import org.wpilib.util.Alert;
+import org.wpilib.util.UsageReporting;
 
 // COMMANDS_V3_START
 // import org.wpilib.command3.Command;
@@ -68,6 +69,9 @@ public class Drive extends SubsystemBase {
   public Drive(DriveIO io, GyroIO gyroIO) {
     this.io = io;
     this.gyroIO = gyroIO;
+
+    // Usage reporting for KitBot template
+    UsageReporting.reportUsage("AdvantageKit/Template/KitBot2026", "");
 
     // Configure AutoBuilder for PathPlanner
     // COMMANDS_V2_START
