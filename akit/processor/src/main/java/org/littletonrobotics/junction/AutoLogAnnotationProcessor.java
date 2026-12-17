@@ -125,7 +125,7 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
                               extraText = "\"" + fieldType + "\" is not supported";
                             }
                             throw new RuntimeException(
-                                "[AutoLog] Unkonwn type for \""
+                                "[AdvantageKit] Unknown type for \""
                                     + simpleName
                                     + "\" from \""
                                     + finalTypeElement.getSimpleName()
@@ -195,7 +195,10 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
               } catch (IOException e) {
                 processingEnv
                     .getMessager()
-                    .printMessage(Diagnostic.Kind.ERROR, "Failed to write class", classElement);
+                    .printMessage(
+                        Diagnostic.Kind.ERROR,
+                        "[AdvantageKit] Failed to write class",
+                        classElement);
                 e.printStackTrace();
               }
             });

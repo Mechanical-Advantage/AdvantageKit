@@ -99,10 +99,10 @@ model {
                     version pubVersion
                 }
 
-                autolog(MavenPublication) {
-                    from project(":autolog").components.java
+                processor(MavenPublication) {
+                    from project(":processor").components.java
 
-                    artifactId = "akit-autolog"
+                    artifactId = "akit-processor"
                     groupId artifactGroupId
                     version pubVersion
                 }
