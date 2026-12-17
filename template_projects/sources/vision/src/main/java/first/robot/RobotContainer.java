@@ -11,7 +11,7 @@ import static first.robot.subsystems.vision.VisionConstants.*;
 
 import first.robot.subsystems.drive.DemoDrive;
 import first.robot.subsystems.vision.Vision;
-import first.robot.subsystems.vision.VisionIO;
+import first.robot.subsystems.vision.VisionIOBlank;
 import first.robot.subsystems.vision.VisionIOLimelight;
 import first.robot.subsystems.vision.VisionIOPhotonVisionSim;
 import org.wpilib.command2.Command; // COMMANDS_V2
@@ -69,7 +69,7 @@ public class RobotContainer {
       default:
         // Replayed robot, disable IO implementations
         // (Use same number of dummy implementations as the real robot)
-        vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
+        vision = new Vision(drive::addVisionMeasurement, new VisionIOBlank(), new VisionIOBlank());
         break;
     }
 

@@ -8,7 +8,9 @@
 package first.robot.subsystems.superstructure;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.GenerateBlank;
 
+@GenerateBlank
 public interface SuperstructureIO {
   @AutoLog
   public static class SuperstructureIOInputs {
@@ -24,11 +26,11 @@ public interface SuperstructureIO {
   }
 
   /** Update the set of loggable inputs. */
-  public default void updateInputs(SuperstructureIOInputs inputs) {}
+  public void updateInputs(SuperstructureIOInputs inputs);
 
   /** Run the feeder at the specified voltage. */
-  public default void setFeederVoltage(double volts) {}
+  public void setFeederVoltage(double volts);
 
   /** Run the intake and launcher at the specified voltage. */
-  public default void setIntakeLauncherVoltage(double volts) {}
+  public void setIntakeLauncherVoltage(double volts);
 }

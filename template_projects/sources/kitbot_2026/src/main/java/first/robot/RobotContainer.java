@@ -11,13 +11,13 @@ import com.pathplanner.lib.auto.AutoBuilder; // COMMANDS_V2
 import com.pathplanner.lib.auto.NamedCommands; // COMMANDS_V2
 import first.robot.commands.DriveCommands;
 import first.robot.subsystems.drive.Drive;
-import first.robot.subsystems.drive.DriveIO;
+import first.robot.subsystems.drive.DriveIOBlank;
 import first.robot.subsystems.drive.DriveIOSim;
 import first.robot.subsystems.drive.DriveIOSpark;
-import first.robot.subsystems.drive.GyroIO;
+import first.robot.subsystems.drive.GyroIOBlank;
 import first.robot.subsystems.drive.GyroIOSystemcore;
 import first.robot.subsystems.superstructure.Superstructure;
-import first.robot.subsystems.superstructure.SuperstructureIO;
+import first.robot.subsystems.superstructure.SuperstructureIOBlank;
 import first.robot.subsystems.superstructure.SuperstructureIOSim;
 import first.robot.subsystems.superstructure.SuperstructureIOSpark;
 import first.robot.util.OpModeChooser;
@@ -62,14 +62,14 @@ public class RobotContainer {
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
-        drive = new Drive(new DriveIOSim(), new GyroIO() {});
+        drive = new Drive(new DriveIOSim(), new GyroIOBlank());
         superstructure = new Superstructure(new SuperstructureIOSim());
         break;
 
       default:
         // Replayed robot, disable IO implementations
-        drive = new Drive(new DriveIO() {}, new GyroIO() {});
-        superstructure = new Superstructure(new SuperstructureIO() {});
+        drive = new Drive(new DriveIOBlank(), new GyroIOBlank());
+        superstructure = new Superstructure(new SuperstructureIOBlank());
         break;
     }
 

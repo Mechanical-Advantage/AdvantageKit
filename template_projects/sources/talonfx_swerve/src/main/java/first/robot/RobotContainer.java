@@ -11,9 +11,9 @@ import com.pathplanner.lib.auto.AutoBuilder; // COMMANDS_V2
 import first.robot.commands.DriveCommands;
 import first.robot.generated.TunerConstants;
 import first.robot.subsystems.drive.Drive;
-import first.robot.subsystems.drive.GyroIO;
+import first.robot.subsystems.drive.GyroIOBlank;
 import first.robot.subsystems.drive.GyroIOPigeon2;
-import first.robot.subsystems.drive.ModuleIO;
+import first.robot.subsystems.drive.ModuleIOBlank;
 import first.robot.subsystems.drive.ModuleIOSim;
 import first.robot.subsystems.drive.ModuleIOTalonFX;
 import first.robot.util.OpModeChooser;
@@ -84,7 +84,7 @@ public class RobotContainer {
         // Sim robot, instantiate physics sim IO implementations
         drive =
             new Drive(
-                new GyroIO() {},
+                new GyroIOBlank(),
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
@@ -95,11 +95,11 @@ public class RobotContainer {
         // Replayed robot, disable IO implementations
         drive =
             new Drive(
-                new GyroIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {});
+                new GyroIOBlank(),
+                new ModuleIOBlank(),
+                new ModuleIOBlank(),
+                new ModuleIOBlank(),
+                new ModuleIOBlank());
         break;
     }
 

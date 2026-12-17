@@ -8,7 +8,9 @@
 package first.robot.subsystems.drive;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.GenerateBlank;
 
+@GenerateBlank
 public interface DriveIO {
   @AutoLog
   public static class DriveIOInputs {
@@ -24,12 +26,12 @@ public interface DriveIO {
   }
 
   /** Updates the set of loggable inputs. */
-  public default void updateInputs(DriveIOInputs inputs) {}
+  public void updateInputs(DriveIOInputs inputs);
 
   /** Run open loop at the specified voltage. */
-  public default void setVoltage(double leftVolts, double rightVolts) {}
+  public void setVoltage(double leftVolts, double rightVolts);
 
   /** Run closed loop at the specified velocity. */
-  public default void setVelocity(
-      double leftRadPerSec, double rightRadPerSec, double leftFFVolts, double rightFFVolts) {}
+  public void setVelocity(
+      double leftRadPerSec, double rightRadPerSec, double leftFFVolts, double rightFFVolts);
 }

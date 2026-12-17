@@ -270,9 +270,10 @@ public class Vision extends SubsystemBase {
 </TabItem>
 <TabItem value="visionio" label="Hardware Interface" default>
 
-_Vision hardware interface (30 lines)_
+_Vision hardware interface (31 lines)_
 
 ```java
+@GenerateBlank
 public interface VisionIO {
   @AutoLog
   public static class VisionIOInputs {
@@ -301,7 +302,7 @@ public interface VisionIO {
     PHOTONVISION
   }
 
-  public default void updateInputs(VisionIOInputs inputs) {}
+  public void updateInputs(VisionIOInputs inputs);
 }
 ```
 

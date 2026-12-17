@@ -39,7 +39,7 @@ The rest of the subsystem then reads data from this inputs object rather than di
 - The logging framework has access to all of the data being logged and can insert data from the log during replay.
 - Throughout each cycle, all code making use of the input data reads the same values - the cache is never updated _during a cycle_. This means that the data replayed from the log appears identical to the data read on the real robot.
 
-All of the IO methods include a default implementation which is used during simulation. We suggest setting up each subsystem accept the IO object as a constructor argument, so that the central robot class (like `RobotContainer`) can decide whether or not to use real hardware:
+During replay (or when stubbing out unused hardware in simulation), subsystems need a blank no-op IO implementation. We recommend annotating each IO interface with [`@GenerateBlank`](/features/recording-inputs/annotation-logging#generate-blank) to automatically generate a `<InterfaceName>Blank` class. This ensures that real and simulated IO implementations fail to compile if a method is left unimplemented. We suggest setting up each subsystem to accept the IO object as a constructor argument, so that the central robot class (like `RobotContainer`) can decide whether or not to use real hardware:
 
 ```java
 public RobotContainer() {
@@ -49,10 +49,10 @@ public RobotContainer() {
         elevator = new Elevator(new ElevatorIOReal());
         intake = new Intake(new IntakeIOReal());
     } else {
-        // Use anonymous classes to create "dummy" IO implementations
-        driveTrain = new DriveTrain(new DriveTrainIO() {});
-        elevator = new Elevator(new ElevatorIO() {});
-        intake = new Intake(new IntakeIO() {});
+        // Use generated blank IO implementations
+        driveTrain = new DriveTrain(new DriveTrainIOBlank());
+        elevator = new Elevator(new ElevatorIOBlank());
+        intake = new Intake(new IntakeIOBlank());
     }
 }
 ```
