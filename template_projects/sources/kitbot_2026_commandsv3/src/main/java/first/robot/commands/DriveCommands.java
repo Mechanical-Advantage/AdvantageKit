@@ -31,17 +31,16 @@ public class DriveCommands {
   public static Command arcadeDrive(
       Drive drive, DoubleSupplier xSupplier, DoubleSupplier zSupplier) {
     return drive
-        .runRepeatedly(
-            () -> {
-              // Calculate speeds
-              var speeds =
-                  DifferentialDrive.arcadeDriveIK(
-                      xSupplier.getAsDouble(), zSupplier.getAsDouble(), true);
+        .runRepeatedly(() -> {
+          // Calculate speeds
+          var speeds =
+              DifferentialDrive.arcadeDriveIK(
+                  xSupplier.getAsDouble(), zSupplier.getAsDouble(), true);
 
-              // Apply output
-              drive.runClosedLoop(
-                  speeds.left * maxSpeedMetersPerSec, speeds.right * maxSpeedMetersPerSec);
-            })
+          // Apply output
+          drive.runClosedLoop(
+              speeds.left * maxSpeedMetersPerSec, speeds.right * maxSpeedMetersPerSec);
+        })
         .named("ArcadeDrive");
   }
 
@@ -52,44 +51,42 @@ public class DriveCommands {
     Timer timer = new Timer();
 
     return drive
-        .run(
-            coroutine -> {
-              // Reset data
-              velocitySamples.clear();
-              voltageSamples.clear();
-              timer.restart();
+        .run(coroutine -> {
+          // Reset data
+          velocitySamples.clear();
+          voltageSamples.clear();
+          timer.restart();
 
-              // Accelerate and gather data
-              while (true) {
-                double voltage = timer.get() * FF_RAMP_RATE;
-                drive.runOpenLoop(voltage, voltage);
-                velocitySamples.add(drive.getCharacterizationVelocity());
-                voltageSamples.add(voltage);
-                coroutine.yield();
-              }
-            })
+          // Accelerate and gather data
+          while (true) {
+            double voltage = timer.get() * FF_RAMP_RATE;
+            drive.runOpenLoop(voltage, voltage);
+            velocitySamples.add(drive.getCharacterizationVelocity());
+            voltageSamples.add(voltage);
+            coroutine.yield();
+          }
+        })
         // When cancelled, calculate and print results
-        .whenCanceled(
-            () -> {
-              int n = velocitySamples.size();
-              double sumX = 0.0;
-              double sumY = 0.0;
-              double sumXY = 0.0;
-              double sumX2 = 0.0;
-              for (int i = 0; i < n; i++) {
-                sumX += velocitySamples.get(i);
-                sumY += voltageSamples.get(i);
-                sumXY += velocitySamples.get(i) * voltageSamples.get(i);
-                sumX2 += velocitySamples.get(i) * velocitySamples.get(i);
-              }
-              double kS = (sumY * sumX2 - sumX * sumXY) / (n * sumX2 - sumX * sumX);
-              double kV = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+        .whenCanceled(() -> {
+          int n = velocitySamples.size();
+          double sumX = 0.0;
+          double sumY = 0.0;
+          double sumXY = 0.0;
+          double sumX2 = 0.0;
+          for (int i = 0; i < n; i++) {
+            sumX += velocitySamples.get(i);
+            sumY += voltageSamples.get(i);
+            sumXY += velocitySamples.get(i) * voltageSamples.get(i);
+            sumX2 += velocitySamples.get(i) * velocitySamples.get(i);
+          }
+          double kS = (sumY * sumX2 - sumX * sumXY) / (n * sumX2 - sumX * sumX);
+          double kV = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
 
-              NumberFormat formatter = new DecimalFormat("#0.00000");
-              System.out.println("********** Drive FF Characterization Results **********");
-              System.out.println("\tkS: " + formatter.format(kS));
-              System.out.println("\tkV: " + formatter.format(kV));
-            })
+          NumberFormat formatter = new DecimalFormat("#0.00000");
+          System.out.println("********** Drive FF Characterization Results **********");
+          System.out.println("\tkS: " + formatter.format(kS));
+          System.out.println("\tkV: " + formatter.format(kV));
+        })
         .named("FeedforwardCharacterization");
   }
 }

@@ -696,7 +696,7 @@ public class LogTable {
       String key, Protobuf<T, MessageType> proto, T value) {
     if (value == null) return;
     proto.forEachDescriptor(
-        (name) -> data.containsKey("/.schema/" + name),
+        name -> data.containsKey("/.schema/" + name),
         (typeString, schema) ->
             data.put("/.schema/" + typeString, new LogValue(schema, "proto:FileDescriptorProto")));
     if (!protoBuffers.containsKey(proto.getTypeString())) {

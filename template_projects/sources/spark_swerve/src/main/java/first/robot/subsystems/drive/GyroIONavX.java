@@ -25,15 +25,14 @@ public class GyroIONavX implements GyroIO {
     yawTimestampQueue = SparkOdometryThread.getInstance().makeTimestampQueue();
     yawPositionQueue =
         SparkOdometryThread.getInstance()
-            .registerSignal(
-                () -> {
-                  var yaw = navX.getYaw();
-                  if (yaw.isPresent()) {
-                    return OptionalDouble.of(yaw.get().in(Units.Radians));
-                  } else {
-                    return OptionalDouble.empty();
-                  }
-                });
+            .registerSignal(() -> {
+              var yaw = navX.getYaw();
+              if (yaw.isPresent()) {
+                return OptionalDouble.of(yaw.get().in(Units.Radians));
+              } else {
+                return OptionalDouble.empty();
+              }
+            });
   }
 
   @Override

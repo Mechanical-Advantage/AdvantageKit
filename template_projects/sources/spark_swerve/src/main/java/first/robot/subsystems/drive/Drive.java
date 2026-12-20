@@ -109,14 +109,12 @@ public class Drive extends SubsystemBase {
     // // TODO: Enable PathPlanner AutoBuilder once PathPlannerLib supports Commands v3
     // COMMANDS_END
     Pathfinding.setPathfinder(new LocalADStarAK());
-    PathPlannerLogging.setLogActivePathCallback(
-        (activePath) -> {
-          Logger.recordOutput("Odometry/Trajectory", activePath.toArray(new Pose2d[0]));
-        });
-    PathPlannerLogging.setLogTargetPoseCallback(
-        (targetPose) -> {
-          Logger.recordOutput("Odometry/TrajectorySetpoint", targetPose);
-        });
+    PathPlannerLogging.setLogActivePathCallback(activePath -> {
+      Logger.recordOutput("Odometry/Trajectory", activePath.toArray(new Pose2d[0]));
+    });
+    PathPlannerLogging.setLogTargetPoseCallback(targetPose -> {
+      Logger.recordOutput("Odometry/TrajectorySetpoint", targetPose);
+    });
 
     // Configure SysId
     // COMMANDS_V2_START
@@ -126,9 +124,9 @@ public class Drive extends SubsystemBase {
                 null,
                 null,
                 null,
-                (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
+                state -> Logger.recordOutput("Drive/SysIdState", state.toString())),
             new SysIdRoutine.Mechanism(
-                (voltage) -> runCharacterization(voltage.in(Units.Volts)), null, this));
+                voltage -> runCharacterization(voltage.in(Units.Volts)), null, this));
     // COMMANDS_V3_START
     // sysId =
     //     new SysIdRoutine(

@@ -102,90 +102,88 @@ public class AutoLogOutputManager {
 
     // Loop over declared methods
     getAllMethods(root.getClass())
-        .forEach(
-            (methodAndDeclaringClass) -> {
-              Method method = methodAndDeclaringClass.method;
-              Class<?> declaringClass = methodAndDeclaringClass.declaringClass;
-              if (!method.trySetAccessible()) return;
+        .forEach(methodAndDeclaringClass -> {
+          Method method = methodAndDeclaringClass.method;
+          Class<?> declaringClass = methodAndDeclaringClass.declaringClass;
+          if (!method.trySetAccessible()) return;
 
-              // If annotated, try to add
-              if (method.isAnnotationPresent(AutoLogOutput.class)) {
-                // Exit if invalid signature
-                if (method.getReturnType().equals(Void.TYPE)
-                    || method.getParameterCount() > 0
-                    || method.getExceptionTypes().length > 0) {
-                  return;
-                }
+          // If annotated, try to add
+          if (method.isAnnotationPresent(AutoLogOutput.class)) {
+            // Exit if invalid signature
+            if (method.getReturnType().equals(Void.TYPE)
+                || method.getParameterCount() > 0
+                || method.getExceptionTypes().length > 0) {
+              return;
+            }
 
-                // Get parameters
-                AutoLogOutput annotation = method.getAnnotation(AutoLogOutput.class);
-                String key = makeKey(annotation.key(), method.getName(), declaringClass, root);
-                boolean forceSerializable = annotation.forceSerializable();
-                String unit = annotation.unit();
+            // Get parameters
+            AutoLogOutput annotation = method.getAnnotation(AutoLogOutput.class);
+            String key = makeKey(annotation.key(), method.getName(), declaringClass, root);
+            boolean forceSerializable = annotation.forceSerializable();
+            String unit = annotation.unit();
 
-                // Register method
-                registerField(
-                    key,
-                    method.getReturnType(),
-                    () -> {
-                      try {
-                        return method.invoke(root);
-                      } catch (IllegalAccessException
-                          | IllegalArgumentException
-                          | InvocationTargetException e) {
-                        e.printStackTrace();
-                        return null;
-                      }
-                    },
-                    forceSerializable,
-                    unit);
-              }
-            });
+            // Register method
+            registerField(
+                key,
+                method.getReturnType(),
+                () -> {
+                  try {
+                    return method.invoke(root);
+                  } catch (IllegalAccessException
+                      | IllegalArgumentException
+                      | InvocationTargetException e) {
+                    e.printStackTrace();
+                    return null;
+                  }
+                },
+                forceSerializable,
+                unit);
+          }
+        });
 
     // Loop over declared fields
     getAllFields(root.getClass())
-        .forEach(
-            (fieldAndDeclaringClass) -> {
-              Field field = fieldAndDeclaringClass.field;
-              Class<?> declaringClass = fieldAndDeclaringClass.declaringClass;
-              if (!field.trySetAccessible()) return;
+        .forEach(fieldAndDeclaringClass -> {
+          Field field = fieldAndDeclaringClass.field;
+          Class<?> declaringClass = fieldAndDeclaringClass.declaringClass;
+          if (!field.trySetAccessible()) return;
 
-              // If annotated, try to add
-              if (field.isAnnotationPresent(AutoLogOutput.class)) {
-                // Get parameters
-                AutoLogOutput annotation = field.getAnnotation(AutoLogOutput.class);
-                String key = makeKey(annotation.key(), field.getName(), declaringClass, root);
-                boolean forceSerializable = annotation.forceSerializable();
-                String unit = annotation.unit();
+          // If annotated, try to add
+          if (field.isAnnotationPresent(AutoLogOutput.class)) {
+            // Get parameters
+            AutoLogOutput annotation = field.getAnnotation(AutoLogOutput.class);
+            String key = makeKey(annotation.key(), field.getName(), declaringClass, root);
+            boolean forceSerializable = annotation.forceSerializable();
+            String unit = annotation.unit();
 
-                // Register field
-                registerField(
-                    key,
-                    field.getType(),
-                    () -> {
-                      try {
-                        return field.get(root);
-                      } catch (IllegalArgumentException | IllegalAccessException e) {
-                        e.printStackTrace();
-                        return null;
-                      }
-                    },
-                    forceSerializable,
-                    unit);
-                return;
-              }
+            // Register field
+            registerField(
+                key,
+                field.getType(),
+                () -> {
+                  try {
+                    return field.get(root);
+                  } catch (IllegalArgumentException | IllegalAccessException e) {
+                    e.printStackTrace();
+                    return null;
+                  }
+                },
+                forceSerializable,
+                unit);
+            return;
+          }
 
-              // Scan field value
-              Object fieldValue = null;
-              try {
-                fieldValue = field.get(root);
-              } catch (IllegalArgumentException | IllegalAccessException e) {
-                return;
-              }
-              if (fieldValue != null) {
-                addObjectImpl(fieldValue);
-              }
-            });
+          // Scan field value
+          Object fieldValue = null;
+          try {
+            fieldValue = field.get(root);
+          } catch (IllegalArgumentException | IllegalAccessException e) {
+            return;
+          }
+          if (fieldValue != null) {
+            addObjectImpl(fieldValue);
+          }
+        });
   }
 
   /** Returns the set of all methods on the class and its superclasses (public and private). */
@@ -209,7 +207,6 @@ public class AutoLogOutputManager {
       this.declaringClass = declaringClass;
     }
   }
-  ;
 
   /** Returns the set of all fields in the class and its superclasses (public and private). */
   private static List<FieldAndDeclaringClass> getAllFields(Class<?> type) {
@@ -322,307 +319,269 @@ public class AutoLogOutputManager {
   private static void registerField(
       String key, Class<?> type, Supplier<?> supplier, boolean forceSerializable, String unit) {
     if (forceSerializable) {
-      callbacks.add(
-          () -> {
-            Object value = supplier.get();
-            if (value != null)
-              try {
-                Logger.recordOutput(key, (WPISerializable) value);
-              } catch (ClassCastException e) {
-                DriverStationErrors.reportError(
-                    "[AdvantageKit] Auto serialization is not supported for type "
-                        + type.getSimpleName(),
-                    false);
-              }
-          });
+      callbacks.add(() -> {
+        Object value = supplier.get();
+        if (value != null)
+          try {
+            Logger.recordOutput(key, (WPISerializable) value);
+          } catch (ClassCastException e) {
+            DriverStationErrors.reportError(
+                "[AdvantageKit] Auto serialization is not supported for type "
+                    + type.getSimpleName(),
+                false);
+          }
+      });
       return;
     }
 
     if (!type.isArray()) {
       // Single types
       if (type.equals(boolean.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (boolean) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (boolean) value);
+        });
       } else if (type.equals(int.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (int) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (int) value);
+        });
       } else if (type.equals(long.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (long) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (long) value);
+        });
       } else if (type.equals(float.class)) {
         if (unit.length() > 0) {
-          callbacks.add(
-              () -> {
-                Object value = supplier.get();
-                if (value != null) Logger.recordOutput(key, (float) value, unit);
-              });
+          callbacks.add(() -> {
+            Object value = supplier.get();
+            if (value != null) Logger.recordOutput(key, (float) value, unit);
+          });
         } else {
-          callbacks.add(
-              () -> {
-                Object value = supplier.get();
-                if (value != null) Logger.recordOutput(key, (float) value);
-              });
+          callbacks.add(() -> {
+            Object value = supplier.get();
+            if (value != null) Logger.recordOutput(key, (float) value);
+          });
         }
 
       } else if (type.equals(double.class)) {
         if (unit.length() > 0) {
-          callbacks.add(
-              () -> {
-                Object value = supplier.get();
-                if (value != null) Logger.recordOutput(key, (double) value, unit);
-              });
+          callbacks.add(() -> {
+            Object value = supplier.get();
+            if (value != null) Logger.recordOutput(key, (double) value, unit);
+          });
         } else {
-          callbacks.add(
-              () -> {
-                Object value = supplier.get();
-                if (value != null) Logger.recordOutput(key, (double) value);
-              });
+          callbacks.add(() -> {
+            Object value = supplier.get();
+            if (value != null) Logger.recordOutput(key, (double) value);
+          });
         }
       } else if (type.equals(String.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (String) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (String) value);
+        });
       } else if (type.isEnum()) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null)
-                // Cannot cast to enum subclass, log the name directly
-                Logger.recordOutput(key, ((Enum<?>) value).name());
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null)
+            // Cannot cast to enum subclass, log the name directly
+            Logger.recordOutput(key, ((Enum<?>) value).name());
+        });
       } else if (BooleanSupplier.class.isAssignableFrom(type)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (BooleanSupplier) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (BooleanSupplier) value);
+        });
       } else if (IntSupplier.class.isAssignableFrom(type)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (IntSupplier) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (IntSupplier) value);
+        });
       } else if (LongSupplier.class.isAssignableFrom(type)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (LongSupplier) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (LongSupplier) value);
+        });
       } else if (DoubleSupplier.class.isAssignableFrom(type)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (DoubleSupplier) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (DoubleSupplier) value);
+        });
       } else if (Measure.class.isAssignableFrom(type)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutputMeasure(key, (Measure<?>) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutputMeasure(key, (Measure<?>) value);
+        });
       } else if (type.equals(LoggedMechanism2d.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (LoggedMechanism2d) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (LoggedMechanism2d) value);
+        });
       } else if (type.isRecord()) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (Record) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (Record) value);
+        });
       } else {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null)
-                try {
-                  Logger.recordOutput(key, (WPISerializable) value);
-                } catch (ClassCastException e) {
-                  DriverStationErrors.reportError(
-                      "[AdvantageKit] Auto serialization is not supported for type "
-                          + type.getSimpleName(),
-                      false);
-                }
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null)
+            try {
+              Logger.recordOutput(key, (WPISerializable) value);
+            } catch (ClassCastException e) {
+              DriverStationErrors.reportError(
+                  "[AdvantageKit] Auto serialization is not supported for type "
+                      + type.getSimpleName(),
+                  false);
+            }
+        });
       }
     } else if (!type.getComponentType().isArray()) {
       // Array types
       Class<?> componentType = type.getComponentType();
       if (componentType.equals(byte.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (byte[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (byte[]) value);
+        });
       } else if (componentType.equals(boolean.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (boolean[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (boolean[]) value);
+        });
       } else if (componentType.equals(int.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (int[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (int[]) value);
+        });
       } else if (componentType.equals(long.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (long[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (long[]) value);
+        });
       } else if (componentType.equals(float.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (float[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (float[]) value);
+        });
       } else if (componentType.equals(double.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (double[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (double[]) value);
+        });
       } else if (componentType.equals(String.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (String[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (String[]) value);
+        });
       } else if (componentType.isEnum()) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) {
-                // Cannot cast to enum subclass, log the names directly
-                Enum<?>[] enumValue = (Enum<?>[]) value;
-                String[] names = new String[enumValue.length];
-                for (int i = 0; i < enumValue.length; i++) {
-                  names[i] = enumValue[i].name();
-                }
-                Logger.recordOutput(key, names);
-              }
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) {
+            // Cannot cast to enum subclass, log the names directly
+            Enum<?>[] enumValue = (Enum<?>[]) value;
+            String[] names = new String[enumValue.length];
+            for (int i = 0; i < enumValue.length; i++) {
+              names[i] = enumValue[i].name();
+            }
+            Logger.recordOutput(key, names);
+          }
+        });
       } else if (componentType.isRecord()) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (Record[]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (Record[]) value);
+        });
       } else {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) {
-                try {
-                  Logger.recordOutput(key, (StructSerializable[]) value);
-                } catch (ClassCastException e) {
-                  DriverStationErrors.reportError(
-                      "[AdvantageKit] Auto serialization is not supported for array type "
-                          + componentType.getSimpleName(),
-                      false);
-                }
-              }
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) {
+            try {
+              Logger.recordOutput(key, (StructSerializable[]) value);
+            } catch (ClassCastException e) {
+              DriverStationErrors.reportError(
+                  "[AdvantageKit] Auto serialization is not supported for array type "
+                      + componentType.getSimpleName(),
+                  false);
+            }
+          }
+        });
       }
     } else {
       // 2D array types
       Class<?> componentType = type.getComponentType().getComponentType();
       if (componentType.equals(byte.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (byte[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (byte[][]) value);
+        });
       } else if (componentType.equals(boolean.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (boolean[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (boolean[][]) value);
+        });
       } else if (componentType.equals(int.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (int[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (int[][]) value);
+        });
       } else if (componentType.equals(long.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (long[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (long[][]) value);
+        });
       } else if (componentType.equals(float.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (float[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (float[][]) value);
+        });
       } else if (componentType.equals(double.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (double[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (double[][]) value);
+        });
       } else if (componentType.equals(String.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (String[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (String[][]) value);
+        });
       } else if (componentType.isEnum()) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) {
-                // Cannot cast to enum subclass, log the names directly
-                Enum<?>[][] enumValue = (Enum<?>[][]) value;
-                String[][] names = new String[enumValue.length][];
-                for (int row = 0; row < enumValue.length; row++) {
-                  Enum<?>[] rowValue = enumValue[row];
-                  names[row] = new String[rowValue.length];
-                  for (int column = 0; column < rowValue.length; column++) {
-                    names[row][column] = rowValue[column].name();
-                  }
-                }
-                Logger.recordOutput(key, names);
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) {
+            // Cannot cast to enum subclass, log the names directly
+            Enum<?>[][] enumValue = (Enum<?>[][]) value;
+            String[][] names = new String[enumValue.length][];
+            for (int row = 0; row < enumValue.length; row++) {
+              Enum<?>[] rowValue = enumValue[row];
+              names[row] = new String[rowValue.length];
+              for (int column = 0; column < rowValue.length; column++) {
+                names[row][column] = rowValue[column].name();
               }
-            });
+            }
+            Logger.recordOutput(key, names);
+          }
+        });
       } else if (componentType.isRecord()) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (Record[][]) value);
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) Logger.recordOutput(key, (Record[][]) value);
+        });
       } else {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) {
-                try {
-                  Logger.recordOutput(key, (StructSerializable[][]) value);
-                } catch (ClassCastException e) {
-                  DriverStationErrors.reportError(
-                      "[AdvantageKit] Auto serialization is not supported for 2D array type "
-                          + componentType.getSimpleName(),
-                      false);
-                }
-              }
-            });
+        callbacks.add(() -> {
+          Object value = supplier.get();
+          if (value != null) {
+            try {
+              Logger.recordOutput(key, (StructSerializable[][]) value);
+            } catch (ClassCastException e) {
+              DriverStationErrors.reportError(
+                  "[AdvantageKit] Auto serialization is not supported for 2D array type "
+                      + componentType.getSimpleName(),
+                  false);
+            }
+          }
+        });
       }
     }
   }

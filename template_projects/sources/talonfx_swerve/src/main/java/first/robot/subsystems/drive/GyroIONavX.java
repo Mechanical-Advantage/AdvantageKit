@@ -27,15 +27,14 @@ public class GyroIONavX implements GyroIO {
     yawTimestampQueue = PhoenixOdometryThread.getInstance().makeTimestampQueue();
     yawPositionQueue =
         PhoenixOdometryThread.getInstance()
-            .registerSignal(
-                () -> {
-                  var yaw = navX.getYaw();
-                  if (yaw.isPresent()) {
-                    return OptionalDouble.of(yaw.get().in(Units.Radians));
-                  } else {
-                    return OptionalDouble.empty();
-                  }
-                });
+            .registerSignal(() -> {
+              var yaw = navX.getYaw();
+              if (yaw.isPresent()) {
+                return OptionalDouble.of(yaw.get().in(Units.Radians));
+              } else {
+                return OptionalDouble.empty();
+              }
+            });
   }
 
   @Override

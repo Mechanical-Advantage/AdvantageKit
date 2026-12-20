@@ -49,10 +49,9 @@ class ReceiverThread extends Thread {
   /** Log periodic diagnostic outputs. Only call from the main thread. */
   public synchronized void logOutputs() {
     Logger.recordOutput("Logger/DataReceivers/QueuedCycles", queue.size());
-    traceTimes.forEach(
-        (receiverName, value) -> {
-          Logger.recordOutput("Logger/DataReceivers/" + receiverName + "MS", value);
-        });
+    traceTimes.forEach((receiverName, value) -> {
+      Logger.recordOutput("Logger/DataReceivers/" + receiverName + "MS", value);
+    });
   }
 
   /**

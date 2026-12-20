@@ -34,15 +34,14 @@ public class GyroIORedux implements GyroIO {
     yawTimestampQueue = PhoenixOdometryThread.getInstance().makeTimestampQueue();
     yawPositionQueue =
         PhoenixOdometryThread.getInstance()
-            .registerSignal(
-                () -> {
-                  var yawFrame = gyro.getYawFrame();
-                  if (gyro.isConnected() && yawFrame.hasData()) {
-                    return OptionalDouble.of(yawFrame.getValue());
-                  } else {
-                    return OptionalDouble.empty();
-                  }
-                });
+            .registerSignal(() -> {
+              var yawFrame = gyro.getYawFrame();
+              if (gyro.isConnected() && yawFrame.hasData()) {
+                return OptionalDouble.of(yawFrame.getValue());
+              } else {
+                return OptionalDouble.empty();
+              }
+            });
   }
 
   @Override

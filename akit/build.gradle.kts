@@ -9,7 +9,7 @@ plugins {
     id("org.wpilib.NativeUtils")
     alias(wpilib.plugins.wpilib.gradle.jni)
     id("org.wpilib.GradleVsCode")
-    id("com.diffplug.spotless") version "8.6.0"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 val pubVersion = (findProperty("publishingVersion") as? String) ?: "dev"

@@ -43,11 +43,10 @@ public class Superstructure implements Mechanism {
               io.setFeederVoltage(intakingFeederVoltage);
               io.setIntakeLauncherVoltage(intakingIntakeVoltage);
             })
-        .whenExited(
-            () -> {
-              io.setFeederVoltage(0.0);
-              io.setIntakeLauncherVoltage(0.0);
-            })
+        .whenExited(() -> {
+          io.setFeederVoltage(0.0);
+          io.setIntakeLauncherVoltage(0.0);
+        })
         .named("Intake");
   }
 
@@ -58,32 +57,31 @@ public class Superstructure implements Mechanism {
               io.setFeederVoltage(-intakingFeederVoltage);
               io.setIntakeLauncherVoltage(-intakingIntakeVoltage);
             })
-        .whenExited(
-            () -> {
-              io.setFeederVoltage(0.0);
-              io.setIntakeLauncherVoltage(0.0);
-            })
+        .whenExited(() -> {
+          io.setFeederVoltage(0.0);
+          io.setIntakeLauncherVoltage(0.0);
+        })
         .named("Eject");
   }
 
   /** Set the rollers to the values for launching. Spins up before feeding fuel. */
   public Command launch() {
-    return run(coroutine -> {
-          io.setFeederVoltage(spinUpFeederVoltage);
-          io.setIntakeLauncherVoltage(launchingLauncherVoltage);
-          coroutine.wait(Seconds.of(spinUpSeconds));
+    return run(
+            coroutine -> {
+              io.setFeederVoltage(spinUpFeederVoltage);
+              io.setIntakeLauncherVoltage(launchingLauncherVoltage);
+              coroutine.wait(Seconds.of(spinUpSeconds));
 
-          while (true) {
-            io.setFeederVoltage(launchingFeederVoltage);
-            io.setIntakeLauncherVoltage(launchingLauncherVoltage);
-            coroutine.yield();
-          }
-        })
-        .whenExited(
-            () -> {
-              io.setFeederVoltage(0.0);
-              io.setIntakeLauncherVoltage(0.0);
+              while (true) {
+                io.setFeederVoltage(launchingFeederVoltage);
+                io.setIntakeLauncherVoltage(launchingLauncherVoltage);
+                coroutine.yield();
+              }
             })
+        .whenExited(() -> {
+          io.setFeederVoltage(0.0);
+          io.setIntakeLauncherVoltage(0.0);
+        })
         .named("Launch");
   }
 }

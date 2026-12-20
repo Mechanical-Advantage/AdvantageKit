@@ -47,39 +47,38 @@ class RadioLogger {
   private static void start() {
     // Launch notifier
     notifier =
-        new Notifier(
-            () -> {
-              if (statusURL == null) {
-                statusURL = getStatusURL();
-              }
-              if (statusURL == null) {
-                return;
-              }
+        new Notifier(() -> {
+          if (statusURL == null) {
+            statusURL = getStatusURL();
+          }
+          if (statusURL == null) {
+            return;
+          }
 
-              // Request status from radio
-              StringBuilder response = new StringBuilder();
-              try {
-                HttpURLConnection connection = (HttpURLConnection) statusURL.openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(connectTimeout);
-                connection.setReadTimeout(readTimeout);
+          // Request status from radio
+          StringBuilder response = new StringBuilder();
+          try {
+            HttpURLConnection connection = (HttpURLConnection) statusURL.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(connectTimeout);
+            connection.setReadTimeout(readTimeout);
 
-                try (BufferedReader reader =
-                    new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
-                  for (String line; (line = reader.readLine()) != null; ) {
-                    response.append(line);
-                  }
-                }
-              } catch (Exception e) {
+            try (BufferedReader reader =
+                new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+              for (String line; (line = reader.readLine()) != null; ) {
+                response.append(line);
               }
+            }
+          } catch (Exception e) {
+          }
 
-              // Update status
-              String responseStr = response.toString().replaceAll("\\s+", "");
-              synchronized (lock) {
-                isConnected = responseStr.length() > 0;
-                statusJson = responseStr;
-              }
-            });
+          // Update status
+          String responseStr = response.toString().replaceAll("\\s+", "");
+          synchronized (lock) {
+            isConnected = responseStr.length() > 0;
+            statusJson = responseStr;
+          }
+        });
     notifier.setName("AdvantageKit_RadioLogger");
     notifier.startPeriodic(requestPeriodSecs);
   }

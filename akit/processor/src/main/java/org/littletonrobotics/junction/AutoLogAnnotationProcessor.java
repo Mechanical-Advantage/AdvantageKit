@@ -58,7 +58,7 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
   public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
     Optional<? extends TypeElement> annotationOptional =
         annotations.stream()
-            .filter((te) -> te.getSimpleName().toString().equals("AutoLog"))
+            .filter(te -> te.getSimpleName().toString().equals("AutoLog"))
             .findFirst();
     if (!annotationOptional.isPresent()) {
       return false;
@@ -67,141 +67,130 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
     TypeElement annotation = annotationOptional.get();
     roundEnv
         .getElementsAnnotatedWith(annotation)
-        .forEach(
-            classElement -> {
-              String autologgedClassName = classElement.getSimpleName() + "AutoLogged";
-              String autologgedPackage = getPackageName(classElement);
+        .forEach(classElement -> {
+          String autologgedClassName = classElement.getSimpleName() + "AutoLogged";
+          String autologgedPackage = getPackageName(classElement);
 
-              MethodSpec.Builder toLogBuilder =
-                  MethodSpec.methodBuilder("toLog")
-                      .addAnnotation(Override.class)
-                      .addModifiers(Modifier.PUBLIC)
-                      .addParameter(LOG_TABLE_TYPE, "table");
-              MethodSpec.Builder fromLogBuilder =
-                  MethodSpec.methodBuilder("fromLog")
-                      .addAnnotation(Override.class)
-                      .addModifiers(Modifier.PUBLIC)
-                      .addParameter(LOG_TABLE_TYPE, "table");
-              MethodSpec.Builder cloneBuilder =
-                  MethodSpec.methodBuilder("clone")
-                      .addModifiers(Modifier.PUBLIC)
-                      .addCode("$L copy = new $L();\n", autologgedClassName, autologgedClassName)
-                      .returns(ClassName.get(autologgedPackage, autologgedClassName));
+          MethodSpec.Builder toLogBuilder =
+              MethodSpec.methodBuilder("toLog")
+                  .addAnnotation(Override.class)
+                  .addModifiers(Modifier.PUBLIC)
+                  .addParameter(LOG_TABLE_TYPE, "table");
+          MethodSpec.Builder fromLogBuilder =
+              MethodSpec.methodBuilder("fromLog")
+                  .addAnnotation(Override.class)
+                  .addModifiers(Modifier.PUBLIC)
+                  .addParameter(LOG_TABLE_TYPE, "table");
+          MethodSpec.Builder cloneBuilder =
+              MethodSpec.methodBuilder("clone")
+                  .addModifiers(Modifier.PUBLIC)
+                  .addCode("$L copy = new $L();\n", autologgedClassName, autologgedClassName)
+                  .returns(ClassName.get(autologgedPackage, autologgedClassName));
 
-              Types util = processingEnv.getTypeUtils();
-              TypeElement measureElement =
-                  processingEnv.getElementUtils().getTypeElement("org.wpilib.units.Measure");
-              TypeMirror measureType =
-                  measureElement != null ? util.erasure(measureElement.asType()) : null;
-              TypeElement typeElement = (TypeElement) classElement;
-              boolean isSuperclass = false;
-              while (typeElement != null) {
-                final TypeElement finalTypeElement = typeElement;
-                final boolean finalIsSuperclass = isSuperclass;
-                typeElement.getEnclosedElements().stream()
-                    .filter(f -> f.getKind().equals(ElementKind.FIELD))
-                    .forEach(
-                        fieldElement -> {
-                          if (finalIsSuperclass
-                              && fieldElement.getModifiers().contains(Modifier.PRIVATE)) {
-                            return;
-                          }
+          Types util = processingEnv.getTypeUtils();
+          TypeElement measureElement =
+              processingEnv.getElementUtils().getTypeElement("org.wpilib.units.Measure");
+          TypeMirror measureType =
+              measureElement != null ? util.erasure(measureElement.asType()) : null;
+          TypeElement typeElement = (TypeElement) classElement;
+          boolean isSuperclass = false;
+          while (typeElement != null) {
+            final TypeElement finalTypeElement = typeElement;
+            final boolean finalIsSuperclass = isSuperclass;
+            typeElement.getEnclosedElements().stream()
+                .filter(f -> f.getKind().equals(ElementKind.FIELD))
+                .forEach(fieldElement -> {
+                  if (finalIsSuperclass && fieldElement.getModifiers().contains(Modifier.PRIVATE)) {
+                    return;
+                  }
 
-                          String simpleName = fieldElement.getSimpleName().toString();
-                          String logName =
-                              simpleName.substring(0, 1).toUpperCase() + simpleName.substring(1);
+                  String simpleName = fieldElement.getSimpleName().toString();
+                  String logName =
+                      simpleName.substring(0, 1).toUpperCase() + simpleName.substring(1);
 
-                          String fieldType = fieldElement.asType().toString();
-                          String typeSuggestion = UNLOGGABLE_TYPES_SUGGESTIONS.get(fieldType);
+                  String fieldType = fieldElement.asType().toString();
+                  String typeSuggestion = UNLOGGABLE_TYPES_SUGGESTIONS.get(fieldType);
 
-                          // Check for unloggable types
-                          if (typeSuggestion != null
-                              || (fieldType.startsWith("java")
-                                  && !fieldType.startsWith("java.lang.String"))) {
-                            String extraText = "";
-                            if (typeSuggestion != null) {
-                              extraText = "Did you mean to use \"" + typeSuggestion + "\" instead?";
-                            } else {
-                              extraText = "\"" + fieldType + "\" is not supported";
-                            }
-                            throw new RuntimeException(
-                                "[AdvantageKit] Unknown type for \""
-                                    + simpleName
-                                    + "\" from \""
-                                    + finalTypeElement.getSimpleName()
-                                    + "\" ("
-                                    + extraText
-                                    + ")");
-                          }
+                  // Check for unloggable types
+                  if (typeSuggestion != null
+                      || (fieldType.startsWith("java")
+                          && !fieldType.startsWith("java.lang.String"))) {
+                    String extraText = "";
+                    if (typeSuggestion != null) {
+                      extraText = "Did you mean to use \"" + typeSuggestion + "\" instead?";
+                    } else {
+                      extraText = "\"" + fieldType + "\" is not supported";
+                    }
+                    throw new RuntimeException(
+                        "[AdvantageKit] Unknown type for \""
+                            + simpleName
+                            + "\" from \""
+                            + finalTypeElement.getSimpleName()
+                            + "\" ("
+                            + extraText
+                            + ")");
+                  }
 
-                          boolean isMeasure = false;
-                          if (measureType != null) {
-                            try {
-                              isMeasure =
-                                  util.isAssignable(
-                                      util.erasure(fieldElement.asType()), measureType);
-                            } catch (IllegalArgumentException e) {
-                              // Ignore
-                            }
-                          }
+                  boolean isMeasure = false;
+                  if (measureType != null) {
+                    try {
+                      isMeasure =
+                          util.isAssignable(util.erasure(fieldElement.asType()), measureType);
+                    } catch (IllegalArgumentException e) {
+                      // Ignore
+                    }
+                  }
 
-                          // Log data (might be serialized)
-                          if (isMeasure) {
-                            toLogBuilder.addCode(
-                                "table.putMeasure($S, $L);\n", logName, simpleName);
-                            fromLogBuilder.addCode(
-                                "$L = table.getMeasure($S, $L);\n",
-                                simpleName,
-                                logName,
-                                simpleName);
-                          } else {
-                            toLogBuilder.addCode("table.put($S, $L);\n", logName, simpleName);
-                            fromLogBuilder.addCode(
-                                "$L = table.get($S, $L);\n", simpleName, logName, simpleName);
-                          }
-                          if (fieldElement.asType().getKind().equals(TypeKind.ARRAY)) {
-                            // Need to deep copy arrays
-                            cloneBuilder.addCode(
-                                "copy.$L = this.$L.clone();\n", simpleName, simpleName);
-                          } else {
-                            cloneBuilder.addCode("copy.$L = this.$L;\n", simpleName, simpleName);
-                          }
-                        });
-                TypeMirror mirror = (typeElement).getSuperclass();
-                if (mirror.getKind() == TypeKind.DECLARED) {
-                  typeElement = (TypeElement) util.asElement(mirror);
-                  isSuperclass = true;
-                } else {
-                  typeElement = null;
-                }
-              }
+                  // Log data (might be serialized)
+                  if (isMeasure) {
+                    toLogBuilder.addCode("table.putMeasure($S, $L);\n", logName, simpleName);
+                    fromLogBuilder.addCode(
+                        "$L = table.getMeasure($S, $L);\n", simpleName, logName, simpleName);
+                  } else {
+                    toLogBuilder.addCode("table.put($S, $L);\n", logName, simpleName);
+                    fromLogBuilder.addCode(
+                        "$L = table.get($S, $L);\n", simpleName, logName, simpleName);
+                  }
+                  if (fieldElement.asType().getKind().equals(TypeKind.ARRAY)) {
+                    // Need to deep copy arrays
+                    cloneBuilder.addCode("copy.$L = this.$L.clone();\n", simpleName, simpleName);
+                  } else {
+                    cloneBuilder.addCode("copy.$L = this.$L;\n", simpleName, simpleName);
+                  }
+                });
+            TypeMirror mirror = (typeElement).getSuperclass();
+            if (mirror.getKind() == TypeKind.DECLARED) {
+              typeElement = (TypeElement) util.asElement(mirror);
+              isSuperclass = true;
+            } else {
+              typeElement = null;
+            }
+          }
 
-              cloneBuilder.addCode("return copy;\n");
+          cloneBuilder.addCode("return copy;\n");
 
-              TypeSpec type =
-                  TypeSpec.classBuilder(autologgedClassName)
-                      .addModifiers(Modifier.PUBLIC)
-                      .addSuperinterface(LOGGABLE_INPUTS_TYPE)
-                      .addSuperinterface(ClassName.get("java.lang", "Cloneable"))
-                      .superclass(classElement.asType())
-                      .addMethod(toLogBuilder.build())
-                      .addMethod(fromLogBuilder.build())
-                      .addMethod(cloneBuilder.build())
-                      .build();
+          TypeSpec type =
+              TypeSpec.classBuilder(autologgedClassName)
+                  .addModifiers(Modifier.PUBLIC)
+                  .addSuperinterface(LOGGABLE_INPUTS_TYPE)
+                  .addSuperinterface(ClassName.get("java.lang", "Cloneable"))
+                  .superclass(classElement.asType())
+                  .addMethod(toLogBuilder.build())
+                  .addMethod(fromLogBuilder.build())
+                  .addMethod(cloneBuilder.build())
+                  .build();
 
-              JavaFile file = JavaFile.builder(autologgedPackage, type).build();
-              try {
-                file.writeTo(processingEnv.getFiler());
-              } catch (IOException e) {
-                processingEnv
-                    .getMessager()
-                    .printMessage(
-                        Diagnostic.Kind.ERROR,
-                        "[AdvantageKit] Failed to write class",
-                        classElement);
-                e.printStackTrace();
-              }
-            });
+          JavaFile file = JavaFile.builder(autologgedPackage, type).build();
+          try {
+            file.writeTo(processingEnv.getFiler());
+          } catch (IOException e) {
+            processingEnv
+                .getMessager()
+                .printMessage(
+                    Diagnostic.Kind.ERROR, "[AdvantageKit] Failed to write class", classElement);
+            e.printStackTrace();
+          }
+        });
     return true;
   }
 

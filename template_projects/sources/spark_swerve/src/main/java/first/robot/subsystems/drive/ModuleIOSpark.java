@@ -226,9 +226,8 @@ public class ModuleIOSpark implements ModuleIO {
             .toArray();
     inputs.odometryTurnPositions =
         turnPositionQueue.stream()
-            .map(
-                (Double value) ->
-                    Rotation2d.fromRotations(value / turnEncoderReduction).minus(zeroRotation))
+            .map((Double value) ->
+                Rotation2d.fromRotations(value / turnEncoderReduction).minus(zeroRotation))
             .toArray(Rotation2d[]::new);
     timestampQueue.clear();
     drivePositionQueue.clear();

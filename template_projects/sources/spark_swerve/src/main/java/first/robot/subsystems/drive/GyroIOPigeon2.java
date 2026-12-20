@@ -43,15 +43,14 @@ public class GyroIOPigeon2 implements GyroIO {
     var yawClone = yaw.clone(); // Status signals are not thread-safe
     yawPositionQueue =
         SparkOdometryThread.getInstance()
-            .registerSignal(
-                () -> {
-                  yawClone.refresh();
-                  if (yawClone.getStatus().isOK()) {
-                    return OptionalDouble.of(yawClone.getValueAsDouble());
-                  } else {
-                    return OptionalDouble.empty();
-                  }
-                });
+            .registerSignal(() -> {
+              yawClone.refresh();
+              if (yawClone.getStatus().isOK()) {
+                return OptionalDouble.of(yawClone.getValueAsDouble());
+              } else {
+                return OptionalDouble.empty();
+              }
+            });
   }
 
   @Override

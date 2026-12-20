@@ -60,21 +60,20 @@ public class Superstructure extends SubsystemBase {
 
   /** Set the rollers to the values for launching. Spins up before feeding fuel. */
   public Command launch() {
-    return run(() -> {
-          io.setFeederVoltage(spinUpFeederVoltage);
-          io.setIntakeLauncherVoltage(launchingLauncherVoltage);
-        })
+    return run(
+            () -> {
+              io.setFeederVoltage(spinUpFeederVoltage);
+              io.setIntakeLauncherVoltage(launchingLauncherVoltage);
+            })
         .withTimeout(spinUpSeconds)
         .andThen(
-            run(
-                () -> {
-                  io.setFeederVoltage(launchingFeederVoltage);
-                  io.setIntakeLauncherVoltage(launchingLauncherVoltage);
-                }))
-        .finallyDo(
-            () -> {
-              io.setFeederVoltage(0.0);
-              io.setIntakeLauncherVoltage(0.0);
-            });
+            run(() -> {
+              io.setFeederVoltage(launchingFeederVoltage);
+              io.setIntakeLauncherVoltage(launchingLauncherVoltage);
+            }))
+        .finallyDo(() -> {
+          io.setFeederVoltage(0.0);
+          io.setIntakeLauncherVoltage(0.0);
+        });
   }
 }
