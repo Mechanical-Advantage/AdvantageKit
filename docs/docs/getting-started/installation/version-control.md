@@ -83,7 +83,7 @@ tasks.register("eventDeploy") {
                 workingDir(projectDir)
                 commandLine 'git', 'branch', '--show-current'
             }.standardOutput.asText.get().trim()
-            def commitMessage = "Update at \"${new Date().toString()}\""
+            def commitMessage = "Update at '${new Date().toString()}'"
 
             if (branch.startsWith(branchPrefix)) {
                 providers.exec {
