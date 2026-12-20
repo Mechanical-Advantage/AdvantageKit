@@ -20,7 +20,7 @@ jobs:
           distribution: "temurin"
           java-version: "25"
       - name: "Install Systemcore toolchain"
-        run: ./gradlew :akit:installSystemCoreToolchain
+        run: ./gradlew :akit:installSystemcoreToolchain
       - name: "Check formatting"
         run: ./gradlew spotlessCheck
       - name: "Build and test"
@@ -166,7 +166,7 @@ jobs:
           - name: "Linux (x64)"
             runner-image: ubuntu-24.04
             classifier: "linuxx86-64"
-            container: ""
+            container: wpilib/systemcore-cross-debian:trixie
             extra-args: ""
           - name: "Linux (arm64)"
             runner-image: ubuntu-24.04
@@ -193,12 +193,13 @@ jobs:
     container: ${{ matrix.container }}
     env:
       GRADLE_SIGN_ARGS: ""
+      MACOSX_DEPLOYMENT_TARGET: "13.3"
     steps:
       - name: "Checkout repository"
         uses: actions/checkout@v7
       - name: "Setup Java"
         uses: actions/setup-java@v6
-        if: matrix.classifier != 'linuxarm64'
+        if: matrix.container == ''
         with:
           distribution: "temurin"
           java-version: "25"

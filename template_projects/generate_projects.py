@@ -15,8 +15,16 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+def _read_wpilib_version() -> str:
+    props_path = Path(__file__).resolve().parent.parent / "akit" / "gradle.properties"
+    for line in props_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line.startswith("wpilibVersion="):
+            return line.split("=", 1)[1].strip()
+    raise RuntimeError(f"Could not find wpilibVersion in {props_path}")
+
 # Constants
-WPILIB_VERSION = "2027.0.0-alpha-7"
+WPILIB_VERSION = _read_wpilib_version()
 
 PROJECTS = [
     {
