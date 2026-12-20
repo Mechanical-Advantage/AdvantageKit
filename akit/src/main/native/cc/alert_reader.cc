@@ -61,16 +61,25 @@ void append_string_list(std::vector<uint8_t> &buf,
 
 void AlertReader::read(schema::CoreInputs *corein_view) {
 	int32_t alloc_len = WPI_GetNumAlerts();
+	if (alloc_len < 0) {
+		return;
+	}
 	int32_t count = 0;
 	if (alloc_len > 0) {
 		raw_alerts_.resize(static_cast<size_t>(alloc_len));
 		int32_t len = WPI_GetAlerts(raw_alerts_.data(), alloc_len);
+		if (len < 0) {
+			return;
+		}
 		if (len > alloc_len) {
 			WPI_FreeAlerts(raw_alerts_.data(), alloc_len);
 			raw_alerts_.resize(static_cast<size_t>(len));
 			int32_t retry_len = WPI_GetAlerts(raw_alerts_.data(), len);
-			count = retry_len > 0 ? std::min(retry_len, len) : 0;
-		} else if (len > 0) {
+			if (retry_len < 0) {
+				return;
+			}
+			count = std::min(retry_len, len);
+		} else {
 			count = len;
 		}
 	}

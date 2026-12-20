@@ -31,18 +31,11 @@ using namespace std::chrono_literals;
 void SystemReader::start() {
 	const auto inst = wpi::nt::NetworkTableInstance {
 			HAL_GetSystemServerHandle() };
-	const auto netcomm_table = inst.GetTable("Netcomm");
 	const auto sys_table = inst.GetTable("sys");
-	const auto imu_table = inst.GetTable("imu");
 	const auto diagnostics_table = inst.GetTable("diagnostics");
 
-	watchdog_active_sub = inst.GetBooleanTopic(
-			"/Netcomm/Control/WatchdogActive").Subscribe(false);
 	io_frequency_sub = sys_table->GetIntegerTopic("iofreq").Subscribe(0);
 	io_rx_frequency_sub = sys_table->GetIntegerTopic("iorxfreq").Subscribe(0);
-	team_number_sub = sys_table->GetIntegerTopic("teamnum").Subscribe(-1);
-	epoch_time_valid_sub = netcomm_table->GetBooleanTopic(
-			"Control/HasSetWallClock").Subscribe(false);
 
 	const auto faults_table = sys_table->GetSubTable("faults");
 	faults_data_sub = faults_table->GetStructTopic < IOFaults
@@ -82,9 +75,6 @@ void SystemReader::start() {
 			diagnostics_table->GetDoubleArrayTopic("canbusfps").Subscribe(
 					std::vector<double>(NUM_CAN_BUSES, 0.0));
 
-	cpu_percent_sub = sys_table->GetDoubleTopic("cpu").Subscribe(0.0);
-	cpu_temp_sub = sys_table->GetDoubleTopic("temp").Subscribe(0.0);
-	current_3v3_sub = sys_table->GetDoubleTopic("current3v3").Subscribe(0.0);
 	os_hash_sub = sys_table->GetStringTopic("oshash").Subscribe("");
 	os_slot_sub = sys_table->GetStringTopic("osslot").Subscribe("");
 	os_version_sub = sys_table->GetStringTopic("osver").Subscribe("");
@@ -121,15 +111,15 @@ void SystemReader::read(schema::SystemData *system_buf) {
 	int64_t timestamp;
 
 	system_buf->mutate_battery_voltage(HAL_GetVinVoltage(&status));
-	system_buf->mutate_watchdog_active(watchdog_active_sub.Get());
+	system_buf->mutate_watchdog_active(HAL_GetSystemActive(&status));
 	system_buf->mutate_io_frequency(io_frequency_sub.Get());
 	system_buf->mutate_io_rx_frequency(io_rx_frequency_sub.Get());
-	system_buf->mutate_team_number(team_number_sub.Get());
+	system_buf->mutate_team_number(HAL_GetTeamNumber());
 	system_buf->mutate_epoch_time(WPI_GetSystemTime());
-	system_buf->mutate_epoch_time_valid(epoch_time_valid_sub.Get());
+	system_buf->mutate_epoch_time_valid(HAL_GetSystemTimeValid(&status));
 
 	const auto faults_data = faults_data_sub.Get();
-	system_buf->mutate_fault_brownout(faults_data.brownout);
+	system_buf->mutate_fault_brownout(HAL_GetBrownedOut(&status));
 	system_buf->mutate_fault_canbus_down(fault_canbus_down_sub.Get() != 0);
 	system_buf->mutate_fault_canbus_unavail(
 			fault_canbus_unavail_sub.Get() != 0);
@@ -139,7 +129,7 @@ void SystemReader::read(schema::SystemData *system_buf) {
 	system_buf->mutate_fault_rsl(faults_data.rsl);
 	system_buf->mutate_fault_usb(faults_data.usb);
 
-	system_buf->mutate_fault_count_brownout(faults_data.brownoutCount);
+	system_buf->mutate_fault_count_brownout(HAL_GetBrownoutCount(&status));
 	system_buf->mutate_fault_count_canbus_down(
 			fault_count_canbus_down_sub.Get());
 	system_buf->mutate_fault_count_canbus_unavail(
@@ -196,9 +186,9 @@ void SystemReader::read(schema::SystemData *system_buf) {
 		}
 	}
 
-	system_buf->mutate_cpu_percent(cpu_percent_sub.Get());
-	system_buf->mutate_cpu_temp(cpu_temp_sub.Get());
-	system_buf->mutate_current_3v3(current_3v3_sub.Get());
+	system_buf->mutate_cpu_percent(HAL_GetCPUUtilization(&status));
+	system_buf->mutate_cpu_temp(HAL_GetCPUTemp(&status));
+	system_buf->mutate_current_3v3(HAL_GetUserCurrent3V3(&status));
 
 	auto os_hash = os_hash_sub.Get();
 	std::memset(system_buf->mutable_os_hash()->Data(), 0,

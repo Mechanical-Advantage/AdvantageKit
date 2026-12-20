@@ -23,7 +23,6 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.units.Measure;
-import org.wpilib.util.Color;
 import org.wpilib.util.WPISerializable;
 import org.wpilib.util.struct.StructSerializable;
 
@@ -437,12 +436,6 @@ public class AutoLogOutputManager {
             () -> {
               Object value = supplier.get();
               if (value != null) Logger.recordOutput(key, (LoggedMechanism2d) value);
-            });
-      } else if (type.equals(Color.class)) {
-        callbacks.add(
-            () -> {
-              Object value = supplier.get();
-              if (value != null) Logger.recordOutput(key, (Color) value);
             });
       } else if (type.isRecord()) {
         callbacks.add(

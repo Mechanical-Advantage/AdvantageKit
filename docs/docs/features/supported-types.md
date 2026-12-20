@@ -16,7 +16,7 @@ The following simple data types are currently supported:
 
 ### Structured {#structured}
 
-Many WPILib classes can be serialized to binary data using [structs](https://github.com/wpilibsuite/allwpilib/blob/main/wpiutil/doc/struct.adoc) or [protobufs](https://protobuf.dev). Supported classes include `Translation2d`, `Pose3d`, and `SwerveModuleState` with more coming soon. These classes can be logged as single values, arrays, or 2D arrays just like any simple type, and used as input or output fields.
+Many WPILib classes can be serialized to binary data using [structs](https://github.com/wpilibsuite/allwpilib/blob/main/wpiutil/doc/struct.adoc) or [protobufs](https://protobuf.dev). Supported classes include `Translation2d`, `Pose3d`, and `SwerveModuleState`. These classes can be logged as single values, arrays, or 2D arrays just like any simple type, and used as input or output fields.
 
 :::danger
 Protobuf logging can take an extended period (>100ms) the first time that a value with any given type is logged. Subsequent logging calls using an object of the same type will be significantly faster. **Protobuf values should always be logged for the first time when the robot is disabled.**
@@ -54,10 +54,6 @@ AdvantageKit includes extensive support for unit-safe logging, including compati
 :::info
 In WPILib, measure implementations (like `Angle`, `Distance`, etc.) are defined as Java records. These record-based measures can be passed to the generic `put()`, `get()`, or `recordOutput()` methods. If a variable is declared using the interface type directly (e.g. `Measure<AngleUnit>`), you must use the explicit measure-specific methods: `putMeasure()`, `getMeasure()`, and `recordOutputMeasure()`.
 :::
-
-### Colors {#colors}
-
-WPILib includes a [color library](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/Color.html) that can be used to simplify color operations. These values will be stored in the log as a string formatted in [Hex Triplet](https://en.wikipedia.org/wiki/Web_colors) color notation.
 
 ### Enums {#enums}
 

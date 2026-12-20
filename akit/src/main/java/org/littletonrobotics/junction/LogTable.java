@@ -23,8 +23,6 @@ import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.units.Measure;
 import org.wpilib.units.Unit;
-import org.wpilib.util.Color;
-import org.wpilib.util.Color8Bit;
 import org.wpilib.util.WPISerializable;
 import org.wpilib.util.protobuf.Protobuf;
 import org.wpilib.util.protobuf.ProtobufBuffer;
@@ -576,17 +574,6 @@ public class LogTable {
   public <U extends Unit> void putMeasure(String key, Measure<U> value) {
     if (value == null) return;
     put(key, new LogValue(value.baseUnitMagnitude(), null, value.baseUnit().name()));
-  }
-
-  /**
-   * Writes a new Color value to the table. Skipped if the key already exists as a different type.
-   *
-   * @param key The field name.
-   * @param value The field value.
-   */
-  public void put(String key, Color value) {
-    if (value == null) return;
-    put(key, value.toHexString());
   }
 
   /**
@@ -1324,21 +1311,6 @@ public class LogTable {
     if (data.containsKey(prefix + key)) {
       double value = get(key).getDouble(defaultValue.baseUnitMagnitude());
       return (M) defaultValue.unit().ofBaseUnits(value);
-    } else {
-      return defaultValue;
-    }
-  }
-
-  /**
-   * Reads a Color value from the table.
-   *
-   * @param key The field name.
-   * @param defaultValue The default field value.
-   * @return The field value.
-   */
-  public Color get(String key, Color defaultValue) {
-    if (data.containsKey(prefix + key)) {
-      return new Color(new Color8Bit(get(key).getString(defaultValue.toHexString())));
     } else {
       return defaultValue;
     }

@@ -20,7 +20,7 @@ To synchronize logging and replay with every loop cycle, the main `Robot` class 
 
 ### `LoggedOpModeRobot` {#loggedopmoderobot}
 
-`LoggedOpModeRobot` is the AdvantageKit equivalent of WPILib's `OpModeRobot` for teams organizing robot code into distinct `OpMode` classes. See the [WPILib documentation](https://docs.wpilib.org/en/latest/docs/software/basic-programming/opmodes.html) for details on the OpMode frameowkr.
+`LoggedOpModeRobot` is the AdvantageKit equivalent of WPILib's `OpModeRobot` for teams organizing robot code into distinct `OpMode` classes. See the [WPILib documentation](https://docs.wpilib.org/en/latest/docs/software/basic-programming/opmodes.html) for details on the OpMode framework.
 
 Classes annotated with `@Autonomous`, `@Teleop`, and `@Utility` in the same package (or subpackages) as your `Robot` subclass are automatically discovered and registered, or you can register them manually with `addOpMode(...)`. Like `LoggedRobot`, `LoggedOpModeRobot` supports `setUseTiming(boolean)` and `setLoopOverrunWarningTimeout(double)`.
 

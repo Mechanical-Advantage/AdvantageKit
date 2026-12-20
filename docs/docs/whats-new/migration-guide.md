@@ -20,6 +20,7 @@ This guide covers the key AdvantageKit breaking changes when migrating from Adva
 | **Dashboard Chooser**          | `LoggedDashboardChooser` (wrapping `SendableChooser`)                                             | `LoggedNetworkChooser` (wrapping `Selectable`) <br />...or native OpModes / `OpModeChooser` in templates                     |
 | **Loop Overrun Warnings**      | Printed for every cycle exceeding the loop period                                                 | Configurable, defaults to 4× loop period                                                                                     |
 | **Power Distribution Logging** | Auto-enabled if using default CAN IDs; `LoggedPowerDistribution.getInstance(id, ModuleType.kRev)` | Opt-in (not enabled unless explicitly configured); `LoggedPowerDistribution.getInstance(CANPort.kCAN0, id, ModuleType.kRev)` |
+| **Colors**                     | `Color` logged as Hex Triplet `String`                                                            | `Color` and `Color8Bit` logged as WPILib structs                                                                             |
 
 </div>
 
