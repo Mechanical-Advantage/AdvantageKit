@@ -67,7 +67,6 @@ PROJECTS = [
         "name": "vision",
         "vendordeps": [
             "CommandsV2",
-            "LimelightLib",
             "photonlib",
         ],
         "commands_v3": True,
