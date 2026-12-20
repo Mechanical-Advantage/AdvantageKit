@@ -139,5 +139,41 @@ TEST_CASE("AlertReaderDiffAndSerialize", "[AlertReader]") {
 	REQUIRE(groups[0].name == "Custom");
 	REQUIRE(groups[0].infos == std::vector<std::string> {"Info 1"});
 
+	// Reset clears all active alerts and notifies both groups
+	WPI_ResetAlertData();
+	reader.read(&inputs);
+	REQUIRE(inputs.alerts_generation() == 5);
+	groups = parse_buffer(reader, inputs);
+	REQUIRE(groups.size() == 2);
+	REQUIRE(groups[0].name == "Alerts");
+	REQUIRE(groups[0].errors.empty());
+	REQUIRE(groups[1].name == "Custom");
+	REQUIRE(groups[1].infos.empty());
+}
+
+TEST_CASE("AlertReaderRemoval", "[AlertReader]") {
+	WPI_ResetAlertData();
+	AlertReader reader;
+	schema::CoreInputs inputs {};
+
+	{
+		wpi::util::Alert temp {"Alerts", "tmp", "Temporary",
+			wpi::util::Alert::Level::HIGH};
+		temp.Set(true);
+		reader.read(&inputs);
+		REQUIRE(inputs.alerts_generation() == 1);
+		auto groups = parse_buffer(reader, inputs);
+		REQUIRE(groups.size() == 1);
+		REQUIRE(groups[0].errors == std::vector<std::string> {"Temporary"});
+	}
+
+	// Destroying temp emits a REMOVED event and clears "Alerts"
+	reader.read(&inputs);
+	REQUIRE(inputs.alerts_generation() == 2);
+	auto groups = parse_buffer(reader, inputs);
+	REQUIRE(groups.size() == 1);
+	REQUIRE(groups[0].name == "Alerts");
+	REQUIRE(groups[0].errors.empty());
+
 	WPI_ResetAlertData();
 }
