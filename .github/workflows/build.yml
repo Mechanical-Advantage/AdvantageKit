@@ -69,7 +69,7 @@ jobs:
           path: template_projects/generated
           include-hidden-files: true
       - name: "Release: Upload template project (kitbot_2026)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/kitbot_2026.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -79,7 +79,7 @@ jobs:
           asset_name: AdvantageKit_KitBot2026Template.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (kitbot_2026_commandsv3)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/kitbot_2026_commandsv3.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -89,7 +89,7 @@ jobs:
           asset_name: AdvantageKit_KitBot2026Template_CommandsV3.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (spark_swerve)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/spark_swerve.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -99,7 +99,7 @@ jobs:
           asset_name: AdvantageKit_SparkSwerveTemplate.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (spark_swerve_commandsv3)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/spark_swerve_commandsv3.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -109,7 +109,7 @@ jobs:
           asset_name: AdvantageKit_SparkSwerveTemplate_CommandsV3.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (talonfx_swerve)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/talonfx_swerve.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -119,7 +119,7 @@ jobs:
           asset_name: AdvantageKit_TalonFXSwerveTemplate.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (talonfx_swerve_commandsv3)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/talonfx_swerve_commandsv3.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -129,7 +129,7 @@ jobs:
           asset_name: AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (vision)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/vision.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -139,7 +139,7 @@ jobs:
           asset_name: AdvantageKit_VisionTemplate.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (vision_commandsv3)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/vision_commandsv3.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -149,7 +149,7 @@ jobs:
           asset_name: AdvantageKit_VisionTemplate_CommandsV3.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (skeleton)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/skeleton.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -359,7 +359,7 @@ jobs:
       - name: "Build template projects"
         working-directory: template_projects
         run: |
-          chmod +x generated/*/gradlew
+          find generated -maxdepth 2 -name gradlew -exec chmod +x {} +
           python3 build_generated_projects.py --maven-repo maven_offline
 
   build-docs:

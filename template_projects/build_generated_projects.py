@@ -54,6 +54,9 @@ def main() -> None:
         if not projects:
             print(f"No generated projects matched: {', '.join(sorted(filters))}")
             sys.exit(1)
+    elif not projects:
+        print("No generated projects to build.")
+        return
 
     gradlew = "gradlew.bat" if os.name == "nt" else "./gradlew"
     failed: list[str] = []

@@ -8,7 +8,9 @@
 # at the root directory of this project.
 
 import argparse
+import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -90,6 +92,57 @@ SOURCES_DIR = SCRIPT_DIR / "sources"
 VENDORDEPS_DIR = SCRIPT_DIR / "vendordeps"
 GENERATED_DIR = SCRIPT_DIR / "generated"
 AKIT_VENDORDEP = REPO_DIR / "akit" / "build" / "vendordep" / "AdvantageKit.json"
+
+# <year>.<imageBreaking>-<WPILibBreaking>[.<WPILibNonBreaking>][-<qualifier>]
+WPILIB_VERSION_PATTERN = re.compile(
+    r"^(\d+)\.(\d+)-(\d+)(?:\.\d+)?(?:-alpha|-beta|-rc)?$"
+)
+
+
+def parse_wpilib_version(version: object) -> tuple[int, int, int] | None:
+    if not isinstance(version, str):
+        return None
+    match = WPILIB_VERSION_PATTERN.match(version)
+    if not match:
+        return None
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+
+
+def read_expected_wpilib_version() -> tuple[int, int, int]:
+    data = json.loads(AKIT_VENDORDEP.read_text(encoding="utf-8"))
+    version = data.get("wpilibVersion")
+    parsed = parse_wpilib_version(version)
+    if parsed is None:
+        raise RuntimeError(
+            f"Invalid or missing wpilibVersion ({version!r}) in {AKIT_VENDORDEP}"
+        )
+    return parsed
+
+
+def check_vendordeps(
+    vendordeps: list[str],
+    expected_version: tuple[int, int, int],
+    use_v3: bool = False,
+) -> list[str]:
+    incompatible: list[str] = []
+    for dep in vendordeps:
+        resolved_dep = "CommandsV3" if (use_v3 and dep == "CommandsV2") else dep
+        dep_path = VENDORDEPS_DIR / f"{resolved_dep}.json"
+        if not dep_path.exists():
+            incompatible.append(resolved_dep)
+            continue
+        try:
+            data = json.loads(dep_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            incompatible.append(resolved_dep)
+            continue
+        if (
+            not isinstance(data, dict)
+            or "wpilibYear" in data
+            or parse_wpilib_version(data.get("wpilibVersion")) != expected_version
+        ):
+            incompatible.append(resolved_dep)
+    return incompatible
 
 
 def ignore_junk(_directory: str, names: list[str]) -> set[str]:
@@ -269,22 +322,38 @@ def main() -> None:
         shutil.rmtree(GENERATED_DIR)
     GENERATED_DIR.mkdir()
 
+    expected_wpilib_version = read_expected_wpilib_version()
+
     generated_names: list[str] = []
+    skipped_names: list[str] = []
     for project in PROJECTS:
-        generated_names.append(
-            generate_project_dir(project["name"], project["vendordeps"], use_v3=False)
-        )
-        if project["commands_v3"]:
+        variants = [False, True] if project["commands_v3"] else [False]
+        for use_v3 in variants:
+            output_name = f"{project['name']}_commandsv3" if use_v3 else project["name"]
+            incompatible = check_vendordeps(
+                project["vendordeps"], expected_wpilib_version, use_v3=use_v3
+            )
+            if incompatible:
+                print(
+                    f"Skipping {output_name} (incompatible vendordeps: {', '.join(incompatible)})"
+                )
+                skipped_names.append(output_name)
+                continue
             generated_names.append(
-                generate_project_dir(project["name"], project["vendordeps"], use_v3=True)
+                generate_project_dir(
+                    project["name"], project["vendordeps"], use_v3=use_v3
+                )
             )
 
-    if not args.skip_spotless:
+    if generated_names and not args.skip_spotless:
         apply_spotless()
 
     for output_name in generated_names:
         create_zip(GENERATED_DIR / output_name, GENERATED_DIR / f"{output_name}.zip")
         print(f"Generated {output_name}")
+
+    if skipped_names:
+        print(f"\nSkipped {len(skipped_names)} template(s): {', '.join(skipped_names)}")
 
 
 if __name__ == "__main__":
