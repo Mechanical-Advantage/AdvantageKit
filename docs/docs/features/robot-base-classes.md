@@ -35,7 +35,7 @@ Unlike WPILib's robot base classes, **neither `LoggedRobot` nor `LoggedOpModeRob
 1. **Full cycle overhead:** Every AdvantageKit loop cycle captures inputs, updates outputs, and records a complete log frame. Running multiple independent callback rates would either break log synchronization or multiply logging overhead.
 2. **Deterministic execution order:** Log replay requires callbacks to execute in a strictly deterministic sequence every cycle. The order of periodic callbacks depends on the execution time of prior loop cycles, so independent callbacks could execute in a different order on the real robot than in replay.
 
-### Recommended Alternatives {#callback-alternatives}
+Consider using one of the alternatives below instead of custom periodic callbacks:
 
 - **For slower periodic tasks** (e.g., polling a slow status update once per second): Run a simple check inside your normal periodic method using a WPILib `Timer` (which uses deterministic AdvantageKit timestamps) or a loop cycle counter (see [`Logger.runEveryN`](<pathname:///javadoc/org/littletonrobotics/junction/Logger.html#runEveryN(int,java.lang.Runnable)>)):
 
@@ -65,8 +65,6 @@ public Robot() {
   // ...
 }
 ```
-
-### Matching the Command Scheduler Timeout {#command-scheduler-timeout}
 
 If you use the Command-Based framework, make sure its loop overrun watchdog matches your robot base class timeout so you don't get mismatched warnings:
 
