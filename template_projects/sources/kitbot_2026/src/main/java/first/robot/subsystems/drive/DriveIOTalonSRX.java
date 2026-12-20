@@ -15,7 +15,7 @@ import com.ctre.phoenix.motorcontrol.FeedbackDevice;
 import com.ctre.phoenix.motorcontrol.TalonSRXControlMode;
 import com.ctre.phoenix.motorcontrol.can.TalonSRX;
 import com.ctre.phoenix.motorcontrol.can.TalonSRXConfiguration;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /** This drive implementation is for Talon SRXs driving brushed motors (e.g. CIMS) with encoders. */
 public class DriveIOTalonSRX implements DriveIO {
@@ -49,9 +49,10 @@ public class DriveIOTalonSRX implements DriveIO {
   @Override
   public void updateInputs(DriveIOInputs inputs) {
     inputs.leftPositionRad =
-        Units.rotationsToRadians(leftLeader.getSelectedSensorPosition() / ticksPerRevolution);
+        UnitConversions.rotationsToRadians(
+            leftLeader.getSelectedSensorPosition() / ticksPerRevolution);
     inputs.leftVelocityRadPerSec =
-        Units.rotationsToRadians(
+        UnitConversions.rotationsToRadians(
             leftLeader.getSelectedSensorVelocity()
                 / ticksPerRevolution
                 * 10.0); // Raw units are ticks per 100ms :(
@@ -60,9 +61,10 @@ public class DriveIOTalonSRX implements DriveIO {
         new double[] {leftLeader.getStatorCurrent(), leftFollower.getStatorCurrent()};
 
     inputs.rightPositionRad =
-        Units.rotationsToRadians(rightLeader.getSelectedSensorPosition() / ticksPerRevolution);
+        UnitConversions.rotationsToRadians(
+            rightLeader.getSelectedSensorPosition() / ticksPerRevolution);
     inputs.rightVelocityRadPerSec =
-        Units.rotationsToRadians(
+        UnitConversions.rotationsToRadians(
             rightLeader.getSelectedSensorVelocity()
                 / ticksPerRevolution
                 * 10.0); // Raw units are ticks per 100ms :(
@@ -84,14 +86,14 @@ public class DriveIOTalonSRX implements DriveIO {
     // OK to just divide FF by 12 because voltage compensation is enabled
     leftLeader.set(
         TalonSRXControlMode.Velocity,
-        Units.radiansToRotations(leftRadPerSec)
+        UnitConversions.radiansToRotations(leftRadPerSec)
             * ticksPerRevolution
             / 10.0, // Raw units are ticks per 100ms :(
         DemandType.ArbitraryFeedForward,
         leftFFVolts / 12.0);
     rightLeader.set(
         TalonSRXControlMode.Velocity,
-        Units.radiansToRotations(rightRadPerSec)
+        UnitConversions.radiansToRotations(rightRadPerSec)
             * ticksPerRevolution
             / 10.0, // Raw units are ticks per 100ms :(
         DemandType.ArbitraryFeedForward,

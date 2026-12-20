@@ -11,11 +11,11 @@ import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.RobotConfig;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 public class DriveConstants {
   public static final double maxSpeedMetersPerSec = 4.0;
-  public static final double trackWidth = Units.inchesToMeters(26.0);
+  public static final double trackWidth = UnitConversions.inchesToMeters(26.0);
 
   // Device CAN configuration
   public static final CANPort gyroCanBus = CANPort.CAN_S2;
@@ -29,7 +29,7 @@ public class DriveConstants {
 
   // Motor configuration
   public static final int currentLimit = 60;
-  public static final double wheelRadiusMeters = Units.inchesToMeters(3.0);
+  public static final double wheelRadiusMeters = UnitConversions.inchesToMeters(3.0);
   public static final double motorReduction = 10.71;
   public static final boolean leftInverted = false;
   public static final boolean rightInverted = true;

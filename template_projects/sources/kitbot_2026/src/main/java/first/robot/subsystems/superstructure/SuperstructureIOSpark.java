@@ -18,7 +18,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import first.robot.Constants;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * This superstructure implementation is for Spark devices. It defaults to brushless control, but
@@ -33,7 +33,7 @@ public class SuperstructureIOSpark implements SuperstructureIO {
   private final RelativeEncoder intakeLauncherEncoder = intakeLauncher.getEncoder();
 
   public SuperstructureIOSpark() {
-    int loopPeriodMs = (int) Units.secondsToMilliseconds(Constants.loopPeriodSecs);
+    int loopPeriodMs = (int) UnitConversions.secondsToMilliseconds(Constants.loopPeriodSecs);
 
     var feederConfig = new SparkMaxConfig();
     feederConfig
@@ -89,11 +89,12 @@ public class SuperstructureIOSpark implements SuperstructureIO {
 
     if (feederPosition.isValid()) {
       inputs.feederPositionRad =
-          Units.rotationsToRadians(feederPosition.get()) / feederMotorReduction;
+          UnitConversions.rotationsToRadians(feederPosition.get()) / feederMotorReduction;
     }
     if (feederVelocity.isValid()) {
       inputs.feederVelocityRadPerSec =
-          Units.rotationsPerMinuteToRadiansPerSecond(feederVelocity.get()) / feederMotorReduction;
+          UnitConversions.rotationsPerMinuteToRadiansPerSecond(feederVelocity.get())
+              / feederMotorReduction;
     }
     if (feederAppliedOutput.isValid() && feederBusVoltage.isValid()) {
       inputs.feederAppliedVolts = feederAppliedOutput.get() * feederBusVoltage.get();
@@ -110,11 +111,12 @@ public class SuperstructureIOSpark implements SuperstructureIO {
 
     if (intakeLauncherPosition.isValid()) {
       inputs.intakeLauncherPositionRad =
-          Units.rotationsToRadians(intakeLauncherPosition.get()) / intakeLauncherMotorReduction;
+          UnitConversions.rotationsToRadians(intakeLauncherPosition.get())
+              / intakeLauncherMotorReduction;
     }
     if (intakeLauncherVelocity.isValid()) {
       inputs.intakeLauncherVelocityRadPerSec =
-          Units.rotationsPerMinuteToRadiansPerSecond(intakeLauncherVelocity.get())
+          UnitConversions.rotationsPerMinuteToRadiansPerSecond(intakeLauncherVelocity.get())
               / intakeLauncherMotorReduction;
     }
     if (intakeLauncherAppliedOutput.isValid() && intakeLauncherBusVoltage.isValid()) {

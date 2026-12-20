@@ -15,7 +15,7 @@ import first.robot.Constants;
 import java.util.OptionalDouble;
 import java.util.Queue;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /** IO implementation for the Boron Canandgyro. */
 public class GyroIORedux implements GyroIO {
@@ -48,7 +48,7 @@ public class GyroIORedux implements GyroIO {
   public void updateInputs(GyroIOInputs inputs) {
     inputs.connected = gyro.isConnected();
     inputs.yawPosition = gyro.getRotation2d();
-    inputs.yawVelocityRadPerSec = Units.rotationsToRadians(gyro.getAngularVelocityYaw());
+    inputs.yawVelocityRadPerSec = UnitConversions.rotationsToRadians(gyro.getAngularVelocityYaw());
 
     inputs.odometryYawTimestamps =
         yawTimestampQueue.stream().mapToDouble((Double value) -> value).toArray();

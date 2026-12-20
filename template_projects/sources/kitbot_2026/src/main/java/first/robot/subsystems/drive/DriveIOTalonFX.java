@@ -22,7 +22,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import first.robot.Constants;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
@@ -39,14 +39,14 @@ public class DriveIOTalonFX implements DriveIO {
   private final StatusSignal<Angle> leftPosition = leftLeader.getPosition();
   private final StatusSignal<AngularVelocity> leftVelocity = leftLeader.getVelocity();
   private final StatusSignal<Voltage> leftAppliedVolts = leftLeader.getMotorVoltage();
-  private final StatusSignal<Current> leftLeaderCurrent = leftLeader.getSupplyCurrent();
-  private final StatusSignal<Current> leftFollowerCurrent = leftFollower.getSupplyCurrent();
+  private final StatusSignal<Current> leftLeaderCurrent = leftLeader.getStatorCurrent();
+  private final StatusSignal<Current> leftFollowerCurrent = leftFollower.getStatorCurrent();
 
   private final StatusSignal<Angle> rightPosition = rightLeader.getPosition();
   private final StatusSignal<AngularVelocity> rightVelocity = rightLeader.getVelocity();
   private final StatusSignal<Voltage> rightAppliedVolts = rightLeader.getMotorVoltage();
-  private final StatusSignal<Current> rightLeaderCurrent = rightLeader.getSupplyCurrent();
-  private final StatusSignal<Current> rightFollowerCurrent = rightFollower.getSupplyCurrent();
+  private final StatusSignal<Current> rightLeaderCurrent = rightLeader.getStatorCurrent();
+  private final StatusSignal<Current> rightFollowerCurrent = rightFollower.getStatorCurrent();
 
   private VoltageOut voltageRequest = new VoltageOut(0.0);
   private VelocityVoltage velocityRequest = new VelocityVoltage(0.0);
@@ -105,14 +105,16 @@ public class DriveIOTalonFX implements DriveIO {
         rightLeaderCurrent,
         rightFollowerCurrent);
 
-    inputs.leftPositionRad = Units.rotationsToRadians(leftPosition.getValueAsDouble());
-    inputs.leftVelocityRadPerSec = Units.rotationsToRadians(leftVelocity.getValueAsDouble());
+    inputs.leftPositionRad = UnitConversions.rotationsToRadians(leftPosition.getValueAsDouble());
+    inputs.leftVelocityRadPerSec =
+        UnitConversions.rotationsToRadians(leftVelocity.getValueAsDouble());
     inputs.leftAppliedVolts = leftAppliedVolts.getValueAsDouble();
     inputs.leftCurrentAmps =
         new double[] {leftLeaderCurrent.getValueAsDouble(), leftFollowerCurrent.getValueAsDouble()};
 
-    inputs.rightPositionRad = Units.rotationsToRadians(rightPosition.getValueAsDouble());
-    inputs.rightVelocityRadPerSec = Units.rotationsToRadians(rightVelocity.getValueAsDouble());
+    inputs.rightPositionRad = UnitConversions.rotationsToRadians(rightPosition.getValueAsDouble());
+    inputs.rightVelocityRadPerSec =
+        UnitConversions.rotationsToRadians(rightVelocity.getValueAsDouble());
     inputs.rightAppliedVolts = rightAppliedVolts.getValueAsDouble();
     inputs.rightCurrentAmps =
         new double[] {
@@ -131,11 +133,11 @@ public class DriveIOTalonFX implements DriveIO {
       double leftRadPerSec, double rightRadPerSec, double leftFFVolts, double rightFFVolts) {
     leftLeader.setControl(
         velocityRequest
-            .withVelocity(Units.radiansToRotations(leftRadPerSec))
+            .withVelocity(UnitConversions.radiansToRotations(leftRadPerSec))
             .withFeedForward(leftFFVolts));
     rightLeader.setControl(
         velocityRequest
-            .withVelocity(Units.radiansToRotations(rightRadPerSec))
+            .withVelocity(UnitConversions.radiansToRotations(rightRadPerSec))
             .withFeedForward(rightFFVolts));
   }
 }

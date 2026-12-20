@@ -20,7 +20,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import first.robot.Constants;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
@@ -36,14 +36,14 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
   private final StatusSignal<Angle> feederPositionRot = feeder.getPosition();
   private final StatusSignal<AngularVelocity> feederVelocityRotPerSec = feeder.getVelocity();
   private final StatusSignal<Voltage> feederAppliedVolts = feeder.getMotorVoltage();
-  private final StatusSignal<Current> feederCurrentAmps = feeder.getSupplyCurrent();
+  private final StatusSignal<Current> feederCurrentAmps = feeder.getStatorCurrent();
 
   private final TalonFX intakeLauncher = new TalonFX(intakeLauncherCanId, bus);
   private final StatusSignal<Angle> intakeLauncherPositionRot = intakeLauncher.getPosition();
   private final StatusSignal<AngularVelocity> intakeLauncherVelocityRotPerSec =
       intakeLauncher.getVelocity();
   private final StatusSignal<Voltage> intakeLauncherAppliedVolts = intakeLauncher.getMotorVoltage();
-  private final StatusSignal<Current> intakeLauncherCurrentAmps = intakeLauncher.getSupplyCurrent();
+  private final StatusSignal<Current> intakeLauncherCurrentAmps = intakeLauncher.getStatorCurrent();
 
   private final VoltageOut voltageRequest = new VoltageOut(0.0);
 
@@ -86,15 +86,16 @@ public class SuperstructureIOTalonFX implements SuperstructureIO {
         intakeLauncherAppliedVolts,
         intakeLauncherCurrentAmps);
 
-    inputs.feederPositionRad = Units.rotationsToRadians(feederPositionRot.getValueAsDouble());
+    inputs.feederPositionRad =
+        UnitConversions.rotationsToRadians(feederPositionRot.getValueAsDouble());
     inputs.feederVelocityRadPerSec =
-        Units.rotationsToRadians(feederVelocityRotPerSec.getValueAsDouble());
+        UnitConversions.rotationsToRadians(feederVelocityRotPerSec.getValueAsDouble());
     inputs.feederAppliedVolts = feederAppliedVolts.getValueAsDouble();
     inputs.feederCurrentAmps = feederCurrentAmps.getValueAsDouble();
     inputs.intakeLauncherPositionRad =
-        Units.rotationsToRadians(intakeLauncherPositionRot.getValueAsDouble());
+        UnitConversions.rotationsToRadians(intakeLauncherPositionRot.getValueAsDouble());
     inputs.intakeLauncherVelocityRadPerSec =
-        Units.rotationsToRadians(intakeLauncherVelocityRotPerSec.getValueAsDouble());
+        UnitConversions.rotationsToRadians(intakeLauncherVelocityRotPerSec.getValueAsDouble());
     inputs.intakeLauncherAppliedVolts = intakeLauncherAppliedVolts.getValueAsDouble();
     inputs.intakeLauncherCurrentAmps = intakeLauncherCurrentAmps.getValueAsDouble();
   }

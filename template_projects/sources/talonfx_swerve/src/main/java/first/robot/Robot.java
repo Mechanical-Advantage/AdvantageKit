@@ -111,7 +111,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when the robot is disabled. */
   @Override
-  public void disabledInit() {}
+  public void disabledStart() {}
 
   /** This function is called periodically when disabled. */
   @Override
@@ -119,7 +119,7 @@ public class Robot extends LoggedRobot {
 
   /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
   @Override
-  public void autonomousInit() {
+  public void autonomousStart() {
     autonomousCommand = robotContainer.getAutonomousCommand();
 
     // schedule the autonomous command (example)
@@ -138,7 +138,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when teleop is enabled. */
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
     // This makes sure that the autonomous stops running when
     // teleop starts running. If you want the autonomous to
     // continue until interrupted by another command, remove
@@ -158,7 +158,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when utility mode is enabled. */
   @Override
-  public void utilityInit() {
+  public void utilityStart() {
     // Cancels all running commands at the start of utility mode.
     // COMMANDS_V2_START
     CommandScheduler.getInstance().cancelAll();
@@ -173,7 +173,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when the robot is first started up. */
   @Override
-  public void simulationInit() {}
+  public void simulationStart() {}
 
   /** This function is called periodically whilst in simulation. */
   @Override

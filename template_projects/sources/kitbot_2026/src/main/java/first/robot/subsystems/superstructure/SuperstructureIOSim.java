@@ -17,12 +17,12 @@ import org.wpilib.simulation.DCMotorSim;
 public class SuperstructureIOSim implements SuperstructureIO {
   private DCMotorSim feederSim =
       new DCMotorSim(
-          Models.singleJointedArmFromPhysicalConstants(
+          Models.angularPositionFromPhysicalConstants(
               DCMotor.getCIM(1), 0.004, feederMotorReduction),
           DCMotor.getCIM(1));
   private DCMotorSim intakeLauncherSim =
       new DCMotorSim(
-          Models.singleJointedArmFromPhysicalConstants(
+          Models.angularPositionFromPhysicalConstants(
               DCMotor.getCIM(1), 0.004, intakeLauncherMotorReduction),
           DCMotor.getCIM(1));
 
@@ -40,12 +40,12 @@ public class SuperstructureIOSim implements SuperstructureIO {
     inputs.feederPositionRad = feederSim.getAngularPosition();
     inputs.feederVelocityRadPerSec = feederSim.getAngularVelocity();
     inputs.feederAppliedVolts = feederAppliedVolts;
-    inputs.feederCurrentAmps = feederSim.getCurrentDraw();
+    inputs.feederCurrentAmps = Math.abs(feederSim.getMotorCurrent());
 
     inputs.intakeLauncherPositionRad = intakeLauncherSim.getAngularPosition();
     inputs.intakeLauncherVelocityRadPerSec = intakeLauncherSim.getAngularVelocity();
     inputs.intakeLauncherAppliedVolts = intakeLauncherAppliedVolts;
-    inputs.intakeLauncherCurrentAmps = intakeLauncherSim.getCurrentDraw();
+    inputs.intakeLauncherCurrentAmps = Math.abs(intakeLauncherSim.getMotorCurrent());
   }
 
   @Override

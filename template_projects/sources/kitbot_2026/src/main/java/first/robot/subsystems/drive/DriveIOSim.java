@@ -48,12 +48,12 @@ public class DriveIOSim implements DriveIO {
     inputs.leftPositionRad = sim.getLeftPosition() / wheelRadiusMeters;
     inputs.leftVelocityRadPerSec = sim.getLeftVelocity() / wheelRadiusMeters;
     inputs.leftAppliedVolts = leftAppliedVolts;
-    inputs.leftCurrentAmps = new double[] {sim.getLeftCurrentDraw()};
+    inputs.leftCurrentAmps = new double[] {Math.abs(sim.getLeftMotorCurrent())};
 
     inputs.rightPositionRad = sim.getRightPosition() / wheelRadiusMeters;
     inputs.rightVelocityRadPerSec = sim.getRightVelocity() / wheelRadiusMeters;
     inputs.rightAppliedVolts = rightAppliedVolts;
-    inputs.rightCurrentAmps = new double[] {sim.getRightCurrentDraw()};
+    inputs.rightCurrentAmps = new double[] {Math.abs(sim.getRightMotorCurrent())};
   }
 
   @Override

@@ -32,7 +32,7 @@ import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Module IO implementation for Spark Flex drive motor controller, Spark Max turn motor controller,
@@ -116,7 +116,7 @@ public class ModuleIOSpark implements ModuleIO {
         .closedLoop
         .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
         .pid(driveKp, 0.0, driveKd);
-    int loopPeriodMs = (int) Units.secondsToMilliseconds(Constants.loopPeriodSecs);
+    int loopPeriodMs = (int) UnitConversions.secondsToMilliseconds(Constants.loopPeriodSecs);
     driveConfig
         .signals
         .primaryEncoderPositionAlwaysOn(true)
@@ -186,9 +186,11 @@ public class ModuleIOSpark implements ModuleIO {
                 && driveAppliedOutput.isValid()
                 && driveBusVoltage.isValid()
                 && driveCurrentAmps.isValid());
-    inputs.drivePositionRad = Units.rotationsToRadians(drivePosition.get()) / driveMotorReduction;
+    inputs.drivePositionRad =
+        UnitConversions.rotationsToRadians(drivePosition.get()) / driveMotorReduction;
     inputs.driveVelocityRadPerSec =
-        Units.rotationsPerMinuteToRadiansPerSecond(driveVelocity.get()) / driveMotorReduction;
+        UnitConversions.rotationsPerMinuteToRadiansPerSecond(driveVelocity.get())
+            / driveMotorReduction;
     inputs.driveAppliedVolts = driveAppliedOutput.get() * driveBusVoltage.get();
     inputs.driveCurrentAmps = driveCurrentAmps.get();
 
@@ -209,7 +211,8 @@ public class ModuleIOSpark implements ModuleIO {
     inputs.turnPosition =
         Rotation2d.fromRotations(turnPosition.get() / turnEncoderReduction).minus(zeroRotation);
     inputs.turnVelocityRadPerSec =
-        Units.rotationsPerMinuteToRadiansPerSecond(turnVelocity.get()) / turnEncoderReduction;
+        UnitConversions.rotationsPerMinuteToRadiansPerSecond(turnVelocity.get())
+            / turnEncoderReduction;
     inputs.turnAppliedVolts = turnAppliedOutput.get() * turnBusVoltage.get();
     inputs.turnCurrentAmps = turnCurrentAmps.get();
 
@@ -218,7 +221,8 @@ public class ModuleIOSpark implements ModuleIO {
         timestampQueue.stream().mapToDouble((Double value) -> value).toArray();
     inputs.odometryDrivePositionsRad =
         drivePositionQueue.stream()
-            .mapToDouble((Double value) -> Units.rotationsToRadians(value) / driveMotorReduction)
+            .mapToDouble(
+                (Double value) -> UnitConversions.rotationsToRadians(value) / driveMotorReduction)
             .toArray();
     inputs.odometryTurnPositions =
         turnPositionQueue.stream()
@@ -245,7 +249,8 @@ public class ModuleIOSpark implements ModuleIO {
   public void setDriveVelocity(double velocityRadPerSec) {
     double ffVolts = driveKs * Math.signum(velocityRadPerSec) + driveKv * velocityRadPerSec;
     driveController.setSetpoint(
-        Units.radiansPerSecondToRotationsPerMinute(velocityRadPerSec * driveMotorReduction),
+        UnitConversions.radiansPerSecondToRotationsPerMinute(
+            velocityRadPerSec * driveMotorReduction),
         ControlType.kVelocity,
         ClosedLoopSlot.kSlot0,
         ffVolts,

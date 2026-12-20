@@ -33,11 +33,11 @@ public class ModuleIOSim implements ModuleIO {
     // Create drive and turn sim models
     driveSim =
         new DCMotorSim(
-            Models.singleJointedArmFromPhysicalConstants(driveGearbox, 0.025, driveMotorReduction),
+            Models.angularPositionFromPhysicalConstants(driveGearbox, 0.025, driveMotorReduction),
             driveGearbox);
     turnSim =
         new DCMotorSim(
-            Models.singleJointedArmFromPhysicalConstants(turnGearbox, 0.004, turnMotorReduction),
+            Models.angularPositionFromPhysicalConstants(turnGearbox, 0.004, turnMotorReduction),
             turnGearbox);
 
     // Enable wrapping for turn PID
@@ -69,14 +69,14 @@ public class ModuleIOSim implements ModuleIO {
     inputs.drivePositionRad = driveSim.getAngularPosition();
     inputs.driveVelocityRadPerSec = driveSim.getAngularVelocity();
     inputs.driveAppliedVolts = driveAppliedVolts;
-    inputs.driveCurrentAmps = Math.abs(driveSim.getCurrentDraw());
+    inputs.driveCurrentAmps = Math.abs(driveSim.getMotorCurrent());
 
     // Update turn inputs
     inputs.turnConnected = true;
     inputs.turnPosition = new Rotation2d(turnSim.getAngularPosition());
     inputs.turnVelocityRadPerSec = turnSim.getAngularVelocity();
     inputs.turnAppliedVolts = turnAppliedVolts;
-    inputs.turnCurrentAmps = Math.abs(turnSim.getCurrentDraw());
+    inputs.turnCurrentAmps = Math.abs(turnSim.getMotorCurrent());
 
     // Update odometry inputs
     inputs.odometryTimestamps = new double[] {Timer.getMonotonicTimestamp()};

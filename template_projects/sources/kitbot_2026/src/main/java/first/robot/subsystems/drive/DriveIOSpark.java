@@ -23,7 +23,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import first.robot.Constants;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * This drive implementation is for Spark devices. It defaults to brushless control, but can be
@@ -49,7 +49,7 @@ public class DriveIOSpark implements DriveIO {
     var config = new SparkMaxConfig();
     config.idleMode(IdleMode.kBrake).smartCurrentLimit(currentLimit).voltageCompensation(12.0);
     config.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder).pid(realKp, 0.0, realKd);
-    int loopPeriodMs = (int) Units.secondsToMilliseconds(Constants.loopPeriodSecs);
+    int loopPeriodMs = (int) UnitConversions.secondsToMilliseconds(Constants.loopPeriodSecs);
     config
         .signals
         .primaryEncoderPositionAlwaysOn(true)
@@ -102,11 +102,12 @@ public class DriveIOSpark implements DriveIO {
     var leftFollowerCurrent = leftFollower.getOutputCurrent();
 
     if (leftPosition.isValid()) {
-      inputs.leftPositionRad = Units.rotationsToRadians(leftPosition.get()) / motorReduction;
+      inputs.leftPositionRad =
+          UnitConversions.rotationsToRadians(leftPosition.get()) / motorReduction;
     }
     if (leftVelocity.isValid()) {
       inputs.leftVelocityRadPerSec =
-          Units.rotationsPerMinuteToRadiansPerSecond(leftVelocity.get()) / motorReduction;
+          UnitConversions.rotationsPerMinuteToRadiansPerSecond(leftVelocity.get()) / motorReduction;
     }
     if (leftAppliedOutput.isValid() && leftBusVoltage.isValid()) {
       inputs.leftAppliedVolts = leftAppliedOutput.get() * leftBusVoltage.get();
@@ -123,11 +124,13 @@ public class DriveIOSpark implements DriveIO {
     var rightFollowerCurrent = rightFollower.getOutputCurrent();
 
     if (rightPosition.isValid()) {
-      inputs.rightPositionRad = Units.rotationsToRadians(rightPosition.get()) / motorReduction;
+      inputs.rightPositionRad =
+          UnitConversions.rotationsToRadians(rightPosition.get()) / motorReduction;
     }
     if (rightVelocity.isValid()) {
       inputs.rightVelocityRadPerSec =
-          Units.rotationsPerMinuteToRadiansPerSecond(rightVelocity.get()) / motorReduction;
+          UnitConversions.rotationsPerMinuteToRadiansPerSecond(rightVelocity.get())
+              / motorReduction;
     }
     if (rightAppliedOutput.isValid() && rightBusVoltage.isValid()) {
       inputs.rightAppliedVolts = rightAppliedOutput.get() * rightBusVoltage.get();
@@ -147,13 +150,13 @@ public class DriveIOSpark implements DriveIO {
   public void setVelocity(
       double leftRadPerSec, double rightRadPerSec, double leftFFVolts, double rightFFVolts) {
     leftController.setSetpoint(
-        Units.radiansPerSecondToRotationsPerMinute(leftRadPerSec * motorReduction),
+        UnitConversions.radiansPerSecondToRotationsPerMinute(leftRadPerSec * motorReduction),
         ControlType.kVelocity,
         ClosedLoopSlot.kSlot0,
         leftFFVolts,
         ArbFFUnits.kVoltage);
     rightController.setSetpoint(
-        Units.radiansPerSecondToRotationsPerMinute(rightRadPerSec * motorReduction),
+        UnitConversions.radiansPerSecondToRotationsPerMinute(rightRadPerSec * motorReduction),
         ControlType.kVelocity,
         ClosedLoopSlot.kSlot0,
         rightFFVolts,

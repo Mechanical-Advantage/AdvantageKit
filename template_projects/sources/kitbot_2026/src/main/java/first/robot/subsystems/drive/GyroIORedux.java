@@ -12,7 +12,7 @@ import static first.robot.subsystems.drive.DriveConstants.*;
 import com.reduxrobotics.canandgyro.Canandgyro;
 import com.reduxrobotics.canandgyro.CanandgyroSettings;
 import first.robot.Constants;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /** IO implementation for the Boron Canandgyro. */
 public class GyroIORedux implements GyroIO {
@@ -29,6 +29,6 @@ public class GyroIORedux implements GyroIO {
   public void updateInputs(GyroIOInputs inputs) {
     inputs.connected = gyro.isConnected();
     inputs.yawPosition = gyro.getRotation2d();
-    inputs.yawVelocityRadPerSec = Units.rotationsToRadians(gyro.getAngularVelocityYaw());
+    inputs.yawVelocityRadPerSec = UnitConversions.rotationsToRadians(gyro.getAngularVelocityYaw());
   }
 }
