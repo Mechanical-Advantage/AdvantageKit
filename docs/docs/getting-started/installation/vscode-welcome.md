@@ -1,5 +1,7 @@
 ---
 sidebar_class_name: hidden
+displayed_sidebar: null
+hide_table_of_contents: true
 ---
 
 # Welcome to AdvantageKit {#welcome-to-advantagekit}
