@@ -68,7 +68,7 @@ public Robot() {
 
 If you use the Command-Based framework, make sure its loop overrun watchdog matches your robot base class timeout so you don't get mismatched warnings:
 
-<Tabs>
+<Tabs groupId="commands">
 <TabItem value="v2" label="Commands v2" default>
 
 Commands v2's `CommandScheduler` has its own internal watchdog that defaults to `0.02` seconds (20 ms). Call `setPeriod(...)` to match your desired warning timeout:

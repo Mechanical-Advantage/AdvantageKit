@@ -65,7 +65,7 @@ We suggest the use of an IO layer to minimize the chance of interacting with har
 
 Each subsystem must call `io.updateInputs(inputs)` and `Logger.processInputs(...)` once per loop cycle. How you register that periodic method depends on which version of WPILib's Command-Based library you use:
 
-<Tabs>
+<Tabs groupId="commands">
 <TabItem value="v2" label="Commands v2" default>
 
 Subsystems extending `SubsystemBase` automatically register their `periodic()` method with `CommandScheduler`:

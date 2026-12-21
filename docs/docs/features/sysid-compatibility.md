@@ -19,7 +19,7 @@ Vendor logging systems like REV's [status logger](https://docs.revrobotics.com/r
 
 Create the `SysIdRoutine` based on the template shown below. Note that the test state is logged as an output through AdvantageKit and the log consumer is set to `null`. This configuration can be performed within the subsystem/mechanism class.
 
-<Tabs>
+<Tabs groupId="commands">
 <TabItem value="v2" label="Commands v2" default>
 
 ```java

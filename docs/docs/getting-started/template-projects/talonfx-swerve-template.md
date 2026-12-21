@@ -368,4 +368,43 @@ To run the main robot loop faster than the default 50 Hz (`0.02` s), update `Con
 
 ### Using `LoggedOpModeRobot` {#using-loggedopmoderobot}
 
-If you prefer organizing your robot code into separate `OpMode` classes instead of a single periodic loop, change `Robot` to extend `LoggedOpModeRobot` instead of `LoggedRobot`. See [Robot Base Classes: `LoggedOpModeRobot`](/features/robot-base-classes#loggedopmoderobot).
+By default, this template extends `LoggedRobot` and uses `OpModeChooser` to publish autonomous routines directly to the Driver Station. If you prefer organizing your robot code into separate `OpMode` classes using [`LoggedOpModeRobot`](/features/robot-base-classes#loggedopmoderobot), you must also remove `OpModeChooser` (which registers directly with `RobotState` and conflicts with `LoggedOpModeRobot`) and remove the `LoggedRobot`-only lifecycle overrides.
+
+To switch this template to `LoggedOpModeRobot`:
+
+1. Delete `util/OpModeChooser.java`.
+
+2. Update `Robot.java`:
+   - Change the superclass from `LoggedRobot` to `LoggedOpModeRobot`:
+
+   ```java
+   public class Robot extends LoggedOpModeRobot { // Was: LoggedRobot
+   ```
+
+   - Remove the `autonomousCommand` field and the `LoggedRobot`-only mode overrides (`autonomousStart()`, `autonomousPeriodic()`, `teleopStart()`, `teleopPeriodic()`, `utilityStart()`, and `utilityPeriodic()`). Keep `robotPeriodic()`, `disabledStart()`, `disabledPeriodic()`, `simulationStart()`, and `simulationPeriodic()`.
+   - Optionally register a stop listener in the `Robot()` constructor to cancel running commands whenever an OpMode ends:
+
+   <Tabs groupId="commands">
+   <TabItem value="v2" label="Commands v2" default>
+
+   ```java
+   addOpModeStopListener((name, opMode) -> CommandScheduler.getInstance().cancelAll());
+   ```
+
+   </TabItem>
+   <TabItem value="v3" label="Commands v3">
+
+   ```java
+   addOpModeStopListener((name, opMode) -> Scheduler.getDefault().cancelAll());
+   ```
+
+   </TabItem>
+   </Tabs>
+   - Expose `robotContainer` via a getter (or move your subsystems onto `Robot`) so your `OpMode` classes can access them through a `public MyOpMode(Robot robot)` constructor.
+
+3. Update `RobotContainer.java`:
+   - Remove the `autoChooser` field, its setup in the constructor, and `getAutonomousCommand()`.
+   - Move any autonomous, characterization, or SysId routines you want to keep into your own `OpMode` classes.
+   - Move any teleop button bindings or default commands into one or more `OpMode` classes.
+
+4. Create your `OpMode` classes, as described in the [WPILib docs](https://docs.wpilib.org/en/latest/docs/software/basic-programming/opmodes.html).
