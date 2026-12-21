@@ -15,30 +15,4 @@ The 2027 version of AdvantageKit is now available! Check the [installation docs]
 
 **We value your feedback! Feedback, feature requests, and bug reports are welcome on the [issues page](https://github.com/Mechanical-Advantage/AdvantageKit/issues).**
 
-## 🍋‍🟩 Systemcore Compatibility {#systemcore-compatibility}
-
-- New system stats (IMU, CAN status, network status, faults, etc)
-  - Unit metadata for all built-in fields
-- WPILib 2027 compatibility
-
-## 🕹️ OpMode Integration {#opmode-integration}
-
-## 🏠 2027 Template Projects {#updated-template-projects}
-
-## 🪵 WPILOGXZ Compression {#wpilogxz-compression}
-
-## 🪐 Vendor Log Capture {#vendor-log-capture}
-
-## 🚨 Built-In Logger Alerts {#built-in-logger-alerts}
-
-## 🎛️ Performance Management {#performance-management}
-
-- Improved log receiver diagnostics
-- Configurable loop overrun warning
-- Wait for log receivers during replay
-
-## 🧱 Platform Compatibility {#platform-compatibility}
-
-- Build with Java 25
-- Add support for Windows ARM64
-- Native binaries signed on Windows & macOS
+TODO
