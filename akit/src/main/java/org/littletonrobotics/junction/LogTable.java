@@ -999,11 +999,10 @@ public class LogTable {
    */
   public int[] get(String key, int[] defaultValue) {
     if (data.containsKey(prefix + key)) {
-      long[] defaultValueLong = new long[defaultValue.length];
-      for (int i = 0; i < defaultValue.length; i++) {
-        defaultValueLong[i] = defaultValue[i];
+      long[] valueLong = get(key).getIntegerArray(null);
+      if (valueLong == null) {
+        return defaultValue;
       }
-      long[] valueLong = get(key).getIntegerArray(defaultValueLong);
       int[] valueInt = new int[valueLong.length];
       for (int i = 0; i < valueLong.length; i++) {
         valueInt[i] = (int) valueLong[i];
@@ -1229,6 +1228,17 @@ public class LogTable {
     }
   }
 
+  private void reportNullDefaultError(String key, String typeDescription) {
+    DriverStationErrors.reportError(
+        "[AdvantageKit] Cannot read "
+            + typeDescription
+            + " value for key \""
+            + prefix
+            + key
+            + "\" with null default value. Initialize the field with a default value.",
+        false);
+  }
+
   /**
    * Reads an enum value from the table.
    *
@@ -1237,11 +1247,32 @@ public class LogTable {
    * @param defaultValue The default field value.
    * @return The field value.
    */
-  @SuppressWarnings("unchecked")
   public <E extends Enum<E>> E get(String key, E defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key)) {
+        reportNullDefaultError(key, "enum");
+      }
+      return null;
+    }
+    return get(key, defaultValue.getDeclaringClass(), defaultValue);
+  }
+
+  /**
+   * Reads an enum value from the table.
+   *
+   * @param <E> The enum type.
+   * @param key The field name.
+   * @param enumClass The enum class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  public <E extends Enum<E>> E get(String key, Class<E> enumClass, E defaultValue) {
     if (data.containsKey(prefix + key)) {
-      String name = get(key).getString(defaultValue.name());
-      return (E) Enum.valueOf(defaultValue.getClass(), name);
+      String name = get(key).getString(defaultValue != null ? defaultValue.name() : null);
+      if (name == null) {
+        return defaultValue;
+      }
+      return Enum.valueOf(enumClass, name);
     } else {
       return defaultValue;
     }
@@ -1255,16 +1286,34 @@ public class LogTable {
    * @param defaultValue The default field value.
    * @return The field value.
    */
-  @SuppressWarnings({"unchecked", "rawtypes"})
+  @SuppressWarnings("unchecked")
   public <E extends Enum<E>> E[] get(String key, E[] defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key)) {
+        reportNullDefaultError(key, "enum array");
+      }
+      return null;
+    }
+    return get(key, (Class<E>) defaultValue.getClass().getComponentType(), defaultValue);
+  }
+
+  /**
+   * Reads an enum array value from the table.
+   *
+   * @param <E> The enum type.
+   * @param key The field name.
+   * @param enumClass The enum class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <E extends Enum<E>> E[] get(String key, Class<E> enumClass, E[] defaultValue) {
     if (data.containsKey(prefix + key)) {
       String[] names = get(key).getStringArray(null);
       if (names == null) return defaultValue;
-      Class<? extends Enum> enumClass =
-          (Class<? extends Enum>) defaultValue.getClass().getComponentType();
       E[] values = (E[]) Array.newInstance(enumClass, names.length);
       for (int i = 0; i < names.length; i++) {
-        values[i] = (E) Enum.valueOf(enumClass, names[i]);
+        values[i] = Enum.valueOf(enumClass, names[i]);
       }
       return values;
     } else {
@@ -1282,14 +1331,35 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <E extends Enum<E>> E[][] get(String key, E[][] defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key + "/length")) {
+        reportNullDefaultError(key, "2D enum array");
+      }
+      return null;
+    }
+    return get(
+        key,
+        (Class<E>) defaultValue.getClass().getComponentType().getComponentType(),
+        defaultValue);
+  }
+
+  /**
+   * Reads a 2D enum array value from the table.
+   *
+   * @param <E> The enum type.
+   * @param key The field name.
+   * @param enumClass The enum class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <E extends Enum<E>> E[][] get(String key, Class<E> enumClass, E[][] defaultValue) {
     if (data.containsKey(prefix + key + "/length")) {
       int length = get(key + "/length", 0);
-      E[][] value = (E[][]) Array.newInstance(defaultValue.getClass().getComponentType(), length);
+      E[][] value = (E[][]) Array.newInstance(enumClass.arrayType(), length);
       for (int i = 0; i < length; i++) {
-        E[] defaultItemValue =
-            (E[])
-                Array.newInstance(defaultValue.getClass().getComponentType().getComponentType(), 0);
-        value[i] = get(key + "/" + Integer.toString(i), defaultItemValue);
+        E[] defaultItemValue = (E[]) Array.newInstance(enumClass, 0);
+        value[i] = get(key + "/" + Integer.toString(i), enumClass, defaultItemValue);
       }
       return value;
     } else {
@@ -1309,6 +1379,10 @@ public class LogTable {
   @SuppressWarnings("unchecked")
   public <U extends Unit, M extends Measure<U>> M getMeasure(String key, M defaultValue) {
     if (data.containsKey(prefix + key)) {
+      if (defaultValue == null) {
+        reportNullDefaultError(key, "Measure");
+        return null;
+      }
       double value = get(key).getDouble(defaultValue.baseUnitMagnitude());
       return (M) defaultValue.unit().ofBaseUnits(value);
     } else {
@@ -1387,11 +1461,9 @@ public class LogTable {
   public <T> T[][] get(String key, Struct<T> struct, T[][] defaultValue) {
     if (data.containsKey(prefix + key + "/length")) {
       int length = get(key + "/length", 0);
-      T[][] value = (T[][]) Array.newInstance(defaultValue.getClass().getComponentType(), length);
+      T[][] value = (T[][]) Array.newInstance(struct.getTypeClass().arrayType(), length);
       for (int i = 0; i < length; i++) {
-        T[] defaultItemValue =
-            (T[])
-                Array.newInstance(defaultValue.getClass().getComponentType().getComponentType(), 0);
+        T[] defaultItemValue = (T[]) Array.newInstance(struct.getTypeClass(), 0);
         value[i] = get(key + "/" + Integer.toString(i), struct, defaultItemValue);
       }
       return value;
@@ -1440,16 +1512,37 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <T extends WPISerializable> T get(String key, T defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key)) {
+        reportNullDefaultError(key, "struct/protobuf");
+      }
+      return null;
+    }
+    return get(key, (Class<T>) defaultValue.getClass(), defaultValue);
+  }
+
+  /**
+   * Reads a serialized (struct/protobuf) value from the table.
+   *
+   * @param <T> The object type.
+   * @param key The field name.
+   * @param type The object class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <T extends WPISerializable> T get(String key, Class<T> type, T defaultValue) {
     if (data.containsKey(prefix + key)) {
       String typeString = data.get(prefix + key).customTypeStr;
-      if (typeString.startsWith("struct:")) {
-        Struct<T> struct = (Struct<T>) findStructType(defaultValue.getClass());
+      Class<?> resolvedType = defaultValue != null ? defaultValue.getClass() : type;
+      if (typeString != null && typeString.startsWith("struct:")) {
+        Struct<T> struct = (Struct<T>) findStructType(resolvedType);
         if (struct != null) {
           return get(key, struct, defaultValue);
         }
       }
-      if (typeString.startsWith("proto:")) {
-        Protobuf<T, ?> proto = (Protobuf<T, ?>) findProtoType(defaultValue.getClass());
+      if (typeString != null && typeString.startsWith("proto:")) {
+        Protobuf<T, ?> proto = (Protobuf<T, ?>) findProtoType(resolvedType);
         if (proto != null) {
           return get(key, proto, defaultValue);
         }
@@ -1468,10 +1561,32 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <T extends StructSerializable> T[] get(String key, T... defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key)) {
+        reportNullDefaultError(key, "struct array");
+      }
+      return null;
+    }
+    return get(key, (Class<T>) defaultValue.getClass().getComponentType(), defaultValue);
+  }
+
+  /**
+   * Reads a serialized (struct) array value from the table.
+   *
+   * @param <T> The object type.
+   * @param key The field name.
+   * @param type The object class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <T extends StructSerializable> T[] get(String key, Class<T> type, T... defaultValue) {
     if (data.containsKey(prefix + key)) {
       String typeString = data.get(prefix + key).customTypeStr;
-      if (typeString.startsWith("struct:")) {
-        Struct<T> struct = (Struct<T>) findStructType(defaultValue.getClass().getComponentType());
+      Class<?> resolvedType =
+          defaultValue != null ? defaultValue.getClass().getComponentType() : type;
+      if (typeString != null && typeString.startsWith("struct:")) {
+        Struct<T> struct = (Struct<T>) findStructType(resolvedType);
         if (struct != null) {
           return get(key, struct, defaultValue);
         }
@@ -1490,14 +1605,39 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <T extends StructSerializable> T[][] get(String key, T[][] defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key + "/length")) {
+        reportNullDefaultError(key, "2D struct array");
+      }
+      return null;
+    }
+    return get(
+        key,
+        (Class<T>) defaultValue.getClass().getComponentType().getComponentType(),
+        defaultValue);
+  }
+
+  /**
+   * Reads a serialized 2D (struct) array value from the table.
+   *
+   * @param <T> The object type.
+   * @param key The field name.
+   * @param type The object class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <T extends StructSerializable> T[][] get(String key, Class<T> type, T[][] defaultValue) {
     if (data.containsKey(prefix + key + "/length")) {
       int length = get(key + "/length", 0);
-      T[][] value = (T[][]) Array.newInstance(defaultValue.getClass().getComponentType(), length);
+      Class<T> resolvedType =
+          defaultValue != null
+              ? (Class<T>) defaultValue.getClass().getComponentType().getComponentType()
+              : type;
+      T[][] value = (T[][]) Array.newInstance(resolvedType.arrayType(), length);
       for (int i = 0; i < length; i++) {
-        T[] defaultItemValue =
-            (T[])
-                Array.newInstance(defaultValue.getClass().getComponentType().getComponentType(), 0);
-        value[i] = get(key + "/" + Integer.toString(i), defaultItemValue);
+        T[] defaultItemValue = (T[]) Array.newInstance(resolvedType, 0);
+        value[i] = get(key + "/" + Integer.toString(i), resolvedType, defaultItemValue);
       }
       return value;
     } else {
@@ -1518,10 +1658,40 @@ public class LogTable {
     if (defaultValue instanceof Measure<?> measure) {
       return (R) getMeasure(key, (Measure<?>) measure);
     }
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key)) {
+        reportNullDefaultError(key, "record");
+      }
+      return null;
+    }
+    return get(key, (Class<R>) defaultValue.getClass(), defaultValue);
+  }
+
+  /**
+   * Reads a serialized record value from the table.
+   *
+   * @param <R> The record type.
+   * @param key The field name.
+   * @param type The record class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <R extends Record> R get(String key, Class<R> type, R defaultValue) {
+    if (defaultValue instanceof Measure<?> measure) {
+      return (R) getMeasure(key, (Measure<?>) measure);
+    }
+    if (defaultValue == null && Measure.class.isAssignableFrom(type)) {
+      if (data.containsKey(prefix + key)) {
+        reportNullDefaultError(key, "Measure");
+      }
+      return null;
+    }
     if (data.containsKey(prefix + key)) {
       String typeString = data.get(prefix + key).customTypeStr;
-      if (typeString.startsWith("struct:")) {
-        Struct<R> struct = (Struct<R>) findRecordStructType(defaultValue.getClass());
+      Class<?> resolvedType = defaultValue != null ? defaultValue.getClass() : type;
+      if (typeString != null && typeString.startsWith("struct:")) {
+        Struct<R> struct = (Struct<R>) findRecordStructType(resolvedType);
         if (struct != null) {
           return get(key, struct, defaultValue);
         }
@@ -1540,11 +1710,32 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <R extends Record> R[] get(String key, R... defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key)) {
+        reportNullDefaultError(key, "record array");
+      }
+      return null;
+    }
+    return get(key, (Class<R>) defaultValue.getClass().getComponentType(), defaultValue);
+  }
+
+  /**
+   * Reads a serialized record array value from the table.
+   *
+   * @param <R> The record type.
+   * @param key The field name.
+   * @param type The record class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <R extends Record> R[] get(String key, Class<R> type, R... defaultValue) {
     if (data.containsKey(prefix + key)) {
       String typeString = data.get(prefix + key).customTypeStr;
-      if (typeString.startsWith("struct:")) {
-        Struct<R> struct =
-            (Struct<R>) findRecordStructType(defaultValue.getClass().getComponentType());
+      Class<?> resolvedType =
+          defaultValue != null ? defaultValue.getClass().getComponentType() : type;
+      if (typeString != null && typeString.startsWith("struct:")) {
+        Struct<R> struct = (Struct<R>) findRecordStructType(resolvedType);
         if (struct != null) {
           return get(key, struct, defaultValue);
         }
@@ -1563,14 +1754,39 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <R extends Record> R[][] get(String key, R[][] defaultValue) {
+    if (defaultValue == null) {
+      if (data.containsKey(prefix + key + "/length")) {
+        reportNullDefaultError(key, "2D record array");
+      }
+      return null;
+    }
+    return get(
+        key,
+        (Class<R>) defaultValue.getClass().getComponentType().getComponentType(),
+        defaultValue);
+  }
+
+  /**
+   * Reads a serialized 2D record array value from the table.
+   *
+   * @param <R> The record type.
+   * @param key The field name.
+   * @param type The record class.
+   * @param defaultValue The default field value.
+   * @return The field value.
+   */
+  @SuppressWarnings("unchecked")
+  public <R extends Record> R[][] get(String key, Class<R> type, R[][] defaultValue) {
     if (data.containsKey(prefix + key + "/length")) {
       int length = get(key + "/length", 0);
-      R[][] value = (R[][]) Array.newInstance(defaultValue.getClass().getComponentType(), length);
+      Class<R> resolvedType =
+          defaultValue != null
+              ? (Class<R>) defaultValue.getClass().getComponentType().getComponentType()
+              : type;
+      R[][] value = (R[][]) Array.newInstance(resolvedType.arrayType(), length);
       for (int i = 0; i < length; i++) {
-        R[] defaultItemValue =
-            (R[])
-                Array.newInstance(defaultValue.getClass().getComponentType().getComponentType(), 0);
-        value[i] = get(key + "/" + Integer.toString(i), defaultItemValue);
+        R[] defaultItemValue = (R[]) Array.newInstance(resolvedType, 0);
+        value[i] = get(key + "/" + Integer.toString(i), resolvedType, defaultItemValue);
       }
       return value;
     } else {

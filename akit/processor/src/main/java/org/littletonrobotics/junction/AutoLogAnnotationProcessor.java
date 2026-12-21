@@ -17,8 +17,10 @@ import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.RoundEnvironment;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
+import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
+import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 import javax.tools.Diagnostic;
 
@@ -88,10 +90,19 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
                   .returns(ClassName.get(autologgedPackage, autologgedClassName));
 
           Types util = processingEnv.getTypeUtils();
-          TypeElement measureElement =
-              processingEnv.getElementUtils().getTypeElement("org.wpilib.units.Measure");
+          Elements elements = processingEnv.getElementUtils();
+          TypeElement measureElement = elements.getTypeElement("org.wpilib.units.Measure");
           TypeMirror measureType =
               measureElement != null ? util.erasure(measureElement.asType()) : null;
+          TypeElement wpiSerializableElement =
+              elements.getTypeElement("org.wpilib.util.WPISerializable");
+          TypeMirror wpiSerializableType =
+              wpiSerializableElement != null ? util.erasure(wpiSerializableElement.asType()) : null;
+          TypeElement enumElement = elements.getTypeElement("java.lang.Enum");
+          TypeMirror enumType = enumElement != null ? util.erasure(enumElement.asType()) : null;
+          TypeElement recordElement = elements.getTypeElement("java.lang.Record");
+          TypeMirror recordType =
+              recordElement != null ? util.erasure(recordElement.asType()) : null;
           TypeElement typeElement = (TypeElement) classElement;
           boolean isSuperclass = false;
           while (typeElement != null) {
@@ -148,12 +159,45 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
                         "$L = table.getMeasure($S, $L);\n", simpleName, logName, simpleName);
                   } else {
                     toLogBuilder.addCode("table.put($S, $L);\n", logName, simpleName);
-                    fromLogBuilder.addCode(
-                        "$L = table.get($S, $L);\n", simpleName, logName, simpleName);
+
+                    // Unwrap array dimensions to check if the base type needs an explicit Class
+                    // parameter for null-safe deserialization
+                    TypeMirror baseType = fieldElement.asType();
+                    while (baseType.getKind() == TypeKind.ARRAY) {
+                      baseType = ((ArrayType) baseType).getComponentType();
+                    }
+                    boolean needsClassArg = false;
+                    if (baseType.getKind() == TypeKind.DECLARED) {
+                      TypeMirror erasedBaseType = util.erasure(baseType);
+                      if ((wpiSerializableType != null
+                              && util.isAssignable(erasedBaseType, wpiSerializableType))
+                          || (enumType != null && util.isAssignable(erasedBaseType, enumType))
+                          || (recordType != null
+                              && util.isAssignable(erasedBaseType, recordType))) {
+                        needsClassArg = true;
+                      }
+                    }
+
+                    if (needsClassArg) {
+                      TypeName baseClassName = TypeName.get(util.erasure(baseType));
+                      fromLogBuilder.addCode(
+                          "$L = table.get($S, $T.class, $L);\n",
+                          simpleName,
+                          logName,
+                          baseClassName,
+                          simpleName);
+                    } else {
+                      fromLogBuilder.addCode(
+                          "$L = table.get($S, $L);\n", simpleName, logName, simpleName);
+                    }
                   }
                   if (fieldElement.asType().getKind().equals(TypeKind.ARRAY)) {
                     // Need to deep copy arrays
-                    cloneBuilder.addCode("copy.$L = this.$L.clone();\n", simpleName, simpleName);
+                    cloneBuilder.addCode(
+                        "copy.$L = this.$L != null ? this.$L.clone() : null;\n",
+                        simpleName,
+                        simpleName,
+                        simpleName);
                   } else {
                     cloneBuilder.addCode("copy.$L = this.$L;\n", simpleName, simpleName);
                   }
