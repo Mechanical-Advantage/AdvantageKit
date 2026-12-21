@@ -167,7 +167,7 @@ public class RobotContainer {
 
     // Switch to X pattern when the left face button is pressed
     // COMMANDS_V2_START
-    controller.faceLeft().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    controller.faceLeft().onTrue(Commands.runOnce(drive::stopWithX, drive).withName("StopWithX"));
     // COMMANDS_V3_START
     // controller.faceLeft().onTrue(drive.run(coroutine -> drive.stopWithX()).named("StopWithX"));
     // COMMANDS_END
@@ -182,7 +182,8 @@ public class RobotContainer {
                         drive.setPose(
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO)),
                     drive)
-                .ignoringDisable(true));
+                .ignoringDisable(true)
+                .withName("ResetGyro"));
     // COMMANDS_V3_START
     // controller
     //     .faceRight()

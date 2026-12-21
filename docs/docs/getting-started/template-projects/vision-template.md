@@ -13,6 +13,7 @@ The vision template project provides a starting point for creating a high-perfor
 - Efficient logging of observations via structs
 - Advanced filtering options, including automatic scaling of standard deviations
 - Detailed logging of filters, allowing for easy tuning in replay
+- Command scheduler telemetry
 - **Deterministic replay** with a **guarantee of accuracy**
 
 :::info

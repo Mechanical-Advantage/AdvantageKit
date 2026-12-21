@@ -8,6 +8,9 @@
 package first.robot;
 
 import com.ctre.phoenix6.SignalLogger;
+import java.util.HashMap; // COMMANDS_V2
+import java.util.Map; // COMMANDS_V2
+import java.util.function.BiConsumer; // COMMANDS_V2
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
@@ -18,6 +21,7 @@ import org.wpilib.command2.Command; // COMMANDS_V2
 import org.wpilib.command2.CommandScheduler; // COMMANDS_V2
 
 // COMMANDS_V3_START
+// import org.littletonrobotics.junction.AutoLogOutput;
 // import org.wpilib.command3.Command;
 // import org.wpilib.command3.Scheduler;
 // COMMANDS_END
@@ -32,6 +36,11 @@ import org.wpilib.command2.CommandScheduler; // COMMANDS_V2
 public class Robot extends LoggedRobot {
   private Command autonomousCommand;
   private RobotContainer robotContainer;
+
+  // COMMANDS_V3_START
+  // @AutoLogOutput(key = "Scheduler")
+  // private final Scheduler scheduler = Scheduler.getDefault();
+  // COMMANDS_END
 
   public Robot() {
     super(Constants.loopPeriodSecs);
@@ -87,6 +96,22 @@ public class Robot extends LoggedRobot {
     // Match CommandScheduler loop overrun timeout to LoggedRobot default (4x loop period)
     // https://docs.advantagekit.org/features/robot-base-classes#loop-overrun-timeouts
     CommandScheduler.getInstance().setPeriod(Constants.loopPeriodSecs * 4.0);
+
+    // Log active commands
+    Map<String, Integer> commandCounts = new HashMap<>();
+    BiConsumer<Command, Boolean> logCommandFunction =
+        (Command command, Boolean active) -> {
+          String name = command.getName();
+          int count = commandCounts.getOrDefault(name, 0) + (active ? 1 : -1);
+          commandCounts.put(name, count);
+          Logger.recordOutput("Commands/" + name, count > 0);
+        };
+    CommandScheduler.getInstance()
+        .onCommandInitialize((Command command) -> logCommandFunction.accept(command, true));
+    CommandScheduler.getInstance()
+        .onCommandFinish((Command command) -> logCommandFunction.accept(command, false));
+    CommandScheduler.getInstance()
+        .onCommandInterrupt((Command command) -> logCommandFunction.accept(command, false));
     // COMMANDS_END
 
     // Instantiate our RobotContainer. This will perform all our button bindings,
@@ -105,7 +130,7 @@ public class Robot extends LoggedRobot {
     // COMMANDS_V2_START
     CommandScheduler.getInstance().run();
     // COMMANDS_V3_START
-    // Scheduler.getDefault().run();
+    // scheduler.run();
     // COMMANDS_END
   }
 
@@ -127,7 +152,7 @@ public class Robot extends LoggedRobot {
       // COMMANDS_V2_START
       CommandScheduler.getInstance().schedule(autonomousCommand);
       // COMMANDS_V3_START
-      // Scheduler.getDefault().schedule(autonomousCommand);
+      // scheduler.schedule(autonomousCommand);
       // COMMANDS_END
     }
   }
@@ -147,7 +172,7 @@ public class Robot extends LoggedRobot {
       // COMMANDS_V2_START
       autonomousCommand.cancel();
       // COMMANDS_V3_START
-      // Scheduler.getDefault().cancel(autonomousCommand);
+      // scheduler.cancel(autonomousCommand);
       // COMMANDS_END
     }
   }
@@ -163,7 +188,7 @@ public class Robot extends LoggedRobot {
     // COMMANDS_V2_START
     CommandScheduler.getInstance().cancelAll();
     // COMMANDS_V3_START
-    // Scheduler.getDefault().cancelAll();
+    // scheduler.cancelAll();
     // COMMANDS_END
   }
 

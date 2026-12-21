@@ -14,6 +14,7 @@ AdvantageKit includes two swerve project templates with built-in support for adv
 - Physics simulation
 - Automated characterization routines
 - Dashboard alerts for disconnected devices
+- Command scheduler telemetry
 - Pose estimator integration
 - Step-by-step setup and tuning instructions with a prebuilt AdvantageScope layout
 - **Deterministic replay** with a **guarantee of accuracy**

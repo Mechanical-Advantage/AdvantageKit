@@ -191,12 +191,27 @@ public class Drive extends SubsystemBase {
 
   /** Returns a command to run a quasistatic test in the specified direction. */
   public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-    return sysId.quasistatic(direction);
+    // COMMANDS_V2_START
+    return sysId
+        .quasistatic(direction)
+        .withName(
+            "SysIdQuasistatic"
+                + (direction == SysIdRoutine.Direction.FORWARD ? "Forward" : "Reverse"));
+    // COMMANDS_V3_START
+    // return sysId.quasistatic(direction);
+    // COMMANDS_END
   }
 
   /** Returns a command to run a dynamic test in the specified direction. */
   public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-    return sysId.dynamic(direction);
+    // COMMANDS_V2_START
+    return sysId
+        .dynamic(direction)
+        .withName(
+            "SysIdDynamic" + (direction == SysIdRoutine.Direction.FORWARD ? "Forward" : "Reverse"));
+    // COMMANDS_V3_START
+    // return sysId.dynamic(direction);
+    // COMMANDS_END
   }
 
   /** Returns the current odometry pose. */

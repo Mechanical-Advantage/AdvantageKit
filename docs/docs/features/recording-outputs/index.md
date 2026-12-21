@@ -1,3 +1,6 @@
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 # 🔼 Output Logging {#output-logging}
 
 Output data consists of any calculated values which could be recreated in the simulator, including...
@@ -75,3 +78,51 @@ WPILib 2027 introduces a new Telemetry API for publishing structured robot data 
 - The **WPILib Telemetry API** is a great choice for driver-facing dashboard data, while **AdvantageKit** (`Logger.recordOutput` and `@AutoLogOutput`) handles all diagnostic logging and replay outputs.
 
 Keeping these two streams separate keeps your driver dashboard clean and focused while letting you log thousands of diagnostic fields in AdvantageKit.
+
+## Command Scheduler Telemetry {#command-scheduler-telemetry}
+
+Logging active commands makes it much easier to diagnose command conflicts, unexpected interruptions, and autonomous flow in AdvantageScope. All command-based [template projects](/getting-started/template-projects) include command scheduler telemetry out of the box.
+
+<Tabs groupId="commands">
+<TabItem value="v2" label="Commands v2" default>
+
+In Commands v2, register callbacks on `CommandScheduler` in your `Robot` constructor (after `Logger.start()`) to log active command states as booleans under `Commands/<name>`:
+
+```java
+Map<String, Integer> commandCounts = new HashMap<>();
+BiConsumer<Command, Boolean> logCommandFunction =
+    (Command command, Boolean active) -> {
+      String name = command.getName();
+      int count = commandCounts.getOrDefault(name, 0) + (active ? 1 : -1);
+      commandCounts.put(name, count);
+      Logger.recordOutput("Commands/" + name, count > 0);
+    };
+CommandScheduler.getInstance()
+    .onCommandInitialize((Command command) -> logCommandFunction.accept(command, true));
+CommandScheduler.getInstance()
+    .onCommandFinish((Command command) -> logCommandFunction.accept(command, false));
+CommandScheduler.getInstance()
+    .onCommandInterrupt((Command command) -> logCommandFunction.accept(command, false));
+```
+
+:::tip
+Call `.withName("...")` on your top-level commands (after decorators like `.withTimeout(...)` or `.ignoringDisable(...)`) so they appear with meaningful names rather than generic defaults like `RunCommand` or `SequentialCommandGroup`.
+:::
+
+</TabItem>
+<TabItem value="v3" label="Commands v3">
+
+In Commands v3, `Scheduler` integrates directly with AdvantageScope's [command visualization](https://docs.advantagescope.org/tab-reference/line-graph/#commands) on the Line Graph tab. Store a reference to `Scheduler.getDefault()` in `Robot` and annotate it with [`@AutoLogOutput`](./annotation-logging.md):
+
+```java
+public class Robot extends LoggedRobot {
+  @AutoLogOutput(key = "Scheduler")
+  private final Scheduler scheduler = Scheduler.getDefault();
+  // ...
+}
+```
+
+AdvantageKit automatically serializes the scheduler state via Protobuf at the end of each loop cycle (after `scheduler.run()`), recording the set of running commands.
+
+</TabItem>
+</Tabs>

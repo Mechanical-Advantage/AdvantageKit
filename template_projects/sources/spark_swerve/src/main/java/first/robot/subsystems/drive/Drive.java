@@ -269,7 +269,10 @@ public class Drive extends SubsystemBase {
     // COMMANDS_V2_START
     return run(() -> runCharacterization(0.0))
         .withTimeout(1.0)
-        .andThen(sysId.quasistatic(direction));
+        .andThen(sysId.quasistatic(direction))
+        .withName(
+            "SysIdQuasistatic"
+                + (direction == SysIdRoutine.Direction.FORWARD ? "Forward" : "Reverse"));
     // COMMANDS_V3_START
     // return run(
     //         coroutine -> {
@@ -286,7 +289,11 @@ public class Drive extends SubsystemBase {
   /** Returns a command to run a dynamic test in the specified direction. */
   public Command sysIdDynamic(SysIdRoutine.Direction direction) {
     // COMMANDS_V2_START
-    return run(() -> runCharacterization(0.0)).withTimeout(1.0).andThen(sysId.dynamic(direction));
+    return run(() -> runCharacterization(0.0))
+        .withTimeout(1.0)
+        .andThen(sysId.dynamic(direction))
+        .withName(
+            "SysIdDynamic" + (direction == SysIdRoutine.Direction.FORWARD ? "Forward" : "Reverse"));
     // COMMANDS_V3_START
     // return run(
     //         coroutine -> {

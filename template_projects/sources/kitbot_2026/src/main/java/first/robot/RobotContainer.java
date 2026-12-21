@@ -75,7 +75,8 @@ public class RobotContainer {
 
     // Set up auto routines
     // COMMANDS_V2_START
-    NamedCommands.registerCommand("Launch", superstructure.launch().withTimeout(6.0));
+    NamedCommands.registerCommand(
+        "Launch", superstructure.launch().withTimeout(6.0).withName("Launch"));
     autoChooser = new OpModeChooser<>(RobotMode.AUTONOMOUS, AutoBuilder.buildAutoChooser());
     // COMMANDS_V3_START
     // // TODO: Enable PathPlanner AutoBuilder once PathPlannerLib supports Commands v3

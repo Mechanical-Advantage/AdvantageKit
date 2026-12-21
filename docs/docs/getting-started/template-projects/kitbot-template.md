@@ -13,6 +13,7 @@ The 2026 KitBot template is designed for robots based on the 2026 [FIRST KitBot]
 - Physics simulation
 - Automated characterization routines
 - Dashboard alerts for disconnected devices
+- Command scheduler telemetry
 - Pose estimator integration (not including vision)
 - **Deterministic replay** with a **guarantee of accuracy**
 

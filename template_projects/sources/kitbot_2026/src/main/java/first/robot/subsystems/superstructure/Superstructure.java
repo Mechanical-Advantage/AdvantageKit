@@ -35,27 +35,29 @@ public class Superstructure extends SubsystemBase {
   /** Set the rollers to the values for intaking. */
   public Command intake() {
     return runEnd(
-        () -> {
-          io.setFeederVoltage(intakingFeederVoltage);
-          io.setIntakeLauncherVoltage(intakingIntakeVoltage);
-        },
-        () -> {
-          io.setFeederVoltage(0.0);
-          io.setIntakeLauncherVoltage(0.0);
-        });
+            () -> {
+              io.setFeederVoltage(intakingFeederVoltage);
+              io.setIntakeLauncherVoltage(intakingIntakeVoltage);
+            },
+            () -> {
+              io.setFeederVoltage(0.0);
+              io.setIntakeLauncherVoltage(0.0);
+            })
+        .withName("Intake");
   }
 
   /** Set the rollers to the values for ejecting fuel out the intake. */
   public Command eject() {
     return runEnd(
-        () -> {
-          io.setFeederVoltage(-intakingFeederVoltage);
-          io.setIntakeLauncherVoltage(-intakingIntakeVoltage);
-        },
-        () -> {
-          io.setFeederVoltage(0.0);
-          io.setIntakeLauncherVoltage(0.0);
-        });
+            () -> {
+              io.setFeederVoltage(-intakingFeederVoltage);
+              io.setIntakeLauncherVoltage(-intakingIntakeVoltage);
+            },
+            () -> {
+              io.setFeederVoltage(0.0);
+              io.setIntakeLauncherVoltage(0.0);
+            })
+        .withName("Eject");
   }
 
   /** Set the rollers to the values for launching. Spins up before feeding fuel. */
@@ -74,6 +76,7 @@ public class Superstructure extends SubsystemBase {
         .finallyDo(() -> {
           io.setFeederVoltage(0.0);
           io.setIntakeLauncherVoltage(0.0);
-        });
+        })
+        .withName("Launch");
   }
 }

@@ -88,10 +88,11 @@ public class RobotContainer {
     // COMMANDS_V2_START
     drive.setDefaultCommand(
         Commands.run(
-            () -> {
-              drive.run(-keyboard.getRawAxis(1), -keyboard.getRawAxis(0));
-            },
-            drive));
+                () -> {
+                  drive.run(-keyboard.getRawAxis(1), -keyboard.getRawAxis(0));
+                },
+                drive)
+            .withName("JoystickDrive"));
     // COMMANDS_V3_START
     // drive.setDefaultCommand(
     //     drive
@@ -111,13 +112,14 @@ public class RobotContainer {
         .button(1)
         .whileTrue(
             Commands.startRun(
-                () -> {
-                  aimController.reset();
-                },
-                () -> {
-                  drive.run(0.0, aimController.calculate(vision.getTargetX(0).getRadians()));
-                },
-                drive));
+                    () -> {
+                      aimController.reset();
+                    },
+                    () -> {
+                      drive.run(0.0, aimController.calculate(vision.getTargetX(0).getRadians()));
+                    },
+                    drive)
+                .withName("AutoAim"));
     // COMMANDS_V3_START
     // keyboard
     //     .button(1)
@@ -143,7 +145,7 @@ public class RobotContainer {
    */
   public Command getAutonomousCommand() {
     // COMMANDS_V2_START
-    return Commands.none();
+    return Commands.none().withName("None");
     // COMMANDS_V3_START
     // return Command.noRequirements(coroutine -> {}).named("None");
     // COMMANDS_END
