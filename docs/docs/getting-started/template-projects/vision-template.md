@@ -7,7 +7,7 @@ sidebar_position: 4
 The vision template project provides a starting point for creating a high-performance vision or pose estimation system compatible with AdvantageKit's deterministic log replay. It includes support for the following features:
 
 - Integration with Limelight (including Systemcore USB cameras) and PhotonVision
-- Vision simulation via PhotonLib
+- Vision simulation via PhotonLib (with a [preconfigured GUI layout](./index.md#simulation-layout))
 - Options for both simple targeting and full pose estimation
 - High-frequency sampling to ensure that every observation is processed (and never duplicated)
 - Efficient logging of observations via structs
@@ -39,7 +39,7 @@ High-quality pose estimation requires frequent iteration of all aspects of the c
 
 ## Configuration {#configuration}
 
-Download the vision template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub. Both a Commands v2 version (`AdvantageKit_VisionTemplate.zip`) and a Commands v3 version (`AdvantageKit_VisionTemplate_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](../installation/index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
+Download the vision template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub. Both a Commands v2 version (`AdvantageKit_VisionTemplate.zip`) and a Commands v3 version (`AdvantageKit_VisionTemplate_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](./index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
 
 The project is primarily configured via the `VisionConstants` class, with comments explaining the purpose of each field. The selected vision implementation can be changed in the constructor of `RobotContainer`.
 

@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 The 2026 KitBot template is designed for robots based on the 2026 [FIRST KitBot](https://www.firstinspires.org/resource-library/frc/kitbot) as well as other differential drive (tank) robots. It includes a full differential drive subsystem, year-specific KitBot superstructure, and a simple autonomous routine. Some of the key features of the template include:
 
 - On-controller feedback loops
-- Physics simulation
+- Physics simulation (with a [preconfigured GUI layout](./index.md#simulation-layout))
 - Automated characterization routines
 - Dashboard alerts for disconnected devices
 - Command scheduler telemetry
@@ -30,7 +30,7 @@ The AdvantageKit 2026 KitBot template is **open-source** and **fully customizabl
 
 ## Setup {#setup}
 
-1. Download the 2026 KitBot template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_KitBot2026Template.zip`) and a Commands v3 version (`AdvantageKit_KitBot2026Template_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](../installation/index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
+1. Download the 2026 KitBot template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_KitBot2026Template.zip`) and a Commands v3 version (`AdvantageKit_KitBot2026Template_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](./index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
 
 2. Click the WPILib icon in the VSCode toolbar and find the task `WPILib: Set Team Number`. Enter your team number and press enter.
 

@@ -6,22 +6,7 @@ Looking to install AdvantageKit in a [Python robot project](https://docs.wpilib.
 
 ## New Projects {#new-projects}
 
-For new projects, we highly recommend starting with one of the [template projects](/getting-started/template-projects) attached to the [latest release](https://github.com/Mechanical-Advantage/AdvantageKit/releases). These projects include detailed documentation and setup instructions for many common use cases:
-
-- **[2026 KitBot Template](../template-projects/kitbot-template.md)**: For robots based on the 2026 FIRST KitBot and other differential drive (tank) robots.
-- **[Spark Swerve Template](../template-projects/spark-swerve-template.md)**: For swerve drives primarily using the Spark Max and Spark Flex, including NEO, NEO Vortex, or NEO 550 motors.
-- **[TalonFX(S) Swerve Template](../template-projects/talonfx-swerve-template.md)**: For swerve drives primarily using TalonFX(S)-based motors like the Falcon 500, Kraken X60, Kraken X44, and Minion.
-- **[Vision Template](../template-projects/vision-template.md)**: Example code for running simple vision targeting and pose estimation.
-- **[Skeleton Template](../template-projects/skeleton-template.md)**: Simple project with AdvantageKit installed but without subsystems or control logic.
-
-### Commands v2 vs. Commands v3 {#commands-v2-vs-commands-v3}
-
-All command-based templates (KitBot, Spark Swerve, TalonFX Swerve, and Vision) are published for both WPILib command frameworks:
-
-- **[Commands v2](https://docs.wpilib.org/en/latest/docs/software/commandbased/commands-v2/index.html)** (default filename, e.g. `AdvantageKit_TalonFXSwerveTemplate.zip`): Continues the 2026 command-based framework, using factories and decorator methods to compose commands. It relies on simpler Java language constructs, though effective use requires a solid understanding of the command-based architecture.
-- **[Commands v3](https://docs.wpilib.org/en/latest/docs/software/commandbased/commands-v3/index.html)** (`_CommandsV3` suffix, e.g. `AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`): A coroutine-based framework in which commands are written like standard Java methods. While coroutines are a more advanced language concept, the resulting code can be more intuitive to read and structure. As a new addition in 2027, Commands v3 is less proven in competition than Commands v2.
-
-We recommend **Commands v2** for teams prioritizing stability and a straightforward transition from 2026, and **Commands v3** for teams not already using Commands v2 or those interested in exploring the new framework.
+For new projects, we highly recommend starting with one of the [template projects](/getting-started/template-projects) attached to the [latest release](https://github.com/Mechanical-Advantage/AdvantageKit/releases). These projects come preconfigured with AdvantageKit and include detailed documentation and setup instructions for common use cases such as swerve drives, the FIRST KitBot, and vision systems.
 
 ## Existing Projects {#existing-projects}
 

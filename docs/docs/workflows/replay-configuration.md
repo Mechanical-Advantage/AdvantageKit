@@ -30,7 +30,7 @@ wpi.sim.addGui().defaultEnabled = false
 wpi.sim.addDriverstation()
 ```
 
-To enable the GUI by default when running physics simulation, change `defaultEnabled` to `true`. The value of `defaultEnabled` controls both `./gradlew run` and the checkboxes pre-selected in the VSCode simulation prompt.
+To enable the GUI by default when running physics simulation, change `defaultEnabled` to `true`. The value of `defaultEnabled` controls both `./gradlew run` and the checkboxes pre-selected in the VSCode simulation prompt. All template projects also include a [preconfigured sim GUI layout](/getting-started/template-projects#simulation-layout).
 
 :::warning
 If the GUI is enabled by default, **you must disable all HAL extensions before running replay**. When launching from VSCode, uncheck every extension in the prompt before starting the simulation.

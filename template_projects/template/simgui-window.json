@@ -1,0 +1,109 @@
+{
+  "Docking": {"Data": ["DockNode        ID\u003d0x00000001 Pos\u003d14,36 Size\u003d1083,427 Split\u003dY", "DockNode      ID\u003d0x0000000B Parent\u003d0x00000001 SizeRef\u003d1129,187 Split\u003dX", "DockNode    ID\u003d0x00000005 Parent\u003d0x0000000B SizeRef\u003d231,178 Split\u003dX", "DockNode  ID\u003d0x00000002 Parent\u003d0x00000005 SizeRef\u003d261,164 Selected\u003d0x8159FCF6", "DockNode  ID\u003d0x00000003 Parent\u003d0x00000005 SizeRef\u003d297,164 Selected\u003d0xCB705C5C", "DockNode    ID\u003d0x00000004 Parent\u003d0x0000000B SizeRef\u003d227,178 Selected\u003d0xFE77D5E9", "DockNode      ID\u003d0x00000009 Parent\u003d0x00000001 SizeRef\u003d1129,236 Split\u003dX", "DockNode    ID\u003d0x0000000A Parent\u003d0x00000009 SizeRef\u003d194,228 Selected\u003d0x37499205", "DockNode    ID\u003d0x00000006 Parent\u003d0x00000009 SizeRef\u003d920,228 Selected\u003d0xD3D0A562"]},
+  "MainWindow": {"GLOBAL": {
+    "font": "Roboto Regular",
+    "fps": "120",
+    "height": "484",
+    "maximized": "0",
+    "style": "0",
+    "userScaling": "100",
+    "width": "1117",
+    "xpos": "160",
+    "ypos": "85"
+  }},
+  "Table": {"0xED901DC8,2": {"RefScale": "13"}},
+  "Window": {
+    "##MainMenuBar": {
+      "Collapsed": "0",
+      "Pos": "0,0",
+      "Size": "1117,21"
+    },
+    "\/AdvantageKit\/RealOutputs\/Alerts": {
+      "Collapsed": "0",
+      "Pos": "60,60",
+      "Size": "300,150"
+    },
+    "Alerts": {
+      "Collapsed": "0",
+      "DockId": "0x00000004,1",
+      "Pos": "562,36",
+      "Size": "535,187"
+    },
+    "DS": {
+      "Collapsed": "0",
+      "DockId": "0x00000003,0",
+      "Pos": "271,36",
+      "Size": "287,187"
+    },
+    "Debug##Default": {
+      "Collapsed": "0",
+      "Pos": "60,60",
+      "Size": "400,400"
+    },
+    "Display": {
+      "Collapsed": "0",
+      "DockId": "0x00000004,0",
+      "Pos": "562,36",
+      "Size": "535,187"
+    },
+    "Joysticks": {
+      "Collapsed": "0",
+      "DockId": "0x00000006,0",
+      "Pos": "206,227",
+      "Size": "891,236"
+    },
+    "Keyboard 0 Settings": {
+      "Collapsed": "0",
+      "Pos": "495,33",
+      "Size": "666,648"
+    },
+    "Keyboard 1 Settings": {
+      "Collapsed": "0",
+      "Pos": "320,50",
+      "Size": "300,560"
+    },
+    "NetworkTables": {
+      "Collapsed": "0",
+      "DockId": "0x00000006,1",
+      "Pos": "206,227",
+      "Size": "891,236"
+    },
+    "NetworkTables Info": {
+      "Collapsed": "0",
+      "Pos": "367,111",
+      "Size": "750,145"
+    },
+    "Other Devices": {
+      "Collapsed": "0",
+      "Pos": "1025,20",
+      "Size": "250,695"
+    },
+    "Plot \u003c0\u003e": {
+      "Collapsed": "0",
+      "Pos": "473,231",
+      "Size": "700,400"
+    },
+    "Robot State": {
+      "Collapsed": "0",
+      "DockId": "0x00000002,0",
+      "Pos": "14,36",
+      "Size": "253,187"
+    },
+    "System Joysticks": {
+      "Collapsed": "0",
+      "DockId": "0x0000000A,0",
+      "Pos": "14,227",
+      "Size": "188,236"
+    },
+    "Systemcore": {
+      "Collapsed": "0",
+      "Pos": "5,125",
+      "Size": "181,368"
+    },
+    "Timing": {
+      "Collapsed": "0",
+      "Pos": "39,200",
+      "Size": "337,156"
+    }
+  }
+}

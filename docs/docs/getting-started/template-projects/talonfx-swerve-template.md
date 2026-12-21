@@ -13,7 +13,7 @@ AdvantageKit includes two swerve project templates with built-in support for adv
 - [High-frequency odometry](/theory/high-frequency-odometry.md)
 - CANivore time sync (for Phoenix Pro users)
 - On-controller feedback loops
-- Physics simulation
+- Physics simulation (with a [preconfigured GUI layout](./index.md#simulation-layout))
 - Automated characterization routines
 - Dashboard alerts for disconnected devices
 - Command scheduler telemetry
@@ -45,7 +45,7 @@ The swerve project folder includes a predefined AdvantageScope layout with tabs 
 CTRE only permits the swerve project generator to be used on swerve robots with **exclusively CTRE hardware** (including a Pigeon 2). Otherwise, switch to the "Manual" tab for standard setup instructions.
 :::
 
-1. Download the TalonFX swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_TalonFXSwerveTemplate.zip`) and a Commands v3 version (`AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](../installation/index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
+1. Download the TalonFX swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_TalonFXSwerveTemplate.zip`) and a Commands v3 version (`AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](./index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
 
 2. Click the WPILib icon in the VSCode toolbar and find the task `WPILib: Set Team Number`. Enter your team number and press enter.
 
@@ -68,7 +68,7 @@ The project is configured to save log files when running on a real robot. **A FA
 </TabItem>
 <TabItem value="manual" label="Manual">
 
-1. Download the TalonFX swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_TalonFXSwerveTemplate.zip`) and a Commands v3 version (`AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](../installation/index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
+1. Download the TalonFX swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_TalonFXSwerveTemplate.zip`) and a Commands v3 version (`AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](./index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
 
 2. Click the WPILib icon in the VSCode toolbar and find the task `WPILib: Set Team Number`. Enter your team number and press enter.
 
