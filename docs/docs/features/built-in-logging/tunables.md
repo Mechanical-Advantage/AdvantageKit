@@ -63,7 +63,7 @@ public Flywheel() {
 }
 ```
 
-All tunables are published to NetworkTables under `/Tunables` (for live interaction) and logged to `TunableInputs` in the AdvantageKit log (read-only).
+All tunables are published to NetworkTables under `/Tunables` by default (for live interaction) and logged to `TunableInputs` in the AdvantageKit log (read-only). To change the NetworkTables prefix, call `Logger.setTunablePrefix("/MyPrefix")` (or `""` for the root) before `Logger.start()`.
 
 ## Behavioral Notes & Limitations {#notes}
 

@@ -470,4 +470,63 @@ public class LoggedTunableBackendTest {
     assertEquals(0.15, repPid.getD());
     assertEquals(1, complexUpdates.get());
   }
+
+  @Test
+  public void testCustomNtPrefixConfiguredBeforeStart() {
+    assertEquals("/Tunables", LoggedTunableBackend.normalizeNtPrefix("/Tunables"));
+    assertEquals("/Tunables", LoggedTunableBackend.normalizeNtPrefix("Tunables/"));
+    assertEquals("/Custom/Sub", LoggedTunableBackend.normalizeNtPrefix("//Custom//Sub//"));
+    assertEquals("", LoggedTunableBackend.normalizeNtPrefix(""));
+    assertEquals("", LoggedTunableBackend.normalizeNtPrefix("/"));
+    assertEquals("", LoggedTunableBackend.normalizeNtPrefix(null));
+
+    // Register backend with default prefix and publish tunables before changing prefix
+    LoggedTunableBackend liveBackend = new LoggedTunableBackend(ntInst, "/Tunables");
+    TunableRegistry.registerBackend("", liveBackend);
+
+    TunableDouble liveVal = Tunables.addDouble("gain", 1.0);
+    PIDController livePid = new PIDController(0.5, 0.0, 0.0);
+    Tunables.publish("pid", livePid);
+
+    // Change prefix before start(); pre-existing entries should publish under the new prefix
+    liveBackend.setNtPrefix("CustomTuning/");
+    liveBackend.start(false);
+
+    // Changing prefix after start() should be ignored
+    liveBackend.setNtPrefix("/IgnoredAfterStart");
+
+    try (var subVal = ntInst.getDoubleTopic("/CustomTuning/gain").subscribe(0.0);
+        var subType = ntInst.getStringTopic("/CustomTuning/pid/.type").subscribe("");
+        var subDefault = ntInst.getDoubleTopic("/Tunables/gain").subscribe(-1.0);
+        var pubVal = ntInst.getDoubleTopic("/CustomTuning/gain").publish();
+        var pubP = ntInst.getDoubleTopic("/CustomTuning/pid/p").publish()) {
+      ntInst.flushLocal();
+      assertEquals(1.0, subVal.get());
+      assertEquals("PIDController", subType.get());
+      assertEquals(-1.0, subDefault.get());
+
+      pubVal.set(2.5);
+      pubP.set(3.0);
+      ntInst.flushLocal();
+    }
+
+    LogTable cycle1 = new LogTable(1000);
+    liveBackend.updateInputs(cycle1.getSubtable(LoggedTunableBackend.LOG_TABLE_NAME));
+    assertEquals(2.5, liveVal.get());
+    assertEquals(3.0, livePid.getP());
+
+    // Replay works regardless of NT prefix because TunableInputs logs normalized paths
+    TunableRegistry.reset();
+    LoggedTunableBackend replayBackend = new LoggedTunableBackend(ntInst, "/DifferentPrefix");
+    TunableRegistry.registerBackend("", replayBackend);
+    replayBackend.start(true);
+
+    TunableDouble repVal = Tunables.addDouble("gain", 1.0);
+    PIDController repPid = new PIDController(0.5, 0.0, 0.0);
+    Tunables.publish("pid", repPid);
+
+    replayBackend.updateInputs(cycle1.getSubtable(LoggedTunableBackend.LOG_TABLE_NAME));
+    assertEquals(2.5, repVal.get());
+    assertEquals(3.0, repPid.getP());
+  }
 }

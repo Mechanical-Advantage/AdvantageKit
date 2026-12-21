@@ -54,6 +54,7 @@ public class Logger {
   private static Map<String, String> metadata = new HashMap<>();
   private static ConsoleSource console = null;
   private static LoggedTunableBackend tunableBackend = null;
+  private static String tunablePrefix = "/Tunables";
   private static final GcStatsCollector gcStatsCollector = new GcStatsCollector();
   private static boolean enableConsole = true;
   private static String vendorLogCaptureDirectory = null;
@@ -113,8 +114,23 @@ public class Logger {
    */
   static void registerTunableBackend() {
     if (tunableBackend == null) {
-      tunableBackend = new LoggedTunableBackend(NetworkTableInstance.getDefault(), "/Tunables");
+      tunableBackend = new LoggedTunableBackend(NetworkTableInstance.getDefault(), tunablePrefix);
       TunableRegistry.registerBackend("", tunableBackend);
+    }
+  }
+
+  /**
+   * Sets the NetworkTables topic prefix used for WPILib tunables (default {@code "/Tunables"}).
+   * This method only works during setup before starting to log.
+   *
+   * @param prefix The NetworkTables topic prefix (e.g. {@code "/Tunables"} or {@code ""}).
+   */
+  public static void setTunablePrefix(String prefix) {
+    if (!running) {
+      tunablePrefix = LoggedTunableBackend.normalizeNtPrefix(prefix);
+      if (tunableBackend != null) {
+        tunableBackend.setNtPrefix(tunablePrefix);
+      }
     }
   }
 

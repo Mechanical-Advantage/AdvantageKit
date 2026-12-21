@@ -75,7 +75,7 @@ class LoggedTunableBackend implements TunableBackend {
   private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
   private final NetworkTableInstance inst;
-  private final String ntPrefix;
+  private String ntPrefix;
 
   // Canonical sorted map by normalized path for deterministic iteration order.
   private final TreeMap<String, StoredEntry> entries = new TreeMap<>();
@@ -138,6 +138,14 @@ class LoggedTunableBackend implements TunableBackend {
     return normalizedPath.startsWith("/") ? normalizedPath.substring(1) : normalizedPath;
   }
 
+  static String normalizeNtPrefix(String prefix) {
+    if (prefix == null || prefix.isEmpty()) {
+      return "";
+    }
+    String normalized = PathUtil.normalizeBackendPrefix(prefix);
+    return normalized.equals("/") ? "" : normalized;
+  }
+
   private interface TunableEntry extends AutoCloseable {
     void openNetwork();
 
@@ -152,7 +160,6 @@ class LoggedTunableBackend implements TunableBackend {
         String normalizedPath, TunableBase tunable, TunableConfig config, String defaultType) {
       this.normalizedPath = normalizedPath;
       this.logKey = toLogKey(normalizedPath);
-      this.ntPath = ntPrefix + normalizedPath;
       this.tunable = tunable;
       this.config = config;
       this.typeString =
@@ -160,11 +167,16 @@ class LoggedTunableBackend implements TunableBackend {
       this.onChange = config == null ? null : config.getOnTune();
     }
 
+    protected String getNtPath() {
+      return ntPrefix + normalizedPath;
+    }
+
     @Override
     public void openNetwork() {
       if (publisher != null) {
         return;
       }
+      String ntPath = getNtPath();
       if (config != null && config.isRobust()) {
         publisher =
             inst.getTopic(ntPath + "/value").genericPublishEx(typeString, getProperties(config));
@@ -263,7 +275,7 @@ class LoggedTunableBackend implements TunableBackend {
     }
 
     protected void reportWarning(String msg) {
-      TunableRegistry.reportWarning("AdvantageKit tunable '" + ntPath + "': " + msg);
+      TunableRegistry.reportWarning("AdvantageKit tunable '" + getNtPath() + "': " + msg);
     }
 
     protected void reportWarning(String msg, Exception e) {
@@ -279,7 +291,6 @@ class LoggedTunableBackend implements TunableBackend {
 
     protected final String normalizedPath;
     protected final String logKey;
-    protected final String ntPath;
     protected final TunableBase tunable;
     protected final TunableConfig config;
     protected final String typeString;
@@ -1214,7 +1225,7 @@ class LoggedTunableBackend implements TunableBackend {
 
   private final class ComplexTunableEntry implements TunableEntry {
     ComplexTunableEntry(String normalizedPath, ComplexTunable tunable) {
-      this.ntPath = ntPrefix + normalizedPath;
+      this.normalizedPath = normalizedPath;
       this.tunables = tunable;
     }
 
@@ -1226,7 +1237,8 @@ class LoggedTunableBackend implements TunableBackend {
       String type = tunables.getTunableType();
       if (type != null) {
         typePublisher =
-            inst.getStringTopic(ntPath + "/.type").publishEx("string", MUTABLE_PROPERTIES);
+            inst.getStringTopic(ntPrefix + normalizedPath + "/.type")
+                .publishEx("string", MUTABLE_PROPERTIES);
         typePublisher.set(type);
       }
     }
@@ -1244,7 +1256,7 @@ class LoggedTunableBackend implements TunableBackend {
       }
     }
 
-    private final String ntPath;
+    private final String normalizedPath;
     private final ComplexTunable tunables;
     private StringPublisher typePublisher;
   }
@@ -1257,7 +1269,20 @@ class LoggedTunableBackend implements TunableBackend {
    */
   LoggedTunableBackend(NetworkTableInstance inst, String ntPrefix) {
     this.inst = inst;
-    this.ntPrefix = ntPrefix;
+    this.ntPrefix = normalizeNtPrefix(ntPrefix);
+  }
+
+  /**
+   * Updates the NetworkTables topic prefix before {@link #start(boolean)} is called.
+   *
+   * @param ntPrefix The NetworkTables topic prefix (e.g. {@code "/Tunables"} or {@code ""}).
+   */
+  void setNtPrefix(String ntPrefix) {
+    synchronized (entries) {
+      if (!started && !closed) {
+        this.ntPrefix = normalizeNtPrefix(ntPrefix);
+      }
+    }
   }
 
   /**
