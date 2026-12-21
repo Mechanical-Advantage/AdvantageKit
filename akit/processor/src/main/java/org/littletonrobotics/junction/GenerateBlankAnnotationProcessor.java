@@ -7,6 +7,7 @@
 
 package org.littletonrobotics.junction;
 
+import com.squareup.javapoet.AnnotationSpec;
 import com.squareup.javapoet.JavaFile;
 import com.squareup.javapoet.MethodSpec;
 import com.squareup.javapoet.TypeName;
@@ -18,6 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.Generated;
 import javax.annotation.processing.RoundEnvironment;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
@@ -36,6 +38,10 @@ import javax.tools.Diagnostic;
 
 public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
   private static final String ANNOTATION_NAME = "org.littletonrobotics.junction.GenerateBlank";
+  private static final AnnotationSpec GENERATED_ANNOTATION =
+      AnnotationSpec.builder(Generated.class)
+          .addMember("value", "$S", GenerateBlankAnnotationProcessor.class.getCanonicalName())
+          .build();
 
   @Override
   public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
@@ -129,6 +135,7 @@ public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
 
       TypeSpec.Builder classBuilder =
           TypeSpec.classBuilder(blankClassName)
+              .addAnnotation(GENERATED_ANNOTATION)
               .addModifiers(Modifier.PUBLIC)
               .addSuperinterface(TypeName.get(interfaceType));
 

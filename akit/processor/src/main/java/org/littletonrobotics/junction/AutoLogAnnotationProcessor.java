@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.Generated;
 import javax.annotation.processing.RoundEnvironment;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
@@ -36,6 +37,10 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
     return null;
   }
 
+  private static final AnnotationSpec GENERATED_ANNOTATION =
+      AnnotationSpec.builder(Generated.class)
+          .addMember("value", "$S", AutoLogAnnotationProcessor.class.getCanonicalName())
+          .build();
   private static final TypeName LOG_TABLE_TYPE =
       ClassName.get("org.littletonrobotics.junction", "LogTable");
   private static final TypeName LOGGABLE_INPUTS_TYPE =
@@ -215,6 +220,7 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
 
           TypeSpec type =
               TypeSpec.classBuilder(autologgedClassName)
+                  .addAnnotation(GENERATED_ANNOTATION)
                   .addModifiers(Modifier.PUBLIC)
                   .addSuperinterface(LOGGABLE_INPUTS_TYPE)
                   .addSuperinterface(ClassName.get("java.lang", "Cloneable"))
