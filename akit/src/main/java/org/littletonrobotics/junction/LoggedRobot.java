@@ -56,6 +56,7 @@ public class LoggedRobot extends IterativeRobotBase {
    */
   protected LoggedRobot(double period) {
     super(period);
+    Logger.registerTunableBackend();
     this.periodNs = (long) (period * 1_000_000_000.0);
     NotifierJNI.setNotifierName(notifier, "LoggedRobot");
 

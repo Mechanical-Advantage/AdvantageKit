@@ -563,6 +563,9 @@ public abstract class LoggedOpModeRobot extends RobotBase {
    */
   @SuppressWarnings("this-escape")
   public LoggedOpModeRobot(double period) {
+    // Register custom tunable backend
+    Logger.registerTunableBackend();
+
     // Create our own notifier and callback queue (match C++)
     NotifierJNI.setNotifierName(notifier, "LoggedOpModeRobot");
     this.periodNs = (long) (period * 1_000_000_000.0);

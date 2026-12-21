@@ -50,7 +50,7 @@ public void periodic() {
 ```
 
 - **For faster periodic tasks** (e.g., 200+ Hz odometry sampling or fast closed-loop control): Isolate the high-frequency loop inside an [IO implementation](./recording-inputs/io-interfaces.md) using a dedicated thread that queues timestamped samples to be processed on each main loop cycle. A key advantage of using a separate thread over `addPeriodic(...)` is that the high-frequency loop is **not blocked by the execution time of other callbacks** on the main thread. For example, a 10 ms main loop cycle would otherwise make 200 Hz (5 ms) sampling impossible. See the [High-Frequency Odometry](/theory/high-frequency-odometry) theory page, the [swerve template projects](/getting-started/template-projects), and [Multithreading](/workflows/common-issues/multithreading) for details.
-- **For running the entire robot loop faster** (e.g., 100 Hz instead of 50 Hz): Pass a shorter period to `super(periodSecs)` in your `Robot` constructor and verify your loop times using [Performance Debugging](/workflows/performance-debugging).
+- **For running the entire robot loop faster** (e.g., 100 Hz instead of 50 Hz): Pass a shorter period to `super(periodSecs)` in your `Robot` constructor and verify your loop times using [Performance & Diagnostics](/workflows/performance-and-diagnostics).
 
 ## Loop Overrun Warning Timeouts {#loop-overrun-timeouts}
 
@@ -96,4 +96,4 @@ Why not always leave the timeout at the exact loop period (e.g., 20 ms)?
 
 - Start with the default (**4× loop period**, e.g., 80 ms for a 50 Hz loop) for general competition use. This filters out brief jitter while still catching major faults.
 - Lower it (for example, to **1.5×–2× the loop period**, such as 30–40 ms) for robot code that is highly performance-sensitive (e.g. heavily reliant on local control loops).
-- Remember that loop overrun warnings are only a coarse alert; for accurate diagnosis, always inspect the logged cycle timing fields (`LoggedRobot/FullCycleMS`, `LoggedRobot/UserCodeMS`, etc.) as described in [Performance Debugging](/workflows/performance-debugging).
+- Remember that loop overrun warnings are only a coarse alert; for accurate diagnosis, always inspect the logged cycle timing fields (`LoggedRobot/FullCycleMS`, `LoggedRobot/UserCodeMS`, etc.) as described in [Performance & Diagnostics](/workflows/performance-and-diagnostics).

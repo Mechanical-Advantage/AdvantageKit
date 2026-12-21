@@ -54,4 +54,4 @@ Starting in 2027, `WPILOGWriter` also defaults to **WPILOGXZ** (`.wpilogxz`), st
 - Running at preset `0` (fast LZMA2) keeps CPU overhead low on Systemcore without affecting the main robot loop.
 - Both **AdvantageScope** and `WPILOGReader` open `.wpilogxz` files directly with no manual decompression step.
 
-See [Log Receivers & Data Sources: WPILOGXZ](/features/log-receivers#wpilogxz) for configuration options, or [Performance Debugging](/workflows/performance-debugging#diagnosing-io) if you wish to adjust or disable compression.
+See [Log Receivers & Data Sources: WPILOGXZ](/features/log-receivers#wpilogxz) for configuration options, or [Performance & Diagnostics](/workflows/performance-and-diagnostics#diagnosing-io) if you wish to adjust or disable compression.

@@ -1,8 +1,8 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 ---
 
-# 🍋‍🟩 System Stats {#system-stats}
+# System Stats {#system-stats}
 
 AdvantageKit automatically records detailed hardware, operating system, IMU, CAN bus, and network diagnostics from Systemcore under the `SystemStats` table. This page documents each group of fields and how to interpret them when diagnosing robot issues.
 
