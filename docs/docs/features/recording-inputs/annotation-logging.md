@@ -56,12 +56,18 @@ public class MyInputsAutoLogged extends MyInputs implements LoggableInputs, Clon
 
 Note that you should instantiate the `<ClassName>AutoLogged` class rather than your annotated class.
 
+:::tip
+We recommend initializing all input fields with non-null default values (e.g. `0.0`, `new Pose2d()`, `new double[0]`). Default values are **required** for `Measure` fields, since `Measure` values cannot be reconstructed during log replay without a default value to specify the unit.
+:::
+
 ### Units {#units}
 
 To ensure that AdvantageScope will correctly [visualize unit data](https://docs.advantagescope.org/tab-reference/line-graph/units), units can be specified by modifying the field name or using a `Measure` object.
 
 :::info
 Unlike when logged as [outputs](/features/recording-outputs/#units), `Measure` values in an inputs class are always logged using the **base unit** and not the user-specified unit (e.g. distances will always be logged in meters). This ensures that unit differences between IO implementations are not reflected in the logged data.
+
+`Measure` fields in an inputs class must be initialized with a non-null default value (e.g. `Meters.of(0.0)`) so that log replay knows which unit to use when reading the value back.
 :::
 
 ```java

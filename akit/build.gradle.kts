@@ -68,6 +68,27 @@ val bundle by configurations.creating {
 }
 configurations.implementation.get().extendsFrom(bundle)
 
+val testNatives by configurations.creating {
+    isCanBeResolved = true
+    isCanBeConsumed = false
+}
+
+val os = org.gradle.internal.os.OperatingSystem.current()
+val arch = System.getProperty("os.arch")
+val desktopClassifier = when {
+    os.isMacOsX -> "osxuniversal"
+    os.isWindows -> if (arch.contains("aarch64") || arch.contains("arm64")) "windowsarm64" else "windowsx86-64"
+    else -> if (arch.contains("aarch64") || arch.contains("arm64")) "linuxarm64" else "linuxx86-64"
+}
+
+val extractTestNatives by tasks.registering(Copy::class) {
+    from(Callable { testNatives.map { zipTree(it) } })
+    include("**/*.dylib", "**/*.so", "**/*.dll")
+    eachFile { path = name }
+    includeEmptyDirs = false
+    into(layout.buildDirectory.dir("test-natives"))
+}
+
 dependencies {
     implementation("org.wpilib.cscore:cscore-java:$wpilibVersion")
     implementation("org.wpilib.cameraserver:cameraserver-java:$wpilibVersion")
@@ -88,6 +109,13 @@ dependencies {
 
     testImplementation(wpilib.junit.api)
     testRuntimeOnly(wpilib.junit.launcher)
+    testAnnotationProcessor(project(":processor"))
+
+    testNatives("org.wpilib.datalog:datalog-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.hal:hal-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.ntcore:ntcore-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.wpinet:wpinet-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.wpiutil:wpiutil-cpp:$wpilibVersion:$desktopClassifier@zip")
 }
 
 tasks.withType<Javadoc> {
@@ -107,6 +135,8 @@ tasks.withType<JavaCompile> {
 
 tasks.named<Test>("test") {
     useJUnitPlatform()
+    dependsOn(extractTestNatives)
+    systemProperty("java.library.path", layout.buildDirectory.dir("test-natives").get().asFile.absolutePath)
     if (project.hasProperty("onlylinuxarm64") || project.hasProperty("onlywindowsarm64") || project.hasProperty("onlylinuxsystemcore")) {
         enabled = false
     }
