@@ -115,8 +115,7 @@ public abstract class LoggedOpModeRobot extends RobotBase {
   private boolean opModeRunning;
   private final Watchdog watchdog;
 
-  // Keyed by listener ID. IDs only increase, so insertion order is registration
-  // order.
+  // Keyed by listener ID. IDs only increase, so insertion order is registration order.
   private int nextListenerId = 1;
   private final LinkedHashMap<Integer, OpModeEventHandler> selectListeners = new LinkedHashMap<>();
   private final LinkedHashMap<Integer, OpModeEventHandler> startListeners = new LinkedHashMap<>();
