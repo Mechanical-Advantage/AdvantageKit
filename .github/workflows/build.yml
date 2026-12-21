@@ -19,8 +19,12 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "25"
+      - name: "Setup Gradle"
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: "Install Systemcore toolchain"
-        run: ./gradlew :akit:installSystemCoreToolchain
+        run: ./gradlew :akit:installSystemcoreToolchain
       - name: "Check formatting"
         run: ./gradlew spotlessCheck
       - name: "Build and test"
@@ -61,16 +65,15 @@ jobs:
           path: akit/build/repos/releases
       - name: "Generate template projects"
         working-directory: template_projects
-        run: |
-          chmod +x generate_projects.sh
-          ./generate_projects.sh
+        run: python3 generate_projects.py
       - name: "Upload template projects"
         uses: actions/upload-artifact@v7
         with:
           name: template_projects
           path: template_projects/generated
+          include-hidden-files: true
       - name: "Release: Upload template project (kitbot_2026)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/kitbot_2026.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -79,18 +82,18 @@ jobs:
           asset_path: template_projects/generated/kitbot_2026.zip
           asset_name: AdvantageKit_KitBot2026Template.zip
           asset_content_type: application/zip
-      - name: "Release: Upload template project (diff_drive)"
-        if: github.event_name == 'release'
+      - name: "Release: Upload template project (kitbot_2026_commandsv3)"
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/kitbot_2026_commandsv3.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
           upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: template_projects/generated/diff_drive.zip
-          asset_name: AdvantageKit_DiffDriveTemplate.zip
+          asset_path: template_projects/generated/kitbot_2026_commandsv3.zip
+          asset_name: AdvantageKit_KitBot2026Template_CommandsV3.zip
           asset_content_type: application/zip
       - name: "Release: Upload template project (spark_swerve)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/spark_swerve.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -99,8 +102,18 @@ jobs:
           asset_path: template_projects/generated/spark_swerve.zip
           asset_name: AdvantageKit_SparkSwerveTemplate.zip
           asset_content_type: application/zip
+      - name: "Release: Upload template project (spark_swerve_commandsv3)"
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/spark_swerve_commandsv3.zip') != ''
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
+          asset_path: template_projects/generated/spark_swerve_commandsv3.zip
+          asset_name: AdvantageKit_SparkSwerveTemplate_CommandsV3.zip
+          asset_content_type: application/zip
       - name: "Release: Upload template project (talonfx_swerve)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/talonfx_swerve.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -109,8 +122,18 @@ jobs:
           asset_path: template_projects/generated/talonfx_swerve.zip
           asset_name: AdvantageKit_TalonFXSwerveTemplate.zip
           asset_content_type: application/zip
+      - name: "Release: Upload template project (talonfx_swerve_commandsv3)"
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/talonfx_swerve_commandsv3.zip') != ''
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
+          asset_path: template_projects/generated/talonfx_swerve_commandsv3.zip
+          asset_name: AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip
+          asset_content_type: application/zip
       - name: "Release: Upload template project (vision)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/vision.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -119,8 +142,18 @@ jobs:
           asset_path: template_projects/generated/vision.zip
           asset_name: AdvantageKit_VisionTemplate.zip
           asset_content_type: application/zip
+      - name: "Release: Upload template project (vision_commandsv3)"
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/vision_commandsv3.zip') != ''
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          upload_url: ${{ steps.get_release_info.outputs.upload_url }}
+          asset_path: template_projects/generated/vision_commandsv3.zip
+          asset_name: AdvantageKit_VisionTemplate_CommandsV3.zip
+          asset_content_type: application/zip
       - name: "Release: Upload template project (skeleton)"
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && hashFiles('template_projects/generated/skeleton.zip') != ''
         uses: actions/upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -137,7 +170,7 @@ jobs:
           - name: "Linux (x64)"
             runner-image: ubuntu-24.04
             classifier: "linuxx86-64"
-            container: ""
+            container: wpilib/systemcore-cross-debian:trixie
             extra-args: ""
           - name: "Linux (arm64)"
             runner-image: ubuntu-24.04
@@ -164,15 +197,20 @@ jobs:
     container: ${{ matrix.container }}
     env:
       GRADLE_SIGN_ARGS: ""
+      MACOSX_DEPLOYMENT_TARGET: "13.3"
     steps:
       - name: "Checkout repository"
         uses: actions/checkout@v7
       - name: "Setup Java"
         uses: actions/setup-java@v6
-        if: matrix.classifier != 'linuxarm64'
+        if: matrix.container == ''
         with:
           distribution: "temurin"
           java-version: "25"
+      - name: "Setup Gradle"
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: "Setup Python"
         uses: actions/setup-python@v7
         with:
@@ -304,6 +342,38 @@ jobs:
           asset_name: maven_offline.zip
           asset_content_type: application/zip
 
+  build-templates:
+    name: "Build Template Projects"
+    runs-on: ubuntu-latest
+    needs: [combine]
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v7
+      - name: "Setup Java"
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "25"
+      - name: "Setup Gradle"
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: "Download Maven artifacts"
+        uses: actions/download-artifact@v8
+        with:
+          name: maven
+          path: template_projects/maven_offline
+      - name: "Download template projects"
+        uses: actions/download-artifact@v8
+        with:
+          name: template_projects
+          path: template_projects/generated
+      - name: "Build template projects"
+        working-directory: template_projects
+        run: |
+          find generated -maxdepth 2 -name gradlew -exec chmod +x {} +
+          python3 build_generated_projects.py --maven-repo maven_offline
+
   build-docs:
     name: "Build Docs"
     runs-on: ubuntu-latest
@@ -315,6 +385,10 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "25"
+      - name: "Setup Gradle"
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: "Setup Node.js"
         uses: actions/setup-node@v7
         with:

@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.Logger;
@@ -43,7 +43,7 @@ public class LoggedNetworkChooser<V> extends LoggedNetworkInput implements Suppl
   private String defaultChoice = "";
   private String selectedValue = null;
   private String previousValue = null;
-  private Consumer<V> listener = null;
+  private BiConsumer<String, V> listener = null;
 
   private final StringPublisher typePublisher;
   private final StringPublisher defaultPublisher;
@@ -206,8 +206,25 @@ public class LoggedNetworkChooser<V> extends LoggedNetworkInput implements Suppl
   }
 
   /**
+   * Gets the name of the selected option. If there is none selected, it will return the name of the
+   * default option. If there is none or an invalid option selected and no default, then it will
+   * return {@code null}.
+   *
+   * @return The name of the selected option, or {@code null}.
+   */
+  public String getSelectedName() {
+    if (selectedValue != null && !selectedValue.isEmpty() && options.containsKey(selectedValue)) {
+      return selectedValue;
+    }
+    if (defaultChoice != null && options.containsKey(defaultChoice)) {
+      return defaultChoice;
+    }
+    return null;
+  }
+
+  /**
    * Returns the selected option. If there is none selected, it will return the default. If there is
-   * none or invalid option selected and no default, then it will return {@code null}.
+   * none or an invalid option selected and no default, then it will return {@code null}.
    *
    * @return The value for the selected option.
    */
@@ -221,7 +238,7 @@ public class LoggedNetworkChooser<V> extends LoggedNetworkInput implements Suppl
 
   /**
    * Returns the selected option. If there is none selected, it will return the default. If there is
-   * none or invalid option selected and no default, then it will return {@code null}.
+   * none or an invalid option selected and no default, then it will return {@code null}.
    *
    * @return The value for the selected option.
    */
@@ -233,9 +250,9 @@ public class LoggedNetworkChooser<V> extends LoggedNetworkInput implements Suppl
    * Binds the callback to run whenever the selected option changes. There can only be one listener,
    * and this method overwrites it with each invocation.
    *
-   * @param listener The function to call that accepts the new value.
+   * @param listener The function to call that accepts the new option's name and value.
    */
-  public void onChange(Consumer<V> listener) {
+  public void onChange(BiConsumer<String, V> listener) {
     this.listener = listener;
   }
 
@@ -257,7 +274,12 @@ public class LoggedNetworkChooser<V> extends LoggedNetworkInput implements Suppl
     }
     Logger.processInputs(prefix, inputs);
     if (!Objects.equals(previousValue, selectedValue)) {
-      if (listener != null) listener.accept(get());
+      if (listener != null) {
+        V selected = get();
+        if (selected != null) {
+          listener.accept(getSelectedName(), selected);
+        }
+      }
       previousValue = selectedValue;
     }
   }

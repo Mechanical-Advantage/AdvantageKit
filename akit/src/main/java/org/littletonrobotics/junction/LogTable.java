@@ -23,8 +23,6 @@ import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.units.Measure;
 import org.wpilib.units.Unit;
-import org.wpilib.util.Color;
-import org.wpilib.util.Color8Bit;
 import org.wpilib.util.WPISerializable;
 import org.wpilib.util.protobuf.Protobuf;
 import org.wpilib.util.protobuf.ProtobufBuffer;
@@ -579,17 +577,6 @@ public class LogTable {
   }
 
   /**
-   * Writes a new Color value to the table. Skipped if the key already exists as a different type.
-   *
-   * @param key The field name.
-   * @param value The field value.
-   */
-  public void put(String key, Color value) {
-    if (value == null) return;
-    put(key, value.toHexString());
-  }
-
-  /**
    * Writes a new LoggableInput subtable to the table.
    *
    * @param <T> The input type.
@@ -709,7 +696,7 @@ public class LogTable {
       String key, Protobuf<T, MessageType> proto, T value) {
     if (value == null) return;
     proto.forEachDescriptor(
-        (name) -> data.containsKey("/.schema/" + name),
+        name -> data.containsKey("/.schema/" + name),
         (typeString, schema) ->
             data.put("/.schema/" + typeString, new LogValue(schema, "proto:FileDescriptorProto")));
     if (!protoBuffers.containsKey(proto.getTypeString())) {
@@ -1324,21 +1311,6 @@ public class LogTable {
     if (data.containsKey(prefix + key)) {
       double value = get(key).getDouble(defaultValue.baseUnitMagnitude());
       return (M) defaultValue.unit().ofBaseUnits(value);
-    } else {
-      return defaultValue;
-    }
-  }
-
-  /**
-   * Reads a Color value from the table.
-   *
-   * @param key The field name.
-   * @param defaultValue The default field value.
-   * @return The field value.
-   */
-  public Color get(String key, Color defaultValue) {
-    if (data.containsKey(prefix + key)) {
-      return new Color(new Color8Bit(get(key).getString(defaultValue.toHexString())));
     } else {
       return defaultValue;
     }

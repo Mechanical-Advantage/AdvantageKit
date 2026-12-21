@@ -7,7 +7,7 @@ import TabItem from '@theme/TabItem';
 
 # 🦋 Log Replay Comparison {#log-replay-comparison}
 
-FRC teams have access to multiple logging tools that feature "replay" capabilities. These fall into the categories of **deterministic replay** ([AdvantageKit](/getting-started/what-is-advantagekit/), [PyKit](https://github.com/1757WestwoodRobotics/PyKit)) and **nondeterministic replay** ([Hoot Replay](https://v6.docs.ctr-electronics.com/en/latest/docs/api-reference/api-usage/hoot-replay.html)). Each type of replay framework offers significantly different capabilities with regard to determinism, playback functionality, and code structure. This page compares these tools to help teams understand their key differences.
+Teams have access to multiple logging tools that feature "replay" capabilities. These fall into the categories of **deterministic replay** ([AdvantageKit](/getting-started/what-is-advantagekit/), [PyKit](https://github.com/1757WestwoodRobotics/PyKit)) and **nondeterministic replay** ([Hoot Replay](https://v6.docs.ctr-electronics.com/en/latest/docs/api-reference/api-usage/hoot-replay.html)). Each type of replay framework offers significantly different capabilities with regard to determinism, playback functionality, and code structure. This page compares these tools to help teams understand their key differences.
 
 :::note
 Many non-replay logging options are also available (such as [WPILib data logging](https://docs.wpilib.org/en/stable/docs/software/telemetry/datalog.html) and [Epilogue](https://docs.wpilib.org/en/stable/docs/software/telemetry/robot-telemetry-with-annotations.html)), but this page focuses exclusively on replay-compatible logging tools.
@@ -105,19 +105,19 @@ Log replay can be used in a variety of environments, which take advantage of the
 - Retuning an auto-score tolerance in the pits based on data from the last match.
 - Testing a variety of vision filtering techniques between in-person meetings.
 - Remotely debugging issues for a team by repeatedly logging additional outputs.
-- Generating outputs after every match that are too complex to run on the RoboRIO.
+- Generating outputs after every match that are too complex to run on Systemcore.
 
 Every one of these use cases **depends on being able to run replay faster than real-time**. A typical match log may be 10 minutes long, and a replay feature that takes 10 minutes to run is not practical in any of these scenarios. Whether log replay is used under time pressure at an event or at home for rapid debugging, quickly running multiple replays with different outputs or tuning parameters is absolutely core to its utility.
 
 ### Comparison {#comparison}
 
-| AdvantageKit/PyKit                                                  | Hoot Replay                              |
-| ------------------------------------------------------------------- | ---------------------------------------- |
-| ✅ Run as fast as possible (e.g. ~50x real-time)                    | ❌ Accuracy decreases with faster speeds |
-| ✅ [Replay Watch](/getting-started/replay-watch) for fast iteration | ❌ Replay process is fully manual        |
-| ✅ Pull and push logs directly to AdvantageScope                    | ❌ Manual file management                |
+| AdvantageKit/PyKit                                            | Hoot Replay                              |
+| ------------------------------------------------------------- | ---------------------------------------- |
+| ✅ Run as fast as possible (e.g. ~50x real-time)              | ❌ Accuracy decreases with faster speeds |
+| ✅ [Replay Watch](/workflows/replay-watch) for fast iteration | ❌ Replay process is fully manual        |
+| ✅ Pull and push logs directly to AdvantageScope              | ❌ Manual file management                |
 
-Deterministic replay means that accuracy is unaffected by the replay speed. Running replay ~50 times faster than real-time is common, which means that **a 10 minute match log can be replayed in just _12 seconds_**. AdvantageKit is designed to make rapid iteration as painless as possible through features like [Replay Watch](/getting-started/replay-watch) and integration with AdvantageScope; just open a log, run replay, and see the results with _no manual log management required_.
+Deterministic replay means that accuracy is unaffected by the replay speed. Running replay ~50 times faster than real-time is common, which means that **a 10 minute match log can be replayed in just _12 seconds_**. AdvantageKit is designed to make rapid iteration as painless as possible through features like [Replay Watch](/workflows/replay-watch) and integration with AdvantageScope; just open a log, run replay, and see the results with _no manual log management required_.
 
 By contrast, Hoot Replay's non-deterministic approach presents users with difficult trade-offs between accuracy and practicality. Running at just 5x speed already has a **[major impact](#why-does-it-matter) on accuracy while still taking a full _2 minutes_** per replay iteration. Non-determinism makes replay more difficult to use in the high-pressure scenarios where it matters the most.
 
@@ -137,17 +137,17 @@ Subsystems under Hoot Replay fall into the two categories shown below. For subsy
 
 ### Hardware Abstraction vs. Data Injection {#hardware-abstraction-vs-data-injection}
 
-All replay frameworks sometimes require users to use alternative structures that maintain compatibility with replay. AdvantageKit and PyKit build all subsystems around [hardware abstraction](/data-flow/recording-inputs/io-interfaces), which provides a clean separation between parts of the code logic that must be isolated: high-level logic, simulation, and replayed code are never able to interact in unintended ways.
+All replay frameworks sometimes require users to use alternative structures that maintain compatibility with replay. AdvantageKit and PyKit build all subsystems around [hardware abstraction](/features/recording-inputs/io-interfaces), which provides a clean separation between parts of the code logic that must be isolated: high-level logic, simulation, and replayed code are never able to interact in unintended ways.
 
 The table below compares the implications of this structure against Hoot Replay's approach:
 
-|                    | [Hardware Abstraction](/data-flow/recording-inputs/io-interfaces)<br />(AdvantageKit, PyKit)                                                                                               | [Data Injection](https://v6.docs.ctr-electronics.com/en/docs-2026-beta/docs/api-reference/api-usage/hoot-replay.html#adjusting-robot-code-architecture)<br />(Hoot Replay) |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Code Structure** | The functions of each subsystem are divided into several smaller classes.                                                                                                                  | All functions of the subsystem are combined into a single large class.                                                                                                     |
-| **Templates**      | ✅ AdvantageKit provides [template projects](/getting-started/template-projects) for many subsystems including swerve drives and vision systems (compatible with several vendors).         | ⚠️ Minimal examples are provided. No template projects for subsystems with manual logging.                                                                                 |
-| **Data Flow**      | ✅ Data flow is well-defined to ensure clean separation between real, replay, and sim modes.                                                                                               | ❌ All data is accessible to all parts of the subsystem. Careful planning and frequent testing is required to ensure that modes are well-separated.                        |
-| **Input Logging**  | ✅ Error-free logging of a large number of inputs is facilitated by [annotation](/data-flow/recording-inputs/annotation-logging) and [record](/data-flow/supported-types#records) logging. | ❌ Each new input field requires several lines of additional boilerplate, which can easily cause subtle issues during replay if implemented incorrectly.                   |
-| **Dashboards**     | ✅ Convenience classes are provided to simplify the process of using [dashboard inputs](/data-flow/recording-inputs/dashboard-inputs).                                                     | ❌ All data must be logged manually by the user, even outside of subsystems.                                                                                               |
+|                    | [Hardware Abstraction](/features/recording-inputs/io-interfaces)<br />(AdvantageKit, PyKit)                                                                                              | [Data Injection](https://v6.docs.ctr-electronics.com/en/docs-2026-beta/docs/api-reference/api-usage/hoot-replay.html#adjusting-robot-code-architecture)<br />(Hoot Replay) |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Code Structure** | The functions of each subsystem are divided into several smaller classes.                                                                                                                | All functions of the subsystem are combined into a single large class.                                                                                                     |
+| **Templates**      | ✅ AdvantageKit provides [template projects](/getting-started/template-projects) for many subsystems including swerve drives and vision systems (compatible with several vendors).       | ⚠️ Minimal examples are provided. No template projects for subsystems with manual logging.                                                                                 |
+| **Data Flow**      | ✅ Data flow is well-defined to ensure clean separation between real, replay, and sim modes.                                                                                             | ❌ All data is accessible to all parts of the subsystem. Careful planning and frequent testing is required to ensure that modes are well-separated.                        |
+| **Input Logging**  | ✅ Error-free logging of a large number of inputs is facilitated by [annotation](/features/recording-inputs/annotation-logging) and [record](/features/supported-types#records) logging. | ❌ Each new input field requires several lines of additional boilerplate, which can easily cause subtle issues during replay if implemented incorrectly.                   |
+| **Dashboards**     | ✅ Convenience classes are provided to simplify the process of using [dashboard inputs](/features/recording-inputs/dashboard-inputs).                                                    | ❌ All data must be logged manually by the user, even outside of subsystems.                                                                                               |
 
 ### Example: Vision Subsystem {#example-vision-subsystem}
 
@@ -270,9 +270,10 @@ public class Vision extends SubsystemBase {
 </TabItem>
 <TabItem value="visionio" label="Hardware Interface" default>
 
-_Vision hardware interface (30 lines)_
+_Vision hardware interface (31 lines)_
 
 ```java
+@GenerateBlank
 public interface VisionIO {
   @AutoLog
   public static class VisionIOInputs {
@@ -301,7 +302,7 @@ public interface VisionIO {
     PHOTONVISION
   }
 
-  public default void updateInputs(VisionIOInputs inputs) {}
+  public void updateInputs(VisionIOInputs inputs);
 }
 ```
 
@@ -693,7 +694,7 @@ The table below provides an overview of the differences between each replay tool
 | **Rapid Iteration** | ✅ Replay at any speed                             | ✅ Replay at any speed                      | ❌ Accuracy decreases with speed                                                        |
 | **Code Structure**  | ✅ Hardware abstraction + automatic logging        | ✅ Hardware abstraction + automatic logging | ❌ Manual data injection                                                                |
 | **Vendor**          | ✅ No restriction + templates for multiple vendors | ✅ No restriction                           | ❌ Locked to CTRE devices                                                               |
-| **FRC Languages**   | Java                                               | Python                                      | Java, Python, C++                                                                       |
+| **Languages**       | Java                                               | Python                                      | Java, Python, C++                                                                       |
 | **Pricing**         | Free & Open Source                                 | Free & Open Source                          | 💰 Subscription: Requires [Phoenix Pro](https://store.ctr-electronics.com/phoenix-pro/) |
 | **Users in 2026**   | 852 teams                                          | ~30 teams                                   | &lt;10 teams                                                                            |
 

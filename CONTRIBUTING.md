@@ -18,7 +18,7 @@ Please remember to behave with **Gracious Professionalism** in all interactions.
 
 ## Development Setup
 
-1. **Java Version:** Ensure you have JDK 17 or newer installed.
+1. **Java Version:** Ensure you have JDK 25 or newer installed.
 2. **Clone the Repository:**
 
 ```bash
@@ -26,10 +26,10 @@ git clone https://github.com/Mechanical-Advantage/AdvantageKit.git
 cd AdvantageKit
 ```
 
-3. **Install the roboRIO Toolchain:** (if needed)
+3. **Install the Systemcore Toolchain:** (if needed)
 
 ```bash
-./gradlew :akit:installRoboRioToolchain
+./gradlew :akit:installSystemcoreToolchain
 ```
 
 4. **Build the Project:**
@@ -62,15 +62,27 @@ To use your locally built version of AdvantageKit in a robot project:
 
 1. Open your robot project.
 2. Locate the `vendordeps/AdvantageKit.json` file.
-3. **Update the Version:** Change the version field to `"dev"`.
+3. **Update the Version:** Change all version fields to `"dev"`.
 
 ```json
 {
-  "fileName": "AdvantageKit.json",
-  "name": "AdvantageKit",
+  // ...
   "version": "dev",
-  "uuid": "...",
-  ...
+  // ...
+  "javaDependencies": [
+    {
+      // ...
+      "version": "dev"
+      // ...
+    }
+  ],
+  "jniDependencies": [
+    {
+      // ...
+      "version": "dev"
+      // ...
+    }
+  ]
 }
 ```
 
@@ -88,20 +100,20 @@ repositories {
 
 ## Building Template Projects
 
-Template projects are stored in the `template_projects` folder and can be built using a Bash script:
+Template projects are stored in the `template_projects` folder and can be generated using Python:
 
 ```bash
 cd template_projects
-./generate_projects.sh
+python3 generate_projects.py
 ```
 
-Generated projects are stored in the `template_projects/generated` folder and can be opened separately in VSCode for editing with full IntelliSense. Note that the `./generate_projects.sh` script will _overwrite_ any changes in the generated projects. Copy any changes to the `template_projects/sources` folder first.
+Generated projects are stored in the `template_projects/generated` folder (including both Commands v2 and Commands v3 variants) and can be opened separately in VSCode for editing with full IntelliSense. Note that `generate_projects.py` will _overwrite_ any changes in the generated projects. Copy any changes to the `template_projects/sources` folder first.
 
 You can also run the following script to verify that all generated projects can build successfully:
 
 ```bash
 cd template_projects
-./build_generated_projects.sh
+python3 build_generated_projects.py
 ```
 
 ## Developing Documentation

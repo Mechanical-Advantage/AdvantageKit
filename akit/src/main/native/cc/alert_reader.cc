@@ -59,71 +59,129 @@ void append_string_list(std::vector<uint8_t> &buf,
 
 }  // namespace
 
+AlertReader::~AlertReader() {
+	if (reader_ != nullptr) {
+		WPI_DestroyAlertReader (reader_);
+		reader_ = nullptr;
+	}
+}
+
 void AlertReader::read(schema::CoreInputs *corein_view) {
-	int32_t alloc_len = WPI_GetNumAlerts();
-	int32_t count = 0;
-	if (alloc_len > 0) {
-		raw_alerts_.resize(static_cast<size_t>(alloc_len));
-		int32_t len = WPI_GetAlerts(raw_alerts_.data(), alloc_len);
-		if (len > alloc_len) {
-			WPI_FreeAlerts(raw_alerts_.data(), alloc_len);
-			raw_alerts_.resize(static_cast<size_t>(len));
-			int32_t retry_len = WPI_GetAlerts(raw_alerts_.data(), len);
-			count = retry_len > 0 ? std::min(retry_len, len) : 0;
-		} else if (len > 0) {
-			count = len;
+	if (reader_ == nullptr) {
+		if (WPI_CreateAlertReader(kReaderCapacity, &reader_) != 0
+				|| reader_ == nullptr) {
+			return;
 		}
 	}
 
-	if (count == 0 && known_groups_.empty()) {
+	WPI_AlertEvents events { };
+	int32_t status = WPI_ReadAlertEvents(reader_, &events);
+	if (status != 0) {
 		return;
 	}
 
-	active_by_group_.clear();
-	for (int32_t i = 0; i < count; ++i) {
-		const auto &info = raw_alerts_[static_cast<size_t>(i)];
-		std::string_view group = to_sv(info.group);
-		if (known_groups_.find(group) == known_groups_.end()) {
-			known_groups_.emplace(group);
+	if (events.reset == 0 && events.count == 0) {
+		WPI_FreeAlertEvents(&events);
+		return;
+	}
+
+	affected_groups_.clear();
+	if (events.reset != 0) {
+		for (const std::string &group : known_groups_) {
+			affected_groups_.insert(group);
 		}
-		if (info.activeStartTime != 0) {
-			active_by_group_[group].push_back(
-					ActiveAlertRef { info.activeStartTime, info.level, to_sv(
-							info.text) });
+		observed_alerts_.clear();
+	}
+
+	for (size_t i = 0; i < events.count; ++i) {
+		const auto &event = events.events[i];
+		const auto &alert = event.alert;
+		std::string_view key = to_sv(alert.key);
+		std::string_view group = to_sv(alert.group);
+
+		if (event.kind == WPI_ALERT_EVENT_REMOVED) {
+			auto it = observed_alerts_.find(key);
+			if (it != observed_alerts_.end()) {
+				affected_groups_.insert(it->second.group);
+				observed_alerts_.erase(it);
+			}
+			if (!group.empty()
+					&& affected_groups_.find(group) == affected_groups_.end()) {
+				affected_groups_.emplace(group);
+			}
+		} else {
+			if (known_groups_.find(group) == known_groups_.end()) {
+				known_groups_.emplace(group);
+			}
+			if (affected_groups_.find(group) == affected_groups_.end()) {
+				affected_groups_.emplace(group);
+			}
+
+			std::string_view text =
+					(alert.fields & WPI_ALERT_OBSERVATION_HAS_TEXT) != 0 ?
+							to_sv(alert.text) : std::string_view();
+			int64_t active_start_time =
+					(alert.fields & WPI_ALERT_OBSERVATION_HAS_ACTIVE) != 0 ?
+							alert.activeStartTime : 0;
+
+			auto it = observed_alerts_.find(key);
+			if (it != observed_alerts_.end()) {
+				if (it->second.group != group) {
+					affected_groups_.insert(it->second.group);
+					it->second.group.assign(group.data(), group.size());
+				}
+				it->second.text.assign(text.data(), text.size());
+				it->second.active_start_time = active_start_time;
+				it->second.level = alert.level;
+			} else {
+				observed_alerts_.emplace(std::string(key), ObservedAlert {
+						std::string(group), std::string(text),
+						active_start_time, alert.level });
+			}
 		}
 	}
 
+	WPI_FreeAlertEvents(&events);
+
+	if (affected_groups_.empty()) {
+		return;
+	}
+
 	dirty_groups_.clear();
-	for (const std::string &group : known_groups_) {
+	for (const std::string &group : affected_groups_) {
+		tmp_active_.clear();
 		tmp_errors_.clear();
 		tmp_warnings_.clear();
 		tmp_infos_.clear();
 
-		auto active_it = active_by_group_.find(std::string_view(group));
-		if (active_it != active_by_group_.end()) {
-			auto &group_alerts = active_it->second;
-			std::sort(group_alerts.begin(), group_alerts.end(),
-					[](const ActiveAlertRef &a, const ActiveAlertRef &b) {
-						if (a.active_start_time != b.active_start_time) {
-							return a.active_start_time > b.active_start_time;
-						}
-						return a.text < b.text;
-					});
+		for (const auto& [key, alert] : observed_alerts_) {
+			if (alert.group == group && alert.active_start_time != 0) {
+				tmp_active_.push_back(ActiveAlertRef { alert.active_start_time,
+						alert.level, alert.text });
+			}
+		}
 
-			for (const auto &alert : group_alerts) {
-				switch (alert.level) {
-				case WPI_ALERT_HIGH:
-					tmp_errors_.push_back(alert.text);
-					break;
-				case WPI_ALERT_MEDIUM:
-					tmp_warnings_.push_back(alert.text);
-					break;
-				case WPI_ALERT_LOW:
-					tmp_infos_.push_back(alert.text);
-					break;
-				default:
-					break;
-				}
+		std::sort(tmp_active_.begin(), tmp_active_.end(),
+				[](const ActiveAlertRef &a, const ActiveAlertRef &b) {
+					if (a.active_start_time != b.active_start_time) {
+						return a.active_start_time > b.active_start_time;
+					}
+					return a.text < b.text;
+				});
+
+		for (const auto &alert : tmp_active_) {
+			switch (alert.level) {
+			case WPI_ALERT_HIGH:
+				tmp_errors_.push_back(alert.text);
+				break;
+			case WPI_ALERT_MEDIUM:
+				tmp_warnings_.push_back(alert.text);
+				break;
+			case WPI_ALERT_LOW:
+				tmp_infos_.push_back(alert.text);
+				break;
+			default:
+				break;
 			}
 		}
 
@@ -139,10 +197,6 @@ void AlertReader::read(schema::CoreInputs *corein_view) {
 			assign_strings(state.infos, tmp_infos_);
 			dirty_groups_.push_back(&group);
 		}
-	}
-
-	if (count > 0) {
-		WPI_FreeAlerts(raw_alerts_.data(), count);
 	}
 
 	if (dirty_groups_.empty()) {

@@ -3,15 +3,15 @@ import org.gradle.nativeplatform.tasks.AbstractLinkTask
 import org.gradle.nativeplatform.tasks.LinkSharedLibrary
 
 nativeUtils.addWpiNativeUtils()
-nativeUtils.withCrossSystemCore()
+nativeUtils.withCrossSystemcore()
 nativeUtils.withCrossLinuxArm64()
 
 nativeUtils {
     wpi {
         configureDependencies {
-            wpiVersion = "2027.0.0-alpha-7"
-            mrcLibVersion = "2027.1.0-alpha-1-116-g5288562"
-            opencvVersion = "4.13.0-3"
+            wpiVersion = wpilibVersion
+            mrcLibVersion = project.ext.mrcLibVersion
+            opencvVersion = project.ext.opencvVersion
         }
     }
 }
@@ -22,12 +22,6 @@ nativeUtils.wpi.addWarningsAsErrors()
 nativeUtils.setSinglePrintPerPlatform()
 
 model {
-    // Uncomment this, and remove lines below it to enable builds for just roborio
-    // components {
-    //     all {
-    //         targetPlatform nativeUtils.wpi.platforms.roborio
-    //     }
-    // }
     components {
         all {
             nativeUtils.useAllPlatforms(it)

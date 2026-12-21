@@ -18,6 +18,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import org.littletonrobotics.junction.LogDataReceiver;
 import org.littletonrobotics.junction.LogTable;
 import org.wpilib.system.RobotController;
+import org.wpilib.util.UsageReporting;
 
 /** Sends log data over a socket connection using the RLOG format. */
 public class RLOGServer implements LogDataReceiver {
@@ -43,6 +44,7 @@ public class RLOGServer implements LogDataReceiver {
   }
 
   public void start() {
+    UsageReporting.reportUsage("AdvantageKit/RLOGServer", "");
     thread = new ServerThread(port);
     thread.start();
     System.out.println("[AdvantageKit] RLOG server started on port " + Integer.toString(port));

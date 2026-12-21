@@ -13,6 +13,7 @@ import org.littletonrobotics.junction.LogDataReceiver;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LogTable.LogValue;
 import org.wpilib.networktables.*;
+import org.wpilib.util.UsageReporting;
 
 /** Publishes log data using NT4. */
 public class NT4Publisher implements LogDataReceiver {
@@ -32,6 +33,10 @@ public class NT4Publisher implements LogDataReceiver {
                 IntegerTopic.TYPE_STRING,
                 "{\"unit\":\"nanoseconds\",\"mutable\":\"false\"}",
                 PubSubOption.SEND_ALL);
+  }
+
+  public void start() {
+    UsageReporting.reportUsage("AdvantageKit/NT4Publisher", "");
   }
 
   public void putTable(LogTable table) {

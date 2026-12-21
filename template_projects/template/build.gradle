@@ -3,7 +3,7 @@ plugins {
     id "application"
     id "org.wpilib.GradleRIO" version "WPILIB_VERSION"
     id "com.peterabeles.gversion" version "1.10"
-    id "com.diffplug.spotless" version "8.6.0"
+    id "com.diffplug.spotless" version "8.12.0"
 }
 
 java {
@@ -53,9 +53,6 @@ def deployArtifact = deploy.targets.systemcore.artifacts.wpilibJava
 
 // Set to true to use debug for simulation including JNI
 wpi.java.runSimWithDebugJni = false
-
-// Set this to true to enable desktop support.
-def includeDesktopSupport = true
 
 // Configuration for AdvantageKit
 task(replayWatch, type: JavaExec) {
@@ -146,7 +143,7 @@ tasks.register("eventDeploy") {
                 workingDir(projectDir)
                 commandLine 'git', 'branch', '--show-current'
             }.standardOutput.asText.get().trim()
-            def commitMessage = "Update at \"${new Date().toString()}\""
+            def commitMessage = "Update at '${new Date().toString()}'"
 
             if (branch.startsWith(branchPrefix)) {
                 providers.exec {

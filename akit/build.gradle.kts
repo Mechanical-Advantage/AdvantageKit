@@ -5,11 +5,11 @@ plugins {
     id("cpp")
     id("java")
     id("google-test")
-    id("org.wpilib.WPILibRepositoriesPlugin") version "2027.0.0"
-    id("org.wpilib.NativeUtils") version "2027.14.3"
-    id("org.wpilib.GradleJni") version "2027.0.0"
-    id("org.wpilib.GradleVsCode") version "2027.0.0"
-    id("com.diffplug.spotless") version "8.6.0"
+    alias(wpilib.plugins.wpilib.repositories)
+    id("org.wpilib.NativeUtils")
+    alias(wpilib.plugins.wpilib.gradle.jni)
+    id("org.wpilib.GradleVsCode")
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 val pubVersion = (findProperty("publishingVersion") as? String) ?: "dev"
@@ -51,7 +51,16 @@ repositories {
 }
 wpilibRepositories.addAllReleaseRepositories(project)
 
-val wpilibVersion = "2027.0.0-alpha-7"
+val wpilibVersion: String by project
+val avajeVersion = wpilib.versions.avaje.get()
+val ejmlVersion = wpilib.versions.ejml.get()
+val quickbufVersion = wpilib.versions.quickbuf.get()
+val opencvVersion = wpilib.versions.opencv.get()
+val mrcLibVersion = wpilib.versions.mrclib.get()
+
+extra["wpilibVersion"] = wpilibVersion
+extra["opencvVersion"] = opencvVersion
+extra["mrcLibVersion"] = mrcLibVersion
 
 val bundle by configurations.creating {
     isCanBeResolved = true
@@ -71,17 +80,14 @@ dependencies {
     implementation("org.wpilib.tunables:tunables-java:$wpilibVersion")
     implementation("org.wpilib.telemetry:telemetry-java:$wpilibVersion")
     implementation("org.wpilib.hal:hal-java:$wpilibVersion")
-    implementation("org.ejml:ejml-simple:0.44.0")
-    implementation("com.fasterxml.jackson.core:jackson-annotations:2.15.2")
-    implementation("com.fasterxml.jackson.core:jackson-core:2.15.2")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
-    implementation("org.wpilib.thirdparty.opencv:opencv-java:2027-4.13.0-3")
-    implementation("us.hebi.quickbuf:quickbuf-runtime:1.4")
-    implementation("io.avaje:avaje-jsonb:3.11")
+    implementation("org.ejml:ejml-simple:$ejmlVersion")
+    implementation("org.wpilib.thirdparty.opencv:opencv-java:$opencvVersion")
+    implementation("us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion")
+    implementation("io.avaje:avaje-jsonb:$avajeVersion")
     bundle("org.tukaani:xz:1.11")
 
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.0")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(wpilib.junit.api)
+    testRuntimeOnly(wpilib.junit.launcher)
 }
 
 tasks.withType<Javadoc> {
@@ -94,8 +100,16 @@ tasks.withType<Javadoc> {
     }
 }
 
+tasks.withType<JavaCompile> {
+    options.compilerArgs.add("-XDstringConcat=inline")
+    options.encoding = "UTF-8"
+}
+
 tasks.named<Test>("test") {
     useJUnitPlatform()
+    if (project.hasProperty("onlylinuxarm64") || project.hasProperty("onlywindowsarm64") || project.hasProperty("onlylinuxsystemcore")) {
+        enabled = false
+    }
 }
 
 tasks.named<Jar>("jar") {

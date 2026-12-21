@@ -73,3 +73,40 @@ img {
 .small-code {
   --ifm-code-font-size: 70%;
 }
+
+.markdown table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.narrow-col-1 table th:first-child {
+  width: 30%;
+}
+
+.narrow-col-1-sm table th:first-child {
+  width: 22%;
+}
+
+.markdown table th,
+.markdown table td {
+  overflow-wrap: break-word;
+}
+
+.markdown table code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+    table-layout: auto;
+  }
+
+  .narrow-col-1 table th:first-child,
+  .narrow-col-1-sm table th:first-child {
+    width: auto;
+  }
+}

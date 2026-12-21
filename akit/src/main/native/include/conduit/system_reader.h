@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include <wpi/nt/BooleanTopic.hpp>
 #include <wpi/nt/DoubleArrayTopic.hpp>
 #include <wpi/nt/DoubleTopic.hpp>
 #include <wpi/nt/IntegerTopic.hpp>
@@ -19,8 +18,8 @@
 #include "conduit_schema_generated.h"
 using namespace org::littletonrobotics::conduit;
 
-// Reads system stats data from the RIO. The data is read synchronously as
-// there are no periodic updates (unlike DS and PD data).
+// Reads system stats data from the robot controller. The data is read
+// synchronously as there are no periodic updates (unlike DS and PD data).
 class SystemReader {
 public:
 	void start();
@@ -33,11 +32,8 @@ private:
 			org::littletonrobotics::conduit::schema::NetworkStatus &status,
 			std::vector<double> values);
 
-	wpi::nt::BooleanSubscriber watchdog_active_sub;
 	wpi::nt::IntegerSubscriber io_frequency_sub;
 	wpi::nt::IntegerSubscriber io_rx_frequency_sub;
-	wpi::nt::IntegerSubscriber team_number_sub;
-	wpi::nt::BooleanSubscriber epoch_time_valid_sub;
 
 	wpi::nt::StructSubscriber<IOFaults> faults_data_sub;
 	wpi::nt::IntegerSubscriber fault_canbus_down_sub;
@@ -54,9 +50,6 @@ private:
 	wpi::nt::DoubleArraySubscriber network_can_util_sub;
 	wpi::nt::DoubleArraySubscriber network_can_fps_sub;
 
-	wpi::nt::DoubleSubscriber cpu_percent_sub;
-	wpi::nt::DoubleSubscriber cpu_temp_sub;
-	wpi::nt::DoubleSubscriber current_3v3_sub;
 	wpi::nt::StringSubscriber os_hash_sub;
 	wpi::nt::StringSubscriber os_slot_sub;
 	wpi::nt::StringSubscriber os_version_sub;

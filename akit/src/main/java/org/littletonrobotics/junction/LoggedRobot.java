@@ -7,14 +7,18 @@
 
 package org.littletonrobotics.junction;
 
+import static org.wpilib.units.Units.Seconds;
+
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
-import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.framework.IterativeRobotBase;
 import org.wpilib.hardware.hal.NotifierJNI;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Watchdog;
+import org.wpilib.units.measure.Frequency;
+import org.wpilib.units.measure.Time;
 import org.wpilib.util.UsageReporting;
 import org.wpilib.util.WPIUtilJNI;
 
@@ -66,7 +70,24 @@ public class LoggedRobot extends IterativeRobotBase {
     }
 
     UsageReporting.reportUsage("Framework", "AdvantageKit_LoggedRobot");
-    UsageReporting.reportUsage("LoggingFramework", "AdvantageKit");
+  }
+
+  /**
+   * Constructor for LoggedRobot.
+   *
+   * @param period The period of the robot loop function.
+   */
+  protected LoggedRobot(Time period) {
+    this(period.in(Seconds));
+  }
+
+  /**
+   * Constructor for LoggedRobot.
+   *
+   * @param frequency The frequency of the robot loop function.
+   */
+  protected LoggedRobot(Frequency frequency) {
+    this(frequency.asPeriod());
   }
 
   @Override
@@ -83,9 +104,10 @@ public class LoggedRobot extends IterativeRobotBase {
       // Robot init methods
       long initStart = RobotController.getMonotonicTime();
       if (isSimulation()) {
-        simulationInit();
+        simulationStart();
       }
-      long initEnd = RobotController.getMonotonicTime(); // Includes Robot constructor and robotInit
+      long initEnd =
+          RobotController.getMonotonicTime(); // Includes Robot constructor and simulationStart
 
       // Register auto logged outputs
       AutoLogOutputManager.addObject(this);
@@ -95,7 +117,7 @@ public class LoggedRobot extends IterativeRobotBase {
 
       // Tell the DS that the robot is ready to be enabled
       System.out.println("********** Robot program startup complete **********");
-      DriverStationBackend.observeUserProgramStarting();
+      RobotState.observeUserProgramStarting();
 
       // Loop forever, calling the appropriate mode-dependent function
       while (true) {
@@ -164,9 +186,9 @@ public class LoggedRobot extends IterativeRobotBase {
   }
 
   /**
-   * Sets the timeout before a loop overrun warning is printed to the console. By default, loop
-   * overrun warnings are disabled. Loop times are always logged by AdvantageKit under
-   * "/RealOutputs/LoggedRobot".
+   * Sets the timeout before a loop overrun warning is printed to the console. By default, the
+   * timeout is 4x the loop period (e.g. 80 ms for a 20 ms loop). Loop times are always logged by
+   * AdvantageKit under "/RealOutputs/LoggedRobot".
    *
    * @param timeoutSecs The timeout before a loop overrun warning is printed. This value should
    *     generally be greater than or equal to the loop cycle period.

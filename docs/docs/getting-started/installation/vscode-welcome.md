@@ -1,5 +1,7 @@
 ---
 sidebar_class_name: hidden
+displayed_sidebar: null
+hide_table_of_contents: true
 ---
 
 # Welcome to AdvantageKit {#welcome-to-advantagekit}
@@ -10,7 +12,7 @@ AdvantageKit is a logging, telemetry, and replay framework developed by Team 632
 **_AdvantageKit is not a general-purpose logging framework._** Before continuing, check the documentation for:
 
 - [AdvantageScope](https://docs.advantagescope.org), our robot telemetry application which _does not require AdvantageKit to use_.
-- [WPILib Data Logging](https://docs.wpilib.org/en/stable/docs/software/telemetry/datalog.html), a simpler logging system included in WPILib (does not support log replay in simulation, but covers the needs of most teams).
+- [WPILib Telemetry API](https://docs.wpilib.org/en/latest/docs/software/telemetry/index.html), a simpler built-in telemetry and logging system included in WPILib (does not support log replay in simulation, but covers the needs of many teams).
 
 :::
 
@@ -41,7 +43,7 @@ dependencies {
 }
 ```
 
-2. Configure the main `Robot` class to inherit from `LoggedRobot` as shown below. See [here](./existing-projects.md#robot-configuration) for details.
+2. Configure the main `Robot` class to inherit from `LoggedRobot` (or `LoggedOpModeRobot`) as shown below. See [Robot Base Classes](/features/robot-base-classes) for details.
 
 ```java
 public class Robot extends LoggedRobot {
@@ -57,21 +59,22 @@ Logger.recordMetadata("ProjectName", "MyProject"); // Set a metadata value
 if (isReal()) {
     Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
     Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
+    Logger.setVendorLogDirectory("/home/systemcore/logs/"); // Capture vendor logs
 } else {
     setUseTiming(false); // Run as fast as possible
     String logPath = LogFileUtil.findReplayLog(); // Pull the replay log from AdvantageScope (or prompt the user)
     Logger.setReplaySource(new WPILOGReader(logPath)); // Read replay log
-    Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"))); // Save outputs to a new log
+    Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")).withNoCompression()); // Save outputs to a new log
 }
 
 Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.
 ```
 
 :::info
-By default, the `WPILOGWriter` class writes to a USB stick when running on the roboRIO. **A FAT32 formatted USB stick must be connected to one of the roboRIO USB ports**.
+By default, the `WPILOGWriter` class writes to a USB stick (`"/U/logs"`) when running on Systemcore. **A FAT32-formatted USB stick must be connected to one of the Systemcore USB ports**.
 :::
 
-This setup enters replay mode for all simulator runs. If you need to run the simulator without replay (e.g. a physics simulator or Romi), extra constants or selection logic is required. See the template projects for one method of implementing this logic.
+This setup enters replay mode for all simulator runs. If you also need to run physics simulation, see [Replay Configuration](/workflows/replay-configuration) for options to switch between simulation and replay.
 
 :::note
 For all support requests, please email software@team6328.org.

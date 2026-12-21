@@ -63,11 +63,10 @@ class USBDriveUtil {
     }
 
     try (var lines = Files.lines(Path.of("/proc/mounts"))) {
-      return lines.anyMatch(
-          line -> {
-            String[] parts = line.split("\\s+");
-            return parts.length >= 2 && parts[1].equalsIgnoreCase(prefix);
-          });
+      return lines.anyMatch(line -> {
+        String[] parts = line.split("\\s+");
+        return parts.length >= 2 && parts[1].equalsIgnoreCase(prefix);
+      });
     } catch (Exception e) {
       return false;
     }
