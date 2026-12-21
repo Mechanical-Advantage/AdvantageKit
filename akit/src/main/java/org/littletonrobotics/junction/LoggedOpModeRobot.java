@@ -115,7 +115,8 @@ public abstract class LoggedOpModeRobot extends RobotBase {
   private boolean opModeRunning;
   private final Watchdog watchdog;
 
-  // Keyed by listener ID. IDs only increase, so insertion order is registration order.
+  // Keyed by listener ID. IDs only increase, so insertion order is registration
+  // order.
   private int nextListenerId = 1;
   private final LinkedHashMap<Integer, OpModeEventHandler> selectListeners = new LinkedHashMap<>();
   private final LinkedHashMap<Integer, OpModeEventHandler> startListeners = new LinkedHashMap<>();
@@ -563,6 +564,9 @@ public abstract class LoggedOpModeRobot extends RobotBase {
    */
   @SuppressWarnings("this-escape")
   public LoggedOpModeRobot(double period) {
+    // Register custom tunable backend
+    Logger.registerTunableBackend();
+
     // Create our own notifier and callback queue (match C++)
     NotifierJNI.setNotifierName(notifier, "LoggedOpModeRobot");
     this.periodNs = (long) (period * 1_000_000_000.0);

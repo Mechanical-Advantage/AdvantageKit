@@ -39,7 +39,7 @@ By default, when writing to a folder (or a filename ending in `.wpilogxz`), `WPI
 - **Why use `.wpilogxz`?** Compressed logs are dramatically smaller on disk and much faster to download over the network or share with teammates, while still being natively supported by AdvantageScope and `WPILOGReader`.
 - **Controlling compression:**
   - `.withXZCompressionPreset(int preset)` — Sets the XZ compression level from `0` (fastest, default) to `9` (smallest file, highest CPU usage). For almost all real-robot use cases, the default preset (`0`) provides the best balance of compression ratio and CPU overhead.
-  - `.withNoCompression()` — Disables XZ compression and writes an uncompressed `.wpilog` file. This is recommended **during log replay** (where replay runs much faster than real-time and CPU speed matters more than disk space) or if you see receiver queue buildup on the real robot (see [Performance Debugging](/workflows/performance-debugging)).
+  - `.withNoCompression()` — Disables XZ compression and writes an uncompressed `.wpilog` file. This is recommended **during log replay** (where replay runs much faster than real-time and CPU speed matters more than disk space) or if you see receiver queue buildup on the real robot (see [Performance & Diagnostics](/workflows/performance-and-diagnostics)).
 
 ```java
 // Default: WPILOGXZ compression (preset 0)

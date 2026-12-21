@@ -7,7 +7,7 @@ import TabItem from "@theme/TabItem";
 
 # IO Interfaces {#io-interfaces}
 
-By necessity, any interaction with external hardware must be isolated such that all input data is logged and can be replayed in the simulator where that hardware is not present. Most hardware interaction occurs in subsystem classes (read [this section](./dashboard-inputs) for information on using NetworkTables as an input). Traditionally, a subsystem has three main components:
+By necessity, any interaction with external hardware must be isolated such that all input data is logged and can be replayed in the simulator where that hardware is not present. Most hardware interaction occurs in subsystem classes (read [this section](/features/built-in-logging/tunables) for information on using WPILib Tunables and NetworkTables as inputs). Traditionally, a subsystem has three main components:
 
 ![Diagram of traditional subsystem](img/subsystem-1.png)
 

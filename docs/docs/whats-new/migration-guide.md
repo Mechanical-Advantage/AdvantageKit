@@ -17,7 +17,7 @@ This guide covers the key AdvantageKit breaking changes when migrating from Adva
 | **Logger Timestamps**          | `Logger.getTimestamp()` returned **microseconds**                                                 | `Logger.getTimestamp()` returns **nanoseconds** (matching WPILib)                                                            |
 | **URCL Registration**          | `Logger.registerURCL(...)`                                                                        | Removed; use [Vendor Log Capture](/features/built-in-logging/vendor-log-capture) instead                                     |
 | **`WPILOGWriter` Options**     | `new WPILOGWriter(path, openBehavior)` / `new WPILOGWriter(openBehavior)`                         | Fluent builder methods: `.withAdvantageScopeOpenBehavior(...)`, `.withNoCompression()`, `.withXZCompressionPreset(int)`      |
-| **Dashboard Chooser**          | `LoggedDashboardChooser` (wrapping `SendableChooser`)                                             | `LoggedNetworkChooser` (wrapping `Selectable`) <br />...or native OpModes / `OpModeChooser` in templates                     |
+| **Dashboard / Network Inputs** | `LoggedDashboardChooser`, `LoggedNetworkNumber`, `LoggedNetworkBoolean`, `LoggedNetworkString`    | Removed; use WPILib's built-in [Tunables API](/features/built-in-logging/tunables) (`Tunables`, `Selectable`, `Tunable*`, etc.) directly, or native OpModes / `OpModeChooser` in templates |
 | **Loop Overrun Warnings**      | Printed for every cycle exceeding the loop period                                                 | Configurable, defaults to 4× loop period                                                                                     |
 | **Power Distribution Logging** | Auto-enabled if using default CAN IDs; `LoggedPowerDistribution.getInstance(id, ModuleType.kRev)` | Opt-in (not enabled unless explicitly configured); `LoggedPowerDistribution.getInstance(CANPort.kCAN0, id, ModuleType.kRev)` |
 | **Colors**                     | `Color` logged as Hex Triplet `String`                                                            | `Color` and `Color8Bit` logged as WPILib structs                                                                             |
@@ -73,6 +73,7 @@ See [System Stats](/features/built-in-logging/system-stats) for full description
 | Topic                   | 2026                                              | 2027                                                                                                |
 | :---------------------- | :------------------------------------------------ | :-------------------------------------------------------------------------------------------------- |
 | **Queued Cycles**       | `Logger/QueuedCycles`                             | `Logger/DataReceivers/QueuedCycles`                                                                 |
+| **Dashboard Inputs**    | `NetworkInputs/<key>`                             | `TunableInputs/<path>` (via WPILib's [Tunables API](/features/built-in-logging/tunables))           |
 | **Custom Alert Groups** | `RealOutputs/<GroupName>/{errors,warnings,infos}` | `RealOutputs/AlertGroups/<GroupName>/{errors,warnings,infos}` (default stays `RealOutputs/Alerts/`) |
 
 </div>

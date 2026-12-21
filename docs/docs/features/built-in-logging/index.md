@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# 🗒️ Built-In Logging {#built-in-logging}
+# Built-In Logging {#built-in-logging}
 
 AdvantageKit automatically logs many important fields as inputs or outputs. No configuration is required to use these features.
 
@@ -43,9 +43,9 @@ WPILib identifies each OpMode by a numeric ID (`DriverStation/OpModeId`) compute
 Because OpMode replay matches by this hashed ID, **renaming an OpMode or changing its robot mode** between the real run and replay will change its hash and prevent it from being selected during replay. Changing an OpMode's description, group, or display colors does not affect its hash.
 :::
 
-### Dashboard Inputs {#dashboard-inputs}
+### Tunables {#tunables}
 
-Dashboard inputs accessed **via AdvantageKit dashboard classes** (`LoggedNetworkChooser`, `LoggedNetworkNumber`, `LoggedNetworkString`, `LoggedNetworkBoolean`) are automatically logged and replayed under the `NetworkInputs` table. See [Dashboard Inputs](../recording-inputs/dashboard-inputs.md) for details.
+Dashboard inputs and tuning values published via **WPILib's Tunables API** (`Tunables`, `TunableDouble`, `Selectable`, `PIDController`, etc.) are automatically logged and replayed under the `TunableInputs` table. See [Tunables](./tunables.md) for details.
 
 ## Built-In Outputs {#outputs}
 
@@ -53,13 +53,13 @@ Dashboard inputs accessed **via AdvantageKit dashboard classes** (`LoggedNetwork
 
 The states of all Driver Station alerts are automatically logged as outputs and can be visualized in AdvantageScope. Alerts in the default group are stored under `RealOutputs/Alerts` (or `ReplayOutputs/Alerts`), while alerts in custom groups are stored under `AlertGroups` (e.g. `RealOutputs/AlertGroups/MyGroup`).
 
-AdvantageKit also publishes its own diagnostic alerts under the `AdvantageKit` group: see [Built-In Alerts & Faults](./alerts-and-faults.md) for details.
+AdvantageKit also publishes its own diagnostic alerts under the `AdvantageKit` group: see [Performance & Diagnostics](/workflows/performance-and-diagnostics#driver-station-alerts) for details.
 
 ![Alerts screenshot](../img/alerts-1.png)
 
 ### Console {#console}
 
-Console output (`System.out` and `System.err`) is automatically logged to `RealOutputs/Console` (or `ReplayOutputs/Console`) and can be viewed using AdvantageScope's 💬 [Console](https://docs.advantagescope.org/tab-reference/console) tab.
+Console output (`System.out` and `System.err`) is automatically logged to `RealOutputs/Console` (or `ReplayOutputs/Console`) and can be viewed using AdvantageScope's [Console](https://docs.advantagescope.org/tab-reference/console) tab.
 
 :::info
 Output from native code is not included when running in simulation.
@@ -89,7 +89,7 @@ LoggedPowerDistribution.getInstance(CANPort.kCAN0, 1, PowerDistribution.ModuleTy
 
 ### More Built-In Logging {#more-built-in-logging}
 
+- **[Tunables](./tunables.md)** — Automatic replay integration with WPILib's Tunables API (`Tunables`, `Selectable`, `PIDController`, etc.).
 - **[System Stats](./system-stats.md)** — Detailed breakdown of all Systemcore health, fault, IMU, CAN, and network fields under `SystemStats`.
-- **[Logging Alerts & Faults](./alerts-and-faults.md)** — Automatic AdvantageKit health alerts and programmatic fault getters.
 - **[Vendor Log Capture](./vendor-log-capture.md)** — Embedding vendor logs (such as Phoenix `.hoot` files) directly into AdvantageKit logs.
-- **[Performance Debugging](/workflows/performance-debugging)** — Full reference for `LoggedRobot/*`, `Logger/*`, garbage collection, and receiver queue performance metrics.
+- **[Performance & Diagnostics](/workflows/performance-and-diagnostics)** — Loop cycle timing, garbage collection, receiver queue metrics, diagnostic alerts, and programmatic fault getters.

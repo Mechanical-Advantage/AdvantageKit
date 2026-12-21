@@ -364,7 +364,7 @@ public void runVelocity(ChassisVelocities velocities) {
 
 ### Higher Loop Cycle Rates {#higher-loop-cycle-rates}
 
-To run the main robot loop faster than the default 50 Hz (`0.02` s), update `Constants.loopPeriodSecs`, adjust the loop overrun warning timeout if needed, and verify your cycle times on Systemcore. See [Robot Base Classes](/features/robot-base-classes) and [Performance Debugging](/workflows/performance-debugging).
+To run the main robot loop faster than the default 50 Hz (`0.02` s), update `Constants.loopPeriodSecs`, adjust the loop overrun warning timeout if needed, and verify your cycle times on Systemcore. See [Robot Base Classes](/features/robot-base-classes) and [Performance & Diagnostics](/workflows/performance-and-diagnostics).
 
 ### Using `LoggedOpModeRobot` {#using-loggedopmoderobot}
 

@@ -105,7 +105,7 @@ const config: Config = {
             from: "/data-flow/recording-inputs/annotation-logging"
           },
           {
-            to: "/features/recording-inputs/dashboard-inputs",
+            to: "/features/built-in-logging/tunables",
             from: "/data-flow/recording-inputs/dashboard-inputs"
           },
           {
