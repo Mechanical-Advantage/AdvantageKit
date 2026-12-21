@@ -7,17 +7,17 @@
 
 package first.robot.subsystems.vision;
 
-import com.limelightvision.Limelight;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import org.wpilib.drivers.vision.limelight.Limelight;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform3d;
 
-/** IO implementation for real Limelight hardware using LimelightLib 2. */
+/** IO implementation for real Limelight hardware. */
 public class VisionIOLimelight implements VisionIO {
   private final Limelight camera;
   private final Supplier<Rotation2d> rotationSupplier;
@@ -34,16 +34,15 @@ public class VisionIOLimelight implements VisionIO {
     camera =
         new Limelight(
             name, new Pose3d(robotToCamera.getTranslation(), robotToCamera.getRotation()));
-    camera.withTelemetry(false);
     this.rotationSupplier = rotationSupplier;
   }
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
     // Update orientation for MegaTag 2
-    camera.setRobotOrientation(rotationSupplier.get().getDegrees(), true);
+    camera.setRobotOrientation(rotationSupplier.get().getDegrees());
 
-    // Read all unread frames atomically from LimelightLib 2
+    // Read all unread frames atomically
     var resultsQueue = camera.readResultsQueue();
     inputs.connected = camera.isConnected();
 
@@ -82,11 +81,11 @@ public class VisionIOLimelight implements VisionIO {
               - (results.captureLatencyMillis + results.targetingLatencyMillis) / 1000.0;
 
       // Add MegaTag 1 observation
-      if (isNonZeroPose(results.robotPoseMT1)) {
+      if (!results.robotPoseMT1.equals(Pose3d.ZERO)) {
         poseObservations.add(
             new PoseObservation(
                 timestamp,
-                results.getRobotPose_MT1(),
+                results.robotPoseMT1,
                 fieldedTagCount == 1 ? singleTagAmbiguity : 0.0,
                 fieldedTagCount,
                 results.avgTagDistanceMeters,
@@ -94,11 +93,11 @@ public class VisionIOLimelight implements VisionIO {
       }
 
       // Add MegaTag 2 observation
-      if (isNonZeroPose(results.robotPoseMT2)) {
+      if (!results.robotPoseMT2.equals(Pose3d.ZERO)) {
         poseObservations.add(
             new PoseObservation(
                 timestamp,
-                results.getRobotPose_MT2(),
+                results.robotPoseMT2,
                 0.0, // Already disambiguated
                 fieldedTagCount,
                 results.avgTagDistanceMeters,
@@ -118,18 +117,5 @@ public class VisionIOLimelight implements VisionIO {
     for (int id : tagIds) {
       inputs.tagIds[i++] = id;
     }
-  }
-
-  /** Checks that a raw Limelight pose array is valid and not the all-zero sentinel. */
-  private static boolean isNonZeroPose(double[] rawPose) {
-    if (rawPose.length < Limelight.POSE_ARRAY_LENGTH) {
-      return false;
-    }
-    for (int i = 0; i < Limelight.POSE_ARRAY_LENGTH; i++) {
-      if (rawPose[i] != 0.0) {
-        return true;
-      }
-    }
-    return false;
   }
 }
