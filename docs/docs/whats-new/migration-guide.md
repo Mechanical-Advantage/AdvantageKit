@@ -19,7 +19,7 @@ This guide covers the key AdvantageKit breaking changes when migrating from Adva
 | **`WPILOGWriter` Options**     | `new WPILOGWriter(path, openBehavior)` / `new WPILOGWriter(openBehavior)`                         | Fluent builder methods: `.withAdvantageScopeOpenBehavior(...)`, `.withNoCompression()`, `.withXZCompressionPreset(int)`      |
 | **Dashboard / Network Inputs** | `LoggedDashboardChooser`, `LoggedNetworkNumber`, `LoggedNetworkBoolean`, `LoggedNetworkString`    | Removed; use WPILib's built-in [Tunables API](/features/built-in-logging/tunables) (`Tunables`, `Selectable`, `Tunable*`, etc.) directly, or native OpModes / `OpModeChooser` in templates |
 | **Loop Overrun Warnings**      | Printed for every cycle exceeding the loop period                                                 | Configurable, defaults to 4× loop period                                                                                     |
-| **Power Distribution Logging** | Auto-enabled if using default CAN IDs; `LoggedPowerDistribution.getInstance(id, ModuleType.kRev)` | Opt-in (not enabled unless explicitly configured); `LoggedPowerDistribution.getInstance(CANPort.kCAN0, id, ModuleType.kRev)` |
+| **Power Distribution Logging** | Auto-enabled if using default CAN IDs; `LoggedPowerDistribution.getInstance(id, ModuleType.kRev)` | Opt-in (not enabled unless explicitly configured); `Logger.enablePowerDistributionLogging(new PowerDistribution(CANPort.CAN_S0, id, ModuleType.REV))` |
 | **Colors**                     | `Color` logged as Hex Triplet `String`                                                            | `Color` and `Color8Bit` logged as WPILib structs                                                                             |
 
 </div>

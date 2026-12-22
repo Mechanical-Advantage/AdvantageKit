@@ -32,7 +32,7 @@ void capture_data();
 void* get_alert_buffer();
 size_t get_alert_buffer_capacity();
 
-void configurePDP(JNIEnv *env, jint busId, jint moduleNumber, jint type);
+void configurePDP(JNIEnv *env, jobject powerDistribution);
 
 }  // namespace wpilibio
 }  // namespace conduit
