@@ -15,6 +15,8 @@ The 2027 version of AdvantageKit is now available! Check the [installation docs]
 
 **We value your feedback! Feedback, feature requests, and bug reports are welcome on the [issues page](https://github.com/Mechanical-Advantage/AdvantageKit/issues).**
 
+![AdvantageKit visualization](../img/whats-new/hero.png)
+
 ## 🍋‍🟩 Systemcore Compatibility {#systemcore-compatibility}
 
 AdvantageKit 2027 adds full support for **WPILib 2027** and **Systemcore**, including updated Driver Station and HID APIs (`RobotState`, `MatchState`, `Gamepad`, etc.) and native struct logging for `Color` and `Color8Bit`.
