@@ -123,7 +123,7 @@ tasks.withType<Javadoc> {
     title = "AdvantageKit API"
     options {
         (this as StandardJavadocDocletOptions).links("https://docs.oracle.com/en/java/javase/25/docs/api/", "https://github.wpilib.org/allwpilib/docs/release/java/")
-        (this as StandardJavadocDocletOptions).stylesheetFile = file("javadoc.css")
+        (this as StandardJavadocDocletOptions).addStringOption("-add-stylesheet", file("javadoc.css").absolutePath)
         (this as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
     }
 }
