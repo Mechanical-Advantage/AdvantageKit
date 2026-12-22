@@ -8,58 +8,32 @@
 package org.littletonrobotics.junction;
 
 import org.littletonrobotics.conduit.ConduitApi;
-import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.power.PowerDistribution;
 
 /** Manages logging power distribution data. */
-public class LoggedPowerDistribution {
-  private static LoggedPowerDistribution instance;
+class LoggedPowerDistribution {
+  private static PowerDistribution powerDistribution = null;
+  private static boolean configured = false;
 
-  private CANPort bus;
-  private int moduleID;
-  private int moduleType;
+  private LoggedPowerDistribution() {}
 
-  private LoggedPowerDistribution(
-      CANPort bus, int moduleID, PowerDistribution.ModuleType moduleType) {
-    this.bus = bus;
-    this.moduleID = moduleID;
-    this.moduleType = moduleType.value;
-    ConduitApi.getInstance().configurePowerDistribution(bus.value, moduleID, this.moduleType);
+  static void setPowerDistribution(PowerDistribution powerDistribution) {
+    LoggedPowerDistribution.powerDistribution = powerDistribution;
+    configured = false;
   }
 
-  /**
-   * Returns the singleton instance of the power distribution logger, configuring it for the default
-   * module type and ID.
-   *
-   * @return The singleton LoggedPowerDistribution instance.
-   */
-  public static LoggedPowerDistribution getInstance() {
-    return instance;
+  static boolean isEnabled() {
+    return powerDistribution != null;
   }
 
-  /**
-   * Returns the singleton instance of the power distribution logger, configuring it for the
-   * specified module type and ID.
-   *
-   * @param bus The CAN bus of the power distribution module.
-   * @param moduleID The CAN ID of the power distribution module.
-   * @param moduleType The type of the power distribution module.
-   * @return The singleton LoggedPowerDistribution instance.
-   */
-  public static LoggedPowerDistribution getInstance(
-      CANPort bus, int moduleID, PowerDistribution.ModuleType moduleType) {
-    if (instance == null) {
-      instance = new LoggedPowerDistribution(bus, moduleID, moduleType);
-    } else if (instance.bus != bus
-        || instance.moduleID != moduleID
-        || instance.moduleType != moduleType.value) {
-      instance = new LoggedPowerDistribution(bus, moduleID, moduleType);
+  static void start() {
+    if (isEnabled() && !configured) {
+      ConduitApi.getInstance().configurePowerDistribution(powerDistribution);
+      configured = true;
     }
-
-    return instance;
   }
 
-  void saveToLog(LogTable table) {
+  static void saveToLog(LogTable table) {
     ConduitApi conduit = ConduitApi.getInstance();
     table.put("Temperature", conduit.getPDPTemperature());
     table.put("Voltage", conduit.getPDPVoltage());

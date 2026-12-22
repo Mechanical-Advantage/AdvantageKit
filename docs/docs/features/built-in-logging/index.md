@@ -75,17 +75,27 @@ Status data from the VH-109 radio is automatically logged every ~5 seconds under
 
 ### Power Distribution Data {#power-distribution-data}
 
-Per-channel current, bus voltage, temperature, total current/power/energy, and faults are automatically logged under the `PowerDistribution` table when configured.
+Per-channel current, bus voltage, temperature, total current/power/energy, and faults can be automatically logged under the `PowerDistribution` table. Power distribution logging is **opt-in** and is not enabled unless explicitly configured.
 
 :::warning
-This feature is only supported on the original CTRE PDP and REV PDH.
+This feature uses WPILib's `PowerDistribution` API and is only supported on the **REV PDH** (`PowerDistribution.ModuleType.REV`) and the **original CTRE PDP** (`PowerDistribution.ModuleType.CTRE`). Other power distribution boards are not supported.
 :::
 
-To enable and configure power distribution logging, call `LoggedPowerDistribution.getInstance(...)` in your `Robot` constructor before `Logger.start()`, specifying the `CANPort`, CAN ID, and `PowerDistribution.ModuleType`:
+To enable power distribution logging, pass a WPILib `PowerDistribution` instance to `Logger.enablePowerDistributionLogging(...)` in your `Robot` constructor before `Logger.start()`:
 
 ```java
-LoggedPowerDistribution.getInstance(CANPort.kCAN0, 1, PowerDistribution.ModuleType.kRev);
+// Example: REV PDH on CAN bus S0, CAN ID 1
+PowerDistribution powerDistribution =
+    new PowerDistribution(CANPort.CAN_S0, 1, PowerDistribution.ModuleType.REV);
+Logger.enablePowerDistributionLogging(powerDistribution);
+
+// Example: Original CTRE PDP on CAN bus S0, CAN ID 0
+PowerDistribution powerDistribution =
+    new PowerDistribution(CANPort.CAN_S0, 0, PowerDistribution.ModuleType.CTRE);
+Logger.enablePowerDistributionLogging(powerDistribution);
 ```
+
+Because your code owns the `PowerDistribution` instance, you can still use it directly (for example, to control the REV PDH switchable channel or clear sticky faults).
 
 ### More Built-In Logging {#more-built-in-logging}
 
