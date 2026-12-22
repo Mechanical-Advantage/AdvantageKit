@@ -120,11 +120,19 @@ dependencies {
 
 tasks.withType<Javadoc> {
     exclude("com/google/flatbuffers/**", "org/littletonrobotics/conduit/**")
-    title = "AdvantageKit API"
+    inputs.file("javadoc.css")
+    inputs.file("javadoc-overview.html")
+    val apiTitle = if (pubVersion == "dev") "AdvantageKit API" else "AdvantageKit API ($pubVersion)"
+    title = apiTitle
     options {
-        (this as StandardJavadocDocletOptions).links("https://docs.oracle.com/en/java/javase/25/docs/api/", "https://github.wpilib.org/allwpilib/docs/release/java/")
-        (this as StandardJavadocDocletOptions).addStringOption("-add-stylesheet", file("javadoc.css").absolutePath)
-        (this as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
+        val standardOptions = this as StandardJavadocDocletOptions
+        standardOptions.windowTitle = apiTitle
+        standardOptions.header = "<a class=\"akit-docs-link\" href=\"https://docs.advantagekit.org\">AdvantageKit Docs</a>"
+        standardOptions.bottom = "Copyright &copy; 2021-2026 <a href=\"https://littletonrobotics.org\">Littleton Robotics</a> &middot; <a href=\"https://docs.advantagekit.org\">Documentation</a> &middot; <a href=\"https://github.com/Mechanical-Advantage/AdvantageKit\">GitHub</a>"
+        standardOptions.overview = file("javadoc-overview.html").absolutePath
+        standardOptions.links("https://docs.oracle.com/en/java/javase/25/docs/api/", "https://github.wpilib.org/allwpilib/docs/release/java/")
+        standardOptions.addStringOption("-add-stylesheet", file("javadoc.css").absolutePath)
+        standardOptions.addBooleanOption("Werror", true)
     }
 }
 
