@@ -70,8 +70,8 @@ size_t get_alert_buffer_capacity() {
 	return alert_reader.get_buffer_capacity();
 }
 
-void configurePDP(JNIEnv *env, jint busId, jint moduleNumber, jint type) {
-	pdp_reader.configure(env, busId, moduleNumber, type, pdp_view);
+void configurePDP(JNIEnv *env, jobject powerDistribution) {
+	pdp_reader.configure(env, powerDistribution, pdp_view);
 }
 
 }  // namespace wpilibio

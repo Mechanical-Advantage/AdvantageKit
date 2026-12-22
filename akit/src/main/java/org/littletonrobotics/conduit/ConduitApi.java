@@ -18,6 +18,7 @@ import org.littletonrobotics.conduit.schema.NetworkStatus;
 import org.littletonrobotics.conduit.schema.PDPData;
 import org.littletonrobotics.conduit.schema.SystemData;
 import org.littletonrobotics.conduit.schema.Vector3;
+import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.math.geometry.Quaternion;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
@@ -206,8 +207,8 @@ public class ConduitApi {
     return joysticks[joystickId].touchpads(touchpadId).fingers(fingerId).y();
   }
 
-  public void configurePowerDistribution(int busID, int moduleID, int type) {
-    ConduitJni.configurePowerDistribution(busID, moduleID, type);
+  public void configurePowerDistribution(PowerDistribution powerDistribution) {
+    ConduitJni.configurePowerDistribution(powerDistribution);
   }
 
   public int getPDPChannelCount() {

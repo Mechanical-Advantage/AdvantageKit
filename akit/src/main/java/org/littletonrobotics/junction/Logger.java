@@ -24,6 +24,7 @@ import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.hal.HAL;
+import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
@@ -179,6 +180,19 @@ public class Logger {
   }
 
   /**
+   * Enables automatic power distribution logging for the provided {@link PowerDistribution}
+   * instance (REV PDH or original CTRE PDP). This method only works during setup before starting to
+   * log.
+   *
+   * @param powerDistribution The {@link PowerDistribution} instance to log.
+   */
+  public static void enablePowerDistributionLogging(PowerDistribution powerDistribution) {
+    if (!running) {
+      LoggedPowerDistribution.setPowerDistribution(powerDistribution);
+    }
+  }
+
+  /**
    * Returns whether a replay source is currently being used.
    *
    * @return True if a replay source is being used, false otherwise.
@@ -271,6 +285,11 @@ public class Logger {
       if (!hasReplaySource() && vendorLogCaptureDirectory != null) {
         UsageReporting.reportUsage("AdvantageKit/VendorLogCapture", "");
         VendorLogCapture.start(vendorLogCaptureDirectory);
+      }
+
+      // Start power distribution logging
+      if (!hasReplaySource() && LoggedPowerDistribution.isEnabled()) {
+        LoggedPowerDistribution.start();
       }
 
       // Start replay source
@@ -413,9 +432,8 @@ public class Logger {
       long conduitSaveStart = RobotController.getMonotonicTime();
       if (!hasReplaySource()) {
         LoggedSystemStats.saveToLog(entry.getSubtable("SystemStats"));
-        LoggedPowerDistribution loggedPowerDistribution = LoggedPowerDistribution.getInstance();
-        if (loggedPowerDistribution != null) {
-          loggedPowerDistribution.saveToLog(entry.getSubtable("PowerDistribution"));
+        if (LoggedPowerDistribution.isEnabled()) {
+          LoggedPowerDistribution.saveToLog(entry.getSubtable("PowerDistribution"));
         }
       }
 
