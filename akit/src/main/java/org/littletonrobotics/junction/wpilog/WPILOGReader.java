@@ -10,7 +10,11 @@ package org.littletonrobotics.junction.wpilog;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.lang.foreign.Arena;
 import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.Map;
 import org.littletonrobotics.junction.LogDataReceiver;
@@ -31,6 +35,7 @@ public class WPILOGReader implements LogReplaySource {
   private final String filename;
   private boolean isValid;
 
+  private Arena arena;
   private DataLogReader reader;
   private DataLogIterator iterator;
 
@@ -79,7 +84,16 @@ public class WPILOGReader implements LogReplaySource {
 
       } else {
         // Uncompressed log file, read directly from disk
-        reader = new DataLogReader(filename);
+        arena = Arena.ofShared();
+        try (FileChannel channel = FileChannel.open(Path.of(filename), StandardOpenOption.READ)) {
+          ByteBuffer buffer =
+              channel.map(FileChannel.MapMode.READ_ONLY, 0, channel.size(), arena).asByteBuffer();
+          reader = new DataLogReader(buffer);
+        } catch (IOException e) {
+          arena.close();
+          arena = null;
+          throw e;
+        }
       }
     } catch (IOException e) {
       DriverStationErrors.reportError("[AdvantageKit] Failed to open replay log file.", true);
@@ -257,5 +271,16 @@ public class WPILOGReader implements LogReplaySource {
 
     // Continue if there is more data
     return iterator.hasNext() && !readError;
+  }
+
+  @Override
+  public void end() {
+    isValid = false;
+    iterator = null;
+    reader = null;
+    if (arena != null) {
+      arena.close();
+      arena = null;
+    }
   }
 }

@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -55,7 +57,7 @@ public class WPILOGMetadataTest {
     writer.end();
 
     // Verify Timestamp start record includes detail metadata
-    DataLogReader rawReader = new DataLogReader(logPath.toString());
+    DataLogReader rawReader = new DataLogReader(ByteBuffer.wrap(Files.readAllBytes(logPath)));
     Map<String, Object> timestampMetadata = null;
     for (DataLogRecord record : rawReader) {
       if (record.isStart() && record.getStartData().name.equals(LogDataReceiver.timestampKey)) {
