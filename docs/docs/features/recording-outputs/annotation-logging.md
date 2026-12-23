@@ -59,7 +59,7 @@ public class Example {
 
 ### Force Serializable {#force-serializable}
 
-The `forceSerializable` parameter can be used to force the use of struct or Protobuf serialization for enum types, as shown in the example below. The class should inherit from [`StructSerializable`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/struct/StructSerializable.html), [`ProtobufSerializable`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/protobuf/ProtobufSerializable.html), or [`WPISerializable`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.util/org/wpilib/util/WPISerializable.html).
+The `forceSerializable` parameter can be used to force the use of struct or Protobuf serialization for enum types, as shown in the example below. The class should inherit from [`StructSerializable`](https://github.wpilib.org/allwpilib/docs/release/java/wpilib.util/org/wpilib/util/struct/StructSerializable.html), [`ProtobufSerializable`](https://github.wpilib.org/allwpilib/docs/release/java/wpilib.util/org/wpilib/util/protobuf/ProtobufSerializable.html), or [`WPISerializable`](https://github.wpilib.org/allwpilib/docs/release/java/wpilib.util/org/wpilib/util/WPISerializable.html).
 
 ```java
 enum CustomEnum implements StructSerializable {

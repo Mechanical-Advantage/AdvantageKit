@@ -330,7 +330,7 @@ private final MotionMagicTorqueCurrentFOC positionTorqueCurrentRequest = new Mot
 
 ### Vision Integration {#vision-integration}
 
-The `Drive` subsystem uses WPILib's [`SwerveDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.math/org/wpilib/math/estimator/SwerveDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
+The `Drive` subsystem uses WPILib's [`SwerveDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/release/java/wpilib.math/org/wpilib/math/estimator/SwerveDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
 
 :::tip
 This project is compatible with AdvantageKit's [vision template project](./vision-template.md), which provides a starting point for implementing a pose estimation algorithm based on Limelight or PhotonVision.
@@ -408,4 +408,4 @@ To switch this template to `LoggedOpModeRobot`:
    - Move any autonomous, characterization, or SysId routines you want to keep into your own `OpMode` classes.
    - Move any teleop button bindings or default commands into one or more `OpMode` classes.
 
-4. Create your `OpMode` classes, as described in the [WPILib docs](https://docs.wpilib.org/en/latest/docs/software/basic-programming/opmodes.html).
+4. Create your `OpMode` classes, as described in the [WPILib docs](https://docs.wpilib.org/en/stable/docs/software/basic-programming/opmodes.html).
