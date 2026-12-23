@@ -486,7 +486,8 @@ public class WPILOGWriter implements LogDataReceiver {
 
     try {
       // Save timestamp
-      wpilogEncoder.appendInteger(timestampID, table.getTimestamp(), table.getTimestamp());
+      wpilogEncoder.appendInteger(
+          timestampID, table.getTimestampNanos(), table.getTimestampNanos());
 
       // Get new and old data
       Map<String, LogValue> newMap = table.getAll(false);
@@ -510,7 +511,7 @@ public class WPILOGWriter implements LogDataReceiver {
                   field.getKey(),
                   field.getValue().getWPILOGType(),
                   metadata,
-                  table.getTimestamp()));
+                  table.getTimestampNanos()));
           entryTypes.put(field.getKey(), type);
           if (unit != null) {
             entryUnits.put(field.getKey(), unit);
@@ -529,57 +530,61 @@ public class WPILOGWriter implements LogDataReceiver {
             wpilogEncoder.setMetadata(
                 id,
                 WPILOGConstants.entryMetadataUnits.replace("$UNITSTR", unit),
-                table.getTimestamp());
+                table.getTimestampNanos());
             entryUnits.put(field.getKey(), unit);
           }
 
           // Add field value
           switch (field.getValue().type) {
             case Raw:
-              wpilogEncoder.appendRaw(id, field.getValue().getRaw(), table.getTimestamp());
+              wpilogEncoder.appendRaw(id, field.getValue().getRaw(), table.getTimestampNanos());
               break;
             case Boolean:
-              wpilogEncoder.appendBoolean(id, field.getValue().getBoolean(), table.getTimestamp());
+              wpilogEncoder.appendBoolean(
+                  id, field.getValue().getBoolean(), table.getTimestampNanos());
               break;
             case Integer:
-              wpilogEncoder.appendInteger(id, field.getValue().getInteger(), table.getTimestamp());
+              wpilogEncoder.appendInteger(
+                  id, field.getValue().getInteger(), table.getTimestampNanos());
               break;
             case Float:
-              wpilogEncoder.appendFloat(id, field.getValue().getFloat(), table.getTimestamp());
+              wpilogEncoder.appendFloat(id, field.getValue().getFloat(), table.getTimestampNanos());
               break;
             case Double:
-              wpilogEncoder.appendDouble(id, field.getValue().getDouble(), table.getTimestamp());
+              wpilogEncoder.appendDouble(
+                  id, field.getValue().getDouble(), table.getTimestampNanos());
               break;
             case String:
-              wpilogEncoder.appendString(id, field.getValue().getString(), table.getTimestamp());
+              wpilogEncoder.appendString(
+                  id, field.getValue().getString(), table.getTimestampNanos());
               break;
             case BooleanArray:
               wpilogEncoder.appendBooleanArray(
-                  id, field.getValue().getBooleanArray(), table.getTimestamp());
+                  id, field.getValue().getBooleanArray(), table.getTimestampNanos());
               break;
             case IntegerArray:
               wpilogEncoder.appendIntegerArray(
-                  id, field.getValue().getIntegerArray(), table.getTimestamp());
+                  id, field.getValue().getIntegerArray(), table.getTimestampNanos());
               break;
             case FloatArray:
               wpilogEncoder.appendFloatArray(
-                  id, field.getValue().getFloatArray(), table.getTimestamp());
+                  id, field.getValue().getFloatArray(), table.getTimestampNanos());
               break;
             case DoubleArray:
               wpilogEncoder.appendDoubleArray(
-                  id, field.getValue().getDoubleArray(), table.getTimestamp());
+                  id, field.getValue().getDoubleArray(), table.getTimestampNanos());
               break;
             case StringArray:
               wpilogEncoder.appendStringArray(
-                  id, field.getValue().getStringArray(), table.getTimestamp());
+                  id, field.getValue().getStringArray(), table.getTimestampNanos());
               break;
           }
         }
       }
 
       // Flush to disk
-      if (isOpen && table.getTimestamp() - lastFlushTimestamp > flushPeriodNs) {
-        lastFlushTimestamp = table.getTimestamp();
+      if (isOpen && table.getTimestampNanos() - lastFlushTimestamp > flushPeriodNs) {
+        lastFlushTimestamp = table.getTimestampNanos();
         wpilogEncoder.flush();
         fileOutputStream.getFD().sync();
         syncDirectory(folder);

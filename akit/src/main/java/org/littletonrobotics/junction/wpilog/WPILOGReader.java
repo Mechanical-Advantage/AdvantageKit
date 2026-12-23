@@ -125,7 +125,7 @@ public class WPILOGReader implements LogReplaySource {
 
     // Update timestamp (except the first cycle b/c it isn't known yet)
     if (timestamp != null) {
-      table.setTimestamp(timestamp);
+      table.setTimestampNanos(timestamp);
     }
 
     // Iterate over log
@@ -179,7 +179,7 @@ public class WPILOGReader implements LogReplaySource {
             boolean firstTimestamp = timestamp == null;
             timestamp = record.getInteger();
             if (firstTimestamp) {
-              table.setTimestamp(timestamp);
+              table.setTimestampNanos(timestamp);
             } else {
               break; // End of cycle
             }

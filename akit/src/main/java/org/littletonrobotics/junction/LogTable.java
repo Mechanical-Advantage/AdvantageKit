@@ -74,7 +74,7 @@ public class LogTable {
   /**
    * Creates a new LogTable, to serve as the root table.
    *
-   * @param timestamp The timestamp for the table.
+   * @param timestamp The timestamp for the table in nanoseconds.
    */
   public LogTable(long timestamp) {
     this(
@@ -128,20 +128,20 @@ public class LogTable {
   }
 
   /**
-   * Updates the timestamp of the table.
+   * Updates the timestamp of the table in nanoseconds.
    *
-   * @param timestamp The new timestamp.
+   * @param timestamp The new timestamp in nanoseconds.
    */
-  public void setTimestamp(long timestamp) {
+  public void setTimestampNanos(long timestamp) {
     this.timestamp.value = timestamp;
   }
 
   /**
-   * Returns the timestamp of the table.
+   * Returns the timestamp of the table in nanoseconds.
    *
-   * @return The timestamp.
+   * @return The timestamp in nanoseconds.
    */
-  public long getTimestamp() {
+  public long getTimestampNanos() {
     return timestamp.value;
   }
 

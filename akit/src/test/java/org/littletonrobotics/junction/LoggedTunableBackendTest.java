@@ -204,7 +204,7 @@ public class LoggedTunableBackendTest {
       ntInst.flushLocal();
     }
     LogTable cycle2 = LogTable.clone(cycle1);
-    cycle2.setTimestamp(2000);
+    cycle2.setTimestampNanos(2000);
     liveBackend.updateInputs(cycle2.getSubtable(LoggedTunableBackend.LOG_TABLE_NAME));
     assertNull(liveStruct.get());
 
@@ -317,7 +317,7 @@ public class LoggedTunableBackendTest {
       TunableRegistry.update();
       ntInst.flushLocal();
       cycle2 = LogTable.clone(cycle1);
-      cycle2.setTimestamp(2000);
+      cycle2.setTimestampNanos(2000);
       liveBackend.updateInputs(cycle2.getSubtable(LoggedTunableBackend.LOG_TABLE_NAME));
       assertEquals(1, liveHits.get());
 
@@ -325,7 +325,7 @@ public class LoggedTunableBackendTest {
       pub.set(true);
       ntInst.flushLocal();
       cycle3 = LogTable.clone(cycle2);
-      cycle3.setTimestamp(3000);
+      cycle3.setTimestampNanos(3000);
       liveBackend.updateInputs(cycle3.getSubtable(LoggedTunableBackend.LOG_TABLE_NAME));
       assertEquals(2, liveHits.get());
       assertTrue(liveCmd.get());
