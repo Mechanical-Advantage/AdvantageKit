@@ -32,20 +32,23 @@ private:
 			org::littletonrobotics::conduit::schema::NetworkStatus &status,
 			std::vector<double> values);
 
-	wpi::nt::IntegerSubscriber io_frequency_sub;
-	wpi::nt::IntegerSubscriber io_rx_frequency_sub;
+	wpi::nt::IntegerSubscriber ds_ip_sub;
 
 	wpi::nt::StructSubscriber<IOFaults> faults_data_sub;
 	wpi::nt::IntegerSubscriber fault_canbus_down_sub;
 	wpi::nt::IntegerSubscriber fault_canbus_unavail_sub;
 	wpi::nt::IntegerSubscriber fault_count_canbus_down_sub;
 	wpi::nt::IntegerSubscriber fault_count_canbus_unavail_sub;
+	wpi::nt::IntegerSubscriber fault_undervoltage_sub;
+	wpi::nt::IntegerSubscriber fault_undervoltage_sticky_sub;
+	wpi::nt::IntegerSubscriber fault_emmc_sub;
 
 	wpi::nt::DoubleArraySubscriber network_ethernet_sub;
 	wpi::nt::DoubleArraySubscriber network_wifi_sub;
 	wpi::nt::DoubleArraySubscriber network_usb0_sub;
 	wpi::nt::DoubleArraySubscriber network_usb1_sub;
 	wpi::nt::DoubleArraySubscriber network_can_subs[NUM_CAN_BUSES];
+	wpi::nt::StringSubscriber network_can_owner_subs[NUM_CAN_BUSES];
 	wpi::nt::StructArraySubscriber<CanBusInfoEntry> network_can_info_sub;
 	wpi::nt::DoubleArraySubscriber network_can_util_sub;
 	wpi::nt::DoubleArraySubscriber network_can_fps_sub;
@@ -61,4 +64,8 @@ private:
 	wpi::nt::IntegerSubscriber storage_usage_bytes_sub;
 	wpi::nt::IntegerSubscriber storage_total_bytes_sub;
 	wpi::nt::DoubleSubscriber storage_percent_sub;
+	wpi::nt::StringSubscriber emmc_status_sub;
+	wpi::nt::IntegerSubscriber emmc_lifetime_a_sub;
+	wpi::nt::IntegerSubscriber emmc_lifetime_b_sub;
+	wpi::nt::IntegerSubscriber emmc_pre_eol_sub;
 };

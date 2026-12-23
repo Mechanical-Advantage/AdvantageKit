@@ -32,19 +32,19 @@ public final class CoreInputs extends Struct {
   public org.littletonrobotics.conduit.schema.PDPData pdp(org.littletonrobotics.conduit.schema.PDPData obj) { return obj.__assign(bb_pos + 2712, bb); }
   public org.littletonrobotics.conduit.schema.SystemData sys() { return sys(new org.littletonrobotics.conduit.schema.SystemData()); }
   public org.littletonrobotics.conduit.schema.SystemData sys(org.littletonrobotics.conduit.schema.SystemData obj) { return obj.__assign(bb_pos + 2968, bb); }
-  public long alertsGeneration() { return bb.getLong(bb_pos + 4344); }
-  public void mutateAlertsGeneration(long alerts_generation) { bb.putLong(bb_pos + 4344, alerts_generation); }
-  public int alertsBufferVersion() { return bb.getInt(bb_pos + 4352); }
-  public void mutateAlertsBufferVersion(int alerts_buffer_version) { bb.putInt(bb_pos + 4352, alerts_buffer_version); }
-  public int alertsBufferSize() { return bb.getInt(bb_pos + 4356); }
-  public void mutateAlertsBufferSize(int alerts_buffer_size) { bb.putInt(bb_pos + 4356, alerts_buffer_size); }
+  public long alertsGeneration() { return bb.getLong(bb_pos + 4544); }
+  public void mutateAlertsGeneration(long alerts_generation) { bb.putLong(bb_pos + 4544, alerts_generation); }
+  public int alertsBufferVersion() { return bb.getInt(bb_pos + 4552); }
+  public void mutateAlertsBufferVersion(int alerts_buffer_version) { bb.putInt(bb_pos + 4552, alerts_buffer_version); }
+  public int alertsBufferSize() { return bb.getInt(bb_pos + 4556); }
+  public void mutateAlertsBufferSize(int alerts_buffer_size) { bb.putInt(bb_pos + 4556, alerts_buffer_size); }
 
-  public static int createCoreInputs(FlatBufferBuilder builder, long timestamp, int ds_allianceStation, int[] ds_eventName, int[] ds_gameData, int ds_matchNumber, int ds_replayNumber, int ds_matchType, long ds_controlWord, double ds_matchTime, int[][] ds_joysticks_name, int[] ds_joysticks_type, int[] ds_joysticks_supportedOutputs, int[] ds_joysticks_axesAvailable, float[][] ds_joysticks_axisValues, short[][] ds_joysticks_axisRaw, long[] ds_joysticks_buttonsAvailable, long[] ds_joysticks_buttons, int[] ds_joysticks_povsAvailable, int[][] ds_joysticks_povValues, boolean[] ds_joysticks_isGamepad, int[] ds_joysticks_touchpadCount, int[][] ds_joysticks_touchpads_fingerCount, int[][][] ds_joysticks_touchpads_fingers_down, float[][][] ds_joysticks_touchpads_fingers_x, float[][][] ds_joysticks_touchpads_fingers_y, int pdp_handle, int pdp_channelCount, int pdp_type, int pdp_moduleId, long pdp_faults, long pdp_stickyFaults, double pdp_temperature, double pdp_voltage, double[] pdp_channelCurrent, double pdp_totalCurrent, double pdp_totalPower, double pdp_totalEnergy, double sys_batteryVoltage, boolean sys_watchdogActive, long sys_ioFrequency, long sys_ioRxFrequency, long sys_teamNumber, long sys_epochTime, boolean sys_epochTimeValid, boolean sys_faultBrownout, boolean sys_faultCanbusDown, boolean sys_faultCanbusUnavail, boolean sys_faultDisplay, boolean sys_faultImu, boolean sys_faultIo, boolean sys_faultRsl, boolean sys_faultUsb, long sys_faultCountBrownout, long sys_faultCountCanbusDown, long sys_faultCountCanbusUnavail, long sys_faultCountDisplay, long sys_faultCountImu, long sys_faultCountIo, long sys_faultCountRsl, long sys_faultCountUsb, long sys_network_ethernet_rx_bandwidthKbps, long sys_network_ethernet_rx_bytes, long sys_network_ethernet_rx_dropped, long sys_network_ethernet_rx_errors, long sys_network_ethernet_rx_packets, long sys_network_ethernet_tx_bandwidthKbps, long sys_network_ethernet_tx_bytes, long sys_network_ethernet_tx_dropped, long sys_network_ethernet_tx_errors, long sys_network_ethernet_tx_packets, long sys_network_wifi_rx_bandwidthKbps, long sys_network_wifi_rx_bytes, long sys_network_wifi_rx_dropped, long sys_network_wifi_rx_errors, long sys_network_wifi_rx_packets, long sys_network_wifi_tx_bandwidthKbps, long sys_network_wifi_tx_bytes, long sys_network_wifi_tx_dropped, long sys_network_wifi_tx_errors, long sys_network_wifi_tx_packets, long sys_network_usb_tether_rx_bandwidthKbps, long sys_network_usb_tether_rx_bytes, long sys_network_usb_tether_rx_dropped, long sys_network_usb_tether_rx_errors, long sys_network_usb_tether_rx_packets, long sys_network_usb_tether_tx_bandwidthKbps, long sys_network_usb_tether_tx_bytes, long sys_network_usb_tether_tx_dropped, long sys_network_usb_tether_tx_errors, long sys_network_usb_tether_tx_packets, long[] sys_network_can_rx_bandwidthKbps, long[] sys_network_can_rx_bytes, long[] sys_network_can_rx_dropped, long[] sys_network_can_rx_errors, long[] sys_network_can_rx_packets, long[] sys_network_can_tx_bandwidthKbps, long[] sys_network_can_tx_bytes, long[] sys_network_can_tx_dropped, long[] sys_network_can_tx_errors, long[] sys_network_can_tx_packets, double[] sys_network_can_info_maxBandwidthMbps, boolean[] sys_network_can_info_isFd, boolean[] sys_network_can_info_isAvailable, boolean[] sys_network_can_info_isUp, double[] sys_network_can_info_utilizationPercent, double[] sys_network_can_info_fps, double sys_cpuPercent, double sys_cpuTemp, double sys_current3v3, int[] sys_osHash, int[] sys_osSlot, int[] sys_osVersion, long sys_memoryUsageBytes, long sys_memoryTotalBytes, double sys_memoryPercent, long sys_storageUsageBytes, long sys_storageTotalBytes, double sys_storagePercent, double sys_imu_accel_raw_x, double sys_imu_accel_raw_y, double sys_imu_accel_raw_z, double sys_imu_gyro_rates_x, double sys_imu_gyro_rates_y, double sys_imu_gyro_rates_z, double sys_imu_gyro_euler_flat_x, double sys_imu_gyro_euler_flat_y, double sys_imu_gyro_euler_flat_z, double sys_imu_gyro_euler_landscape_x, double sys_imu_gyro_euler_landscape_y, double sys_imu_gyro_euler_landscape_z, double sys_imu_gyro_euler_portrait_x, double sys_imu_gyro_euler_portrait_y, double sys_imu_gyro_euler_portrait_z, double sys_imu_gyro_quaternion_w, double sys_imu_gyro_quaternion_x, double sys_imu_gyro_quaternion_y, double sys_imu_gyro_quaternion_z, double sys_imuGyroYawFlat, double sys_imuGyroYawLandscape, double sys_imuGyroYawPortrait, long alertsGeneration, int alertsBufferVersion, int alertsBufferSize) {
-    builder.prep(8, 4360);
+  public static int createCoreInputs(FlatBufferBuilder builder, long timestamp, int ds_allianceStation, int[] ds_eventName, int[] ds_gameData, int ds_matchNumber, int ds_replayNumber, int ds_matchType, long ds_controlWord, double ds_matchTime, int[][] ds_joysticks_name, int[] ds_joysticks_type, int[] ds_joysticks_supportedOutputs, int[] ds_joysticks_axesAvailable, float[][] ds_joysticks_axisValues, short[][] ds_joysticks_axisRaw, long[] ds_joysticks_buttonsAvailable, long[] ds_joysticks_buttons, int[] ds_joysticks_povsAvailable, int[][] ds_joysticks_povValues, boolean[] ds_joysticks_isGamepad, int[] ds_joysticks_touchpadCount, int[][] ds_joysticks_touchpads_fingerCount, int[][][] ds_joysticks_touchpads_fingers_down, float[][][] ds_joysticks_touchpads_fingers_x, float[][][] ds_joysticks_touchpads_fingers_y, int pdp_handle, int pdp_channelCount, int pdp_type, int pdp_moduleId, long pdp_faults, long pdp_stickyFaults, double pdp_temperature, double pdp_voltage, double[] pdp_channelCurrent, double pdp_totalCurrent, double pdp_totalPower, double pdp_totalEnergy, double sys_batteryVoltage, boolean sys_systemActive, long sys_teamNumber, long sys_epochTime, boolean sys_epochTimeValid, int[] sys_serialNumber, int sys_runtimeType, int sys_commsDisableCount, long sys_dsIpAddress, boolean sys_faultBrownout, boolean sys_faultCanbusDown, boolean sys_faultCanbusUnavail, boolean sys_faultDisplay, boolean sys_faultImu, boolean sys_faultIo, boolean sys_faultRsl, boolean sys_faultUsb, boolean sys_faultUndervoltage, boolean sys_faultUndervoltageSticky, boolean sys_faultEmmc, long sys_faultCountBrownout, long sys_faultCountCanbusDown, long sys_faultCountCanbusUnavail, long sys_faultCountDisplay, long sys_faultCountImu, long sys_faultCountIo, long sys_faultCountRsl, long sys_faultCountUsb, long sys_network_ethernet_rx_bandwidthKbps, long sys_network_ethernet_rx_bytes, long sys_network_ethernet_rx_dropped, long sys_network_ethernet_rx_errors, long sys_network_ethernet_rx_packets, long sys_network_ethernet_tx_bandwidthKbps, long sys_network_ethernet_tx_bytes, long sys_network_ethernet_tx_dropped, long sys_network_ethernet_tx_errors, long sys_network_ethernet_tx_packets, long sys_network_wifi_rx_bandwidthKbps, long sys_network_wifi_rx_bytes, long sys_network_wifi_rx_dropped, long sys_network_wifi_rx_errors, long sys_network_wifi_rx_packets, long sys_network_wifi_tx_bandwidthKbps, long sys_network_wifi_tx_bytes, long sys_network_wifi_tx_dropped, long sys_network_wifi_tx_errors, long sys_network_wifi_tx_packets, long sys_network_usb_tether_rx_bandwidthKbps, long sys_network_usb_tether_rx_bytes, long sys_network_usb_tether_rx_dropped, long sys_network_usb_tether_rx_errors, long sys_network_usb_tether_rx_packets, long sys_network_usb_tether_tx_bandwidthKbps, long sys_network_usb_tether_tx_bytes, long sys_network_usb_tether_tx_dropped, long sys_network_usb_tether_tx_errors, long sys_network_usb_tether_tx_packets, long[] sys_network_can_rx_bandwidthKbps, long[] sys_network_can_rx_bytes, long[] sys_network_can_rx_dropped, long[] sys_network_can_rx_errors, long[] sys_network_can_rx_packets, long[] sys_network_can_tx_bandwidthKbps, long[] sys_network_can_tx_bytes, long[] sys_network_can_tx_dropped, long[] sys_network_can_tx_errors, long[] sys_network_can_tx_packets, double[] sys_network_can_info_maxBandwidthMbps, boolean[] sys_network_can_info_isFd, boolean[] sys_network_can_info_isAvailable, boolean[] sys_network_can_info_isUp, double[] sys_network_can_info_utilizationPercent, double[] sys_network_can_info_fps, int[] sys_network_can_info_mode, int[][] sys_network_can_info_owner, double sys_cpuPercent, double sys_cpuTemp, double sys_current3v3, int[] sys_osHash, int[] sys_osSlot, int[] sys_osVersion, long sys_memoryUsageBytes, long sys_memoryTotalBytes, double sys_memoryPercent, long sys_storageUsageBytes, long sys_storageTotalBytes, double sys_storagePercent, int[] sys_emmcStatus, int sys_emmcLifetimeA, int sys_emmcLifetimeB, int sys_emmcPreEol, double sys_imu_accel_raw_x, double sys_imu_accel_raw_y, double sys_imu_accel_raw_z, double sys_imu_gyro_rates_x, double sys_imu_gyro_rates_y, double sys_imu_gyro_rates_z, double sys_imu_gyro_euler_flat_x, double sys_imu_gyro_euler_flat_y, double sys_imu_gyro_euler_flat_z, double sys_imu_gyro_euler_landscape_x, double sys_imu_gyro_euler_landscape_y, double sys_imu_gyro_euler_landscape_z, double sys_imu_gyro_euler_portrait_x, double sys_imu_gyro_euler_portrait_y, double sys_imu_gyro_euler_portrait_z, double sys_imu_gyro_quaternion_w, double sys_imu_gyro_quaternion_x, double sys_imu_gyro_quaternion_y, double sys_imu_gyro_quaternion_z, double sys_imuGyroYawFlat, double sys_imuGyroYawLandscape, double sys_imuGyroYawPortrait, long alertsGeneration, int alertsBufferVersion, int alertsBufferSize) {
+    builder.prep(8, 4560);
     builder.putInt(alertsBufferSize);
     builder.putInt(alertsBufferVersion);
     builder.putLong(alertsGeneration);
-    builder.prep(8, 1376);
+    builder.prep(8, 1576);
     builder.putDouble(sys_imuGyroYawPortrait);
     builder.putDouble(sys_imuGyroYawLandscape);
     builder.putDouble(sys_imuGyroYawFlat);
@@ -73,6 +73,13 @@ public final class CoreInputs extends Struct {
     builder.putDouble(sys_imu_accel_raw_z);
     builder.putDouble(sys_imu_accel_raw_y);
     builder.putDouble(sys_imu_accel_raw_x);
+    builder.pad(4);
+    builder.putInt(sys_emmcPreEol);
+    builder.putInt(sys_emmcLifetimeB);
+    builder.putInt(sys_emmcLifetimeA);
+    for (int _idx0 = 32; _idx0 > 0; _idx0--) {
+      builder.putByte((byte) sys_emmcStatus[_idx0-1]);
+    }
     builder.putDouble(sys_storagePercent);
     builder.putLong(sys_storageTotalBytes);
     builder.putLong(sys_storageUsageBytes);
@@ -93,7 +100,12 @@ public final class CoreInputs extends Struct {
     builder.putDouble(sys_cpuTemp);
     builder.putDouble(sys_cpuPercent);
     for (int _idx0 = 5; _idx0 > 0; _idx0--) {
-      builder.prep(8, 32);
+      builder.prep(8, 56);
+      builder.pad(4);
+      for (int _idx1 = 16; _idx1 > 0; _idx1--) {
+        builder.putByte((byte) sys_network_can_info_owner[_idx0-1][_idx1-1]);
+      }
+      builder.putInt(sys_network_can_info_mode[_idx0-1]);
       builder.putDouble(sys_network_can_info_fps[_idx0-1]);
       builder.putDouble(sys_network_can_info_utilizationPercent[_idx0-1]);
       builder.pad(5);
@@ -164,7 +176,10 @@ public final class CoreInputs extends Struct {
     builder.putLong(sys_faultCountCanbusUnavail);
     builder.putLong(sys_faultCountCanbusDown);
     builder.putLong(sys_faultCountBrownout);
-    builder.pad(7);
+    builder.pad(5);
+    builder.putBoolean(sys_faultEmmc);
+    builder.putBoolean(sys_faultUndervoltageSticky);
+    builder.putBoolean(sys_faultUndervoltage);
     builder.putBoolean(sys_faultUsb);
     builder.putBoolean(sys_faultRsl);
     builder.putBoolean(sys_faultIo);
@@ -173,13 +188,18 @@ public final class CoreInputs extends Struct {
     builder.putBoolean(sys_faultCanbusUnavail);
     builder.putBoolean(sys_faultCanbusDown);
     builder.putBoolean(sys_faultBrownout);
+    builder.putInt((int) sys_dsIpAddress);
+    builder.putInt(sys_commsDisableCount);
+    builder.putInt(sys_runtimeType);
+    builder.pad(3);
+    for (int _idx0 = 32; _idx0 > 0; _idx0--) {
+      builder.putByte((byte) sys_serialNumber[_idx0-1]);
+    }
     builder.putBoolean(sys_epochTimeValid);
     builder.putLong(sys_epochTime);
     builder.putLong(sys_teamNumber);
-    builder.putLong(sys_ioRxFrequency);
-    builder.putLong(sys_ioFrequency);
     builder.pad(7);
-    builder.putBoolean(sys_watchdogActive);
+    builder.putBoolean(sys_systemActive);
     builder.putDouble(sys_batteryVoltage);
     builder.prep(8, 256);
     builder.putDouble(pdp_totalEnergy);

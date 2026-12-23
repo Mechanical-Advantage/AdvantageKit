@@ -10,6 +10,9 @@ namespace org.littletonrobotics.conduit.schema;
 // OS hash: 65 chars
 // OS slot: 65 chars
 // OS version: 65 chars
+// Serial number: 32 chars
+// CAN owner: 16 chars
+// eMMC status: 32 chars
 
 // If you change any of these numbers, you MUST update the corresponding constants in api and io implementations!
 
@@ -87,6 +90,8 @@ struct CANInfo {
     is_up:bool;
     utilization_percent:float64;
     fps:float64;
+    mode:int32;
+    owner:[uint8:16];
 }
 
 struct Vector3 {
@@ -104,12 +109,14 @@ struct Vector4 {
 
 struct SystemData {
     battery_voltage:float64;
-    watchdog_active:bool;
-    io_frequency:int64;    
-    io_rx_frequency:int64;
+    system_active:bool;
     team_number:int64;
     epoch_time:int64;
     epoch_time_valid:bool;
+    serial_number:[uint8:32];
+    runtime_type:int32;
+    comms_disable_count:int32;
+    ds_ip_address:uint32;
 
     fault_brownout:bool;
     fault_canbus_down:bool;
@@ -119,6 +126,9 @@ struct SystemData {
     fault_io:bool;
     fault_rsl:bool;
     fault_usb:bool;
+    fault_undervoltage:bool;
+    fault_undervoltage_sticky:bool;
+    fault_emmc:bool;
 
     fault_count_brownout:int64;
     fault_count_canbus_down:int64;
@@ -149,6 +159,10 @@ struct SystemData {
     storage_usage_bytes:int64;
     storage_total_bytes:int64;
     storage_percent:float64;
+    emmc_status:[uint8:32];
+    emmc_lifetime_a:int32;
+    emmc_lifetime_b:int32;
+    emmc_pre_eol:int32;
 
     imu_accel_raw:Vector3;
     imu_gyro_rates:Vector3;

@@ -43,6 +43,7 @@ class LoggedDriverStation {
     table.put("EmergencyStop", (controlWord & (1L << 59)) != 0);
     table.put("FMSAttached", (controlWord & (1L << 60)) != 0);
     table.put("DSAttached", (controlWord & (1L << 61)) != 0);
+    table.put("DSAddress", conduit.getDriverStationIP()); // Not replayed
 
     for (int id = 0; id < ConduitApi.NUM_JOYSTICKS; id++) {
       LogTable joystickTable = table.getSubtable("Joystick" + Integer.toString(id));

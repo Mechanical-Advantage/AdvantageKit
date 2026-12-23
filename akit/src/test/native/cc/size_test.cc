@@ -149,10 +149,20 @@ TEST_CASE("PDPDataSizes", "[SizeTests]") {
 
 TEST_CASE("SysDataSizes", "[SizeTests]") {
 	schema::SystemData sys;
+	schema::CANInfo can_info;
 
 	REQUIRE(sizeof(decltype(HAL_GetVinVoltage(0))) ==
 			sizeof(decltype(sys.battery_voltage())));
 
 	REQUIRE(sizeof(decltype(WPI_GetSystemTime())) ==
 			sizeof(decltype(sys.epoch_time())));
+
+	REQUIRE(sizeof(decltype(HAL_GetRuntimeType())) ==
+			sizeof(decltype(sys.runtime_type())));
+
+	REQUIRE(sizeof(decltype(HAL_GetCommsDisableCount(0))) ==
+			sizeof(decltype(sys.comms_disable_count())));
+
+	REQUIRE(sizeof(decltype(HAL_CAN_GetBusMode(0, 0))) ==
+			sizeof(decltype(can_info.mode())));
 }
