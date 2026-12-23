@@ -14,6 +14,7 @@ import org.littletonrobotics.junction.LogMetadataUtil;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LogTable.LogValue;
 import org.wpilib.networktables.*;
+import org.wpilib.util.UsageReporting;
 
 /** Publishes log data using NT4. */
 public class NT4Publisher implements LogDataReceiver {
@@ -35,6 +36,10 @@ public class NT4Publisher implements LogDataReceiver {
         akitTable
             .getIntegerTopic(timestampKey.substring(1))
             .publishEx(IntegerTopic.TYPE_STRING, timestampPropertiesJson, PubSubOption.SEND_ALL);
+  }
+
+  public void start() {
+    UsageReporting.reportUsage("AdvantageKit/NT4Publisher", "");
   }
 
   public void putTable(LogTable table) {

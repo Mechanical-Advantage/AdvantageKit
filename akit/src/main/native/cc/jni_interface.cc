@@ -43,6 +43,6 @@ Java_org_littletonrobotics_conduit_ConduitJni_start(JNIEnv* env, jclass clazz) {
 
 JNIEXPORT void JNICALL
 Java_org_littletonrobotics_conduit_ConduitJni_configurePowerDistribution(
-		JNIEnv* env, jclass clazz, jint bus, jint module, jint moduleType) {
-	akit::conduit::wpilibio::configurePDP(env, bus, module, moduleType);
+		JNIEnv* env, jclass clazz, jobject powerDistribution) {
+	akit::conduit::wpilibio::configurePDP(env, powerDistribution);
 }

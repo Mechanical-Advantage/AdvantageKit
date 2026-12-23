@@ -1,12 +1,10 @@
 # 👋 What is AdvantageKit? {#what-is-advantagekit}
 
-AdvantageKit is a logging framework. But to understand it, we need to start by looking at FRC robot code in general. Here's what all robot code fundamentally looks like:
+AdvantageKit is a logging framework. But to understand it, we need to start by looking at robot code in general. Here's what all robot code fundamentally looks like:
 
 ![Logging Diagram #1](img/what-is-diagram-1.png)
 
-There are **inputs** like sensors and driver inputs and **outputs** like motor commands and other calculated values. The task of the **robot code** is to convert **inputs** into **outputs**.
-
-A variety of logging frameworks already exist in FRC, from built-in tools like the Driver Station and [WPILib logging](https://docs.wpilib.org/en/stable/docs/software/telemetry/datalog.html) all the way to fully custom solutions. Most of these frameworks follow a similar structure, which looks this:
+There are **inputs** like sensors and driver inputs and **outputs** like motor commands and other calculated values. The task of the **robot code** is to convert **inputs** into **outputs**. Basic data logging typically follows a structure like this:
 
 ![Logging Diagram #2](img/what-is-diagram-2.png)
 

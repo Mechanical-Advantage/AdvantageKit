@@ -7,18 +7,42 @@
 
 package org.littletonrobotics.junction;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.wpilib.units.Units.Rotations;
 
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Twist2d;
 import org.wpilib.units.measure.Angle;
 
 /*
  * Units tests for testing storing/retrieving entries in a log table.
  */
 public class LogTableTest {
-  private static record TestRecord(int x, double y) {}
+  public static record TestRecord(int x, double y) {}
+
+  public enum TestEnum {
+    ALPHA,
+    BETA
+  }
+
+  @AutoLog
+  public static class NullDefaultInputs {
+    public int[] intArray;
+    public Twist2d twist;
+    public Twist2d[] twistArray;
+    public Twist2d[][] twist2dArray;
+    public TestEnum enumVal;
+    public TestEnum[] enumArray;
+    public TestEnum[][] enum2dArray;
+    public TestRecord recordVal;
+    public TestRecord[] recordArray;
+    public TestRecord[][] record2dArray;
+    public Angle angle;
+  }
 
   @Test
   public void TestMeasureExplicit() {
@@ -70,5 +94,154 @@ public class LogTableTest {
 
     // Verify that it is stored as a struct
     assertTrue(table.get("NormalRecord").customTypeStr.startsWith("struct:"));
+  }
+
+  @Test
+  public void TestIntArrayWithNullDefault() {
+    LogTable table = new LogTable(0);
+    int[] expected = new int[] {1, 2, 3};
+    table.put("Ints", expected);
+
+    int[] defaultValue = null;
+    assertArrayEquals(expected, table.get("Ints", defaultValue));
+    assertNull(table.get("Missing", defaultValue));
+  }
+
+  @Test
+  public void TestStruct2dExplicitWithNullDefault() {
+    LogTable table = new LogTable(0);
+    Twist2d[][] expected =
+        new Twist2d[][] {
+          new Twist2d[] {new Twist2d(1.0, 2.0, 3.0)},
+          new Twist2d[] {new Twist2d(4.0, 5.0, 6.0), new Twist2d(7.0, 8.0, 9.0)}
+        };
+    table.put("Twist2d", Twist2d.struct, expected);
+
+    Twist2d[][] defaultValue = null;
+    Twist2d[][] actual = table.get("Twist2d", Twist2d.struct, defaultValue);
+    assertEquals(expected.length, actual.length);
+    for (int i = 0; i < expected.length; i++) {
+      assertArrayEquals(expected[i], actual[i]);
+    }
+  }
+
+  @Test
+  public void TestStructAndProtoWithClassAndNullDefault() {
+    LogTable table = new LogTable(0);
+    Twist2d expected = new Twist2d(1.0, 2.0, 3.0);
+    table.put("TwistStruct", expected);
+    table.put("TwistProto", Twist2d.proto, expected);
+
+    Twist2d defaultValue = null;
+    assertEquals(expected, table.get("TwistStruct", Twist2d.class, defaultValue));
+    assertEquals(expected, table.get("TwistProto", Twist2d.class, defaultValue));
+    assertNull(table.get("Missing", Twist2d.class, defaultValue));
+
+    // 2-arg overloads with null default should not throw
+    assertNull(assertDoesNotThrow(() -> table.get("TwistStruct", defaultValue)));
+    assertNull(assertDoesNotThrow(() -> table.get("TwistProto", defaultValue)));
+  }
+
+  @Test
+  public void TestStructArraysWithClassAndNullDefault() {
+    LogTable table = new LogTable(0);
+    Twist2d[] expected1d = new Twist2d[] {new Twist2d(1.0, 2.0, 3.0), new Twist2d(4.0, 5.0, 6.0)};
+    Twist2d[][] expected2d = new Twist2d[][] {expected1d};
+    table.put("Twist1d", expected1d);
+    table.put("Twist2d", expected2d);
+
+    Twist2d[] default1d = null;
+    Twist2d[][] default2d = null;
+    assertArrayEquals(expected1d, table.get("Twist1d", Twist2d.class, default1d));
+    Twist2d[][] actual2d = table.get("Twist2d", Twist2d.class, default2d);
+    assertEquals(1, actual2d.length);
+    assertArrayEquals(expected1d, actual2d[0]);
+
+    assertNull(assertDoesNotThrow(() -> table.get("Twist1d", default1d)));
+    assertNull(assertDoesNotThrow(() -> table.get("Twist2d", default2d)));
+  }
+
+  @Test
+  public void TestEnumsWithClassAndNullDefault() {
+    LogTable table = new LogTable(0);
+    TestEnum[] expected1d = new TestEnum[] {TestEnum.ALPHA, TestEnum.BETA};
+    TestEnum[][] expected2d = new TestEnum[][] {expected1d};
+    table.put("Enum", TestEnum.BETA);
+    table.put("Enum1d", expected1d);
+    table.put("Enum2d", expected2d);
+
+    TestEnum defaultVal = null;
+    TestEnum[] default1d = null;
+    TestEnum[][] default2d = null;
+    assertEquals(TestEnum.BETA, table.get("Enum", TestEnum.class, defaultVal));
+    assertArrayEquals(expected1d, table.get("Enum1d", TestEnum.class, default1d));
+    TestEnum[][] actual2d = table.get("Enum2d", TestEnum.class, default2d);
+    assertEquals(1, actual2d.length);
+    assertArrayEquals(expected1d, actual2d[0]);
+
+    assertNull(assertDoesNotThrow(() -> table.get("Enum", defaultVal)));
+    assertNull(assertDoesNotThrow(() -> table.get("Enum1d", default1d)));
+    assertNull(assertDoesNotThrow(() -> table.get("Enum2d", default2d)));
+  }
+
+  @Test
+  public void TestRecordsWithClassAndNullDefault() {
+    LogTable table = new LogTable(0);
+    TestRecord expected = new TestRecord(42, 3.14);
+    TestRecord[] expected1d = new TestRecord[] {expected, new TestRecord(7, 2.71)};
+    TestRecord[][] expected2d = new TestRecord[][] {expected1d};
+    table.put("Rec", expected);
+    table.put("Rec1d", expected1d);
+    table.put("Rec2d", expected2d);
+
+    TestRecord defaultVal = null;
+    TestRecord[] default1d = null;
+    TestRecord[][] default2d = null;
+    assertEquals(expected, table.get("Rec", TestRecord.class, defaultVal));
+    assertArrayEquals(expected1d, table.get("Rec1d", TestRecord.class, default1d));
+    TestRecord[][] actual2d = table.get("Rec2d", TestRecord.class, default2d);
+    assertEquals(1, actual2d.length);
+    assertArrayEquals(expected1d, actual2d[0]);
+
+    assertNull(assertDoesNotThrow(() -> table.get("Rec", defaultVal)));
+    assertNull(assertDoesNotThrow(() -> table.get("Rec1d", default1d)));
+    assertNull(assertDoesNotThrow(() -> table.get("Rec2d", default2d)));
+  }
+
+  @Test
+  public void TestAutoLogReplayWithNullDefaults() {
+    NullDefaultInputsAutoLogged source = new NullDefaultInputsAutoLogged();
+    source.intArray = new int[] {10, 20};
+    source.twist = new Twist2d(1.0, 2.0, 3.0);
+    source.twistArray = new Twist2d[] {new Twist2d(4.0, 5.0, 6.0)};
+    source.twist2dArray = new Twist2d[][] {source.twistArray};
+    source.enumVal = TestEnum.BETA;
+    source.enumArray = new TestEnum[] {TestEnum.ALPHA, TestEnum.BETA};
+    source.enum2dArray = new TestEnum[][] {source.enumArray};
+    source.recordVal = new TestRecord(1, 2.5);
+    source.recordArray = new TestRecord[] {source.recordVal};
+    source.record2dArray = new TestRecord[][] {source.recordArray};
+    source.angle = Rotations.of(0.25);
+
+    LogTable table = new LogTable(0);
+    source.toLog(table);
+
+    // Replay into a fresh AutoLogged instance where every field starts as null
+    NullDefaultInputsAutoLogged replayed = new NullDefaultInputsAutoLogged();
+    assertDoesNotThrow(() -> replayed.clone());
+    assertDoesNotThrow(() -> replayed.fromLog(table));
+
+    assertArrayEquals(source.intArray, replayed.intArray);
+    assertEquals(source.twist, replayed.twist);
+    assertArrayEquals(source.twistArray, replayed.twistArray);
+    assertArrayEquals(source.twist2dArray[0], replayed.twist2dArray[0]);
+    assertEquals(source.enumVal, replayed.enumVal);
+    assertArrayEquals(source.enumArray, replayed.enumArray);
+    assertArrayEquals(source.enum2dArray[0], replayed.enum2dArray[0]);
+    assertEquals(source.recordVal, replayed.recordVal);
+    assertArrayEquals(source.recordArray, replayed.recordArray);
+    assertArrayEquals(source.record2dArray[0], replayed.record2dArray[0]);
+    // Measure cannot be reconstructed from null default, so it logs an error and stays null
+    assertNull(replayed.angle);
   }
 }

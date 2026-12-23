@@ -31,18 +31,11 @@ using namespace std::chrono_literals;
 void SystemReader::start() {
 	const auto inst = wpi::nt::NetworkTableInstance {
 			HAL_GetSystemServerHandle() };
-	const auto netcomm_table = inst.GetTable("Netcomm");
 	const auto sys_table = inst.GetTable("sys");
-	const auto imu_table = inst.GetTable("imu");
 	const auto diagnostics_table = inst.GetTable("diagnostics");
+	const auto canbus_table = inst.GetTable("canbus");
 
-	watchdog_active_sub = inst.GetBooleanTopic(
-			"/Netcomm/Control/WatchdogActive").Subscribe(false);
-	io_frequency_sub = sys_table->GetIntegerTopic("iofreq").Subscribe(0);
-	io_rx_frequency_sub = sys_table->GetIntegerTopic("iorxfreq").Subscribe(0);
-	team_number_sub = sys_table->GetIntegerTopic("teamnum").Subscribe(-1);
-	epoch_time_valid_sub = netcomm_table->GetBooleanTopic(
-			"Control/HasSetWallClock").Subscribe(false);
+	ds_ip_sub = sys_table->GetIntegerTopic("dsip").Subscribe(0);
 
 	const auto faults_table = sys_table->GetSubTable("faults");
 	faults_data_sub = faults_table->GetStructTopic < IOFaults
@@ -51,6 +44,11 @@ void SystemReader::start() {
 			faults_table->GetIntegerTopic("canbus_down").Subscribe(0);
 	fault_canbus_unavail_sub =
 			faults_table->GetIntegerTopic("canbus_unavail").Subscribe(0);
+	fault_emmc_sub = faults_table->GetIntegerTopic("emmcstate").Subscribe(0);
+	fault_undervoltage_sub = sys_table->GetIntegerTopic("undervolt").Subscribe(
+			0);
+	fault_undervoltage_sticky_sub =
+			sys_table->GetIntegerTopic("undervolt_seen").Subscribe(0);
 
 	const auto fault_counts_table = sys_table->GetSubTable("faultcounts");
 	fault_count_canbus_down_sub = fault_counts_table->GetIntegerTopic(
@@ -72,6 +70,8 @@ void SystemReader::start() {
 	for (int i = 0; i < NUM_CAN_BUSES; i++) {
 		network_can_subs[i] = diagnostics_table->GetDoubleArrayTopic(
 				"can_s" + std::to_string(i)).Subscribe(network_default);
+		network_can_owner_subs[i] = canbus_table->GetSubTable(
+				"s" + std::to_string(i))->GetStringTopic("owner").Subscribe("");
 	}
 	network_can_info_sub = diagnostics_table->GetStructArrayTopic
 			< CanBusInfoEntry > ("canbusinfo").Subscribe( { });
@@ -82,9 +82,6 @@ void SystemReader::start() {
 			diagnostics_table->GetDoubleArrayTopic("canbusfps").Subscribe(
 					std::vector<double>(NUM_CAN_BUSES, 0.0));
 
-	cpu_percent_sub = sys_table->GetDoubleTopic("cpu").Subscribe(0.0);
-	cpu_temp_sub = sys_table->GetDoubleTopic("temp").Subscribe(0.0);
-	current_3v3_sub = sys_table->GetDoubleTopic("current3v3").Subscribe(0.0);
 	os_hash_sub = sys_table->GetStringTopic("oshash").Subscribe("");
 	os_slot_sub = sys_table->GetStringTopic("osslot").Subscribe("");
 	os_version_sub = sys_table->GetStringTopic("osver").Subscribe("");
@@ -99,6 +96,14 @@ void SystemReader::start() {
 	storage_total_bytes_sub =
 			sys_table->GetIntegerTopic("storagetotal").Subscribe(0);
 	storage_percent_sub = sys_table->GetDoubleTopic("storageutil").Subscribe(0);
+
+	const auto emmc_table = sys_table->GetSubTable("emmc");
+	emmc_status_sub = emmc_table->GetStringTopic("status").Subscribe("");
+	emmc_lifetime_a_sub = emmc_table->GetIntegerTopic("lifetime_a").Subscribe(
+			0);
+	emmc_lifetime_b_sub = emmc_table->GetIntegerTopic("lifetime_b").Subscribe(
+			0);
+	emmc_pre_eol_sub = emmc_table->GetIntegerTopic("pre_eol").Subscribe(0);
 }
 
 void SystemReader::update_network_status(
@@ -121,15 +126,29 @@ void SystemReader::read(schema::SystemData *system_buf) {
 	int64_t timestamp;
 
 	system_buf->mutate_battery_voltage(HAL_GetVinVoltage(&status));
-	system_buf->mutate_watchdog_active(watchdog_active_sub.Get());
-	system_buf->mutate_io_frequency(io_frequency_sub.Get());
-	system_buf->mutate_io_rx_frequency(io_rx_frequency_sub.Get());
-	system_buf->mutate_team_number(team_number_sub.Get());
+	system_buf->mutate_system_active(HAL_GetSystemActive(&status));
+	system_buf->mutate_team_number(HAL_GetTeamNumber());
 	system_buf->mutate_epoch_time(WPI_GetSystemTime());
-	system_buf->mutate_epoch_time_valid(epoch_time_valid_sub.Get());
+	system_buf->mutate_epoch_time_valid(HAL_GetSystemTimeValid(&status));
+
+	WPI_String serial_number;
+	HAL_GetSerialNumber(&serial_number);
+	std::memset(system_buf->mutable_serial_number()->Data(), 0,
+			system_buf->serial_number()->size());
+	if (serial_number.str != nullptr) {
+		std::memcpy(system_buf->mutable_serial_number()->Data(),
+				serial_number.str,
+				std::min < size_t
+						> (system_buf->serial_number()->size() - 1, serial_number.len));
+	}
+	WPI_FreeString(&serial_number);
+
+	system_buf->mutate_runtime_type(static_cast<int32_t>(HAL_GetRuntimeType()));
+	system_buf->mutate_comms_disable_count(HAL_GetCommsDisableCount(&status));
+	system_buf->mutate_ds_ip_address(static_cast<uint32_t>(ds_ip_sub.Get()));
 
 	const auto faults_data = faults_data_sub.Get();
-	system_buf->mutate_fault_brownout(faults_data.brownout);
+	system_buf->mutate_fault_brownout(HAL_GetBrownedOut(&status));
 	system_buf->mutate_fault_canbus_down(fault_canbus_down_sub.Get() != 0);
 	system_buf->mutate_fault_canbus_unavail(
 			fault_canbus_unavail_sub.Get() != 0);
@@ -138,8 +157,12 @@ void SystemReader::read(schema::SystemData *system_buf) {
 	system_buf->mutate_fault_io(faults_data.io);
 	system_buf->mutate_fault_rsl(faults_data.rsl);
 	system_buf->mutate_fault_usb(faults_data.usb);
+	system_buf->mutate_fault_undervoltage(fault_undervoltage_sub.Get() != 0);
+	system_buf->mutate_fault_undervoltage_sticky(
+			fault_undervoltage_sticky_sub.Get() != 0);
+	system_buf->mutate_fault_emmc(fault_emmc_sub.Get() != 0);
 
-	system_buf->mutate_fault_count_brownout(faults_data.brownoutCount);
+	system_buf->mutate_fault_count_brownout(HAL_GetBrownoutCount(&status));
 	system_buf->mutate_fault_count_canbus_down(
 			fault_count_canbus_down_sub.Get());
 	system_buf->mutate_fault_count_canbus_unavail(
@@ -194,11 +217,20 @@ void SystemReader::read(schema::SystemData *system_buf) {
 		} else {
 			can_info_buf.mutate_fps(0.0);
 		}
+		can_info_buf.mutate_mode(
+				static_cast<int32_t>(HAL_CAN_GetBusMode(static_cast<int32_t>(i),
+						&status)));
+		auto can_owner = network_can_owner_subs[i].Get();
+		std::memset(can_info_buf.mutable_owner()->Data(), 0,
+				can_info_buf.owner()->size());
+		std::memcpy(can_info_buf.mutable_owner()->Data(), can_owner.data(),
+				std::min < size_t
+						> (can_info_buf.owner()->size() - 1, can_owner.size()));
 	}
 
-	system_buf->mutate_cpu_percent(cpu_percent_sub.Get());
-	system_buf->mutate_cpu_temp(cpu_temp_sub.Get());
-	system_buf->mutate_current_3v3(current_3v3_sub.Get());
+	system_buf->mutate_cpu_percent(HAL_GetCPUUtilization(&status));
+	system_buf->mutate_cpu_temp(HAL_GetCPUTemp(&status));
+	system_buf->mutate_current_3v3(HAL_GetUserCurrent3V3(&status));
 
 	auto os_hash = os_hash_sub.Get();
 	std::memset(system_buf->mutable_os_hash()->Data(), 0,
@@ -228,6 +260,19 @@ void SystemReader::read(schema::SystemData *system_buf) {
 	system_buf->mutate_storage_usage_bytes(storage_usage_bytes_sub.Get());
 	system_buf->mutate_storage_total_bytes(storage_total_bytes_sub.Get());
 	system_buf->mutate_storage_percent(storage_percent_sub.Get());
+
+	auto emmc_status = emmc_status_sub.Get();
+	std::memset(system_buf->mutable_emmc_status()->Data(), 0,
+			system_buf->emmc_status()->size());
+	std::memcpy(system_buf->mutable_emmc_status()->Data(), emmc_status.data(),
+			std::min < size_t
+					> (system_buf->emmc_status()->size() - 1, emmc_status.size()));
+	system_buf->mutate_emmc_lifetime_a(
+			static_cast<int32_t>(emmc_lifetime_a_sub.Get()));
+	system_buf->mutate_emmc_lifetime_b(
+			static_cast<int32_t>(emmc_lifetime_b_sub.Get()));
+	system_buf->mutate_emmc_pre_eol(
+			static_cast<int32_t>(emmc_pre_eol_sub.Get()));
 
 	HAL_Acceleration3d accel;
 	HAL_GetIMUAcceleration(&accel, &status);

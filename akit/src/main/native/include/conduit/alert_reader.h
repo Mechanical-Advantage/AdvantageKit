@@ -8,6 +8,7 @@
 #pragma once
 
 #include <wpi/util/Alert.h>
+#include <wpi/util/AlertReader.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -21,9 +22,9 @@
 #include "conduit_schema_generated.h"
 using namespace org::littletonrobotics::conduit;
 
-// Reads active alerts synchronously from the WPILib/mrclib alert backend,
-// diffs against the previous cycle in native code, and serializes only
-// changed groups into a reusable shared byte buffer.
+// Reads active alerts incrementally from the WPILib/mrclib alert backend via
+// WPI_AlertReaderHandle, diffs against the previous cycle in native code, and
+// serializes only changed groups into a reusable shared byte buffer.
 //
 // Shared Alert Buffer Binary Format (little-endian):
 //   int32  num_groups               // Number of changed groups in this update
@@ -38,12 +39,27 @@ using namespace org::littletonrobotics::conduit;
 //     String     := int32 byte_len, uint8[byte_len] (UTF-8, not null-terminated)
 class AlertReader {
 public:
+	AlertReader() = default;
+	~AlertReader();
+
+	AlertReader(const AlertReader&) = delete;
+	AlertReader& operator=(const AlertReader&) = delete;
+
 	void read(schema::CoreInputs *corein_view);
 
 	void* get_buffer();
 	size_t get_buffer_capacity() const;
 
 private:
+	static constexpr size_t kReaderCapacity = 256;
+
+	struct ObservedAlert {
+		std::string group;
+		std::string text;
+		int64_t active_start_time = 0;
+		int32_t level = 0;
+	};
+
 	struct ActiveAlertRef {
 		int64_t active_start_time;
 		int32_t level;
@@ -56,10 +72,12 @@ private:
 		std::vector<std::string> infos;
 	};
 
-	std::vector<WPI_AlertInfo> raw_alerts_;
+	WPI_AlertReaderHandle reader_ = nullptr;
+	std::map<std::string, ObservedAlert, std::less<>> observed_alerts_;
 	std::set<std::string, std::less<>> known_groups_;
+	std::set<std::string, std::less<>> affected_groups_;
 	std::map<std::string, GroupState, std::less<>> cached_groups_;
-	std::map<std::string_view, std::vector<ActiveAlertRef>> active_by_group_;
+	std::vector<ActiveAlertRef> tmp_active_;
 	std::vector<std::string_view> tmp_errors_;
 	std::vector<std::string_view> tmp_warnings_;
 	std::vector<std::string_view> tmp_infos_;

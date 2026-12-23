@@ -59,11 +59,18 @@
   ],
   "java.debug.settings.enableRunDebugCodeLens": false,
   "java.dependency.enableDependencyCheckup": false,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
   "editor.defaultFormatter": "richardwillis.vscode-spotless-gradle",
+  "spotlessGradle.format.enable": true,
+  "spotlessGradle.diagnostics.enable": false,
   "[json]": {
     "editor.defaultFormatter": "richardwillis.vscode-spotless-gradle"
   },
   "[java]": {
     "editor.defaultFormatter": "richardwillis.vscode-spotless-gradle"
+  },
+  "[groovy]": {
+    "editor.tabSize": 4
   }
 }

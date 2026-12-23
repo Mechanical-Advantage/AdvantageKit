@@ -4,7 +4,11 @@ ext.licenseFile = files("${rootDir.parent}/LICENSE")
 
 def pubVersion = findProperty("publishingVersion") ?: "dev"
 
-def wpilibYear = '2027_alpha7'
+def wpilibVersionMatcher = (wpilibVersion =~ /^(\d+\.\d+-\d+)/)
+if (!wpilibVersionMatcher.find()) {
+    throw new GradleException("Cannot derive vendordep wpilibVersion from '${wpilibVersion}'")
+}
+def vendordepWpilibVersion = wpilibVersionMatcher.group(1)
 
 task libraryBuild() {}
 
@@ -59,6 +63,7 @@ tasks.matching {it != cleanReleaseRepo}.all {it.dependsOn cleanReleaseRepo}
 
 task vendordep(type: Copy) {
     inputs.property("publishingVersion", pubVersion) // Force task to invalidate if the property changes
+    inputs.property("wpilibVersion", vendordepWpilibVersion)
 
     from "$rootDir/AdvantageKit.json"
     into "$buildDir/vendordep"
@@ -66,7 +71,7 @@ task vendordep(type: Copy) {
             "groupId": artifactGroupId,
             "javaArtifactId": javaArtifactId,
             "jniArtifactId": wpilibioArtifactId,
-            "wpilibYear": wpilibYear)
+            "wpilibVersion": vendordepWpilibVersion)
 }
 
 build.dependsOn vendordep
@@ -99,10 +104,10 @@ model {
                     version pubVersion
                 }
 
-                autolog(MavenPublication) {
-                    from project(":autolog").components.java
+                processor(MavenPublication) {
+                    from project(":processor").components.java
 
-                    artifactId = "akit-autolog"
+                    artifactId = "akit-processor"
                     groupId artifactGroupId
                     version pubVersion
                 }

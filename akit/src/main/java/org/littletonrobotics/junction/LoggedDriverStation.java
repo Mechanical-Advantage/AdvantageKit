@@ -9,7 +9,7 @@ package org.littletonrobotics.junction;
 
 import org.littletonrobotics.conduit.ConduitApi;
 import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.hardware.hal.simulation.DriverStationDataJNI;
@@ -39,10 +39,11 @@ class LoggedDriverStation {
     table.put("Enabled", (controlWord & (1L << 58)) != 0);
     table.put("RobotMode", RobotMode.fromInt((int) (controlWord >> 56) & 3));
     table.put("OpModeId", opModeId);
-    table.put("OpMode", DriverStationBackend.getOpMode()); // Not replayed
+    table.put("OpMode", RobotState.getOpMode()); // Not replayed
     table.put("EmergencyStop", (controlWord & (1L << 59)) != 0);
     table.put("FMSAttached", (controlWord & (1L << 60)) != 0);
     table.put("DSAttached", (controlWord & (1L << 61)) != 0);
+    table.put("DSAddress", conduit.getDriverStationIP()); // Not replayed
 
     for (int id = 0; id < ConduitApi.NUM_JOYSTICKS; id++) {
       LogTable joystickTable = table.getSubtable("Joystick" + Integer.toString(id));

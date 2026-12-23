@@ -59,16 +59,15 @@ class RecordStruct implements Struct {
         schema.append("bool ");
         schema.append(component.getName());
         schema.append(";");
-        packFunctions.add(
-            (ByteBuffer bb, Object record) -> {
-              try {
-                bb.put(((boolean) accessor.invoke(record)) ? (byte) 1 : (byte) 0);
-              } catch (IllegalAccessException
-                  | IllegalArgumentException
-                  | InvocationTargetException e) {
-                e.printStackTrace();
-              }
-            });
+        packFunctions.add((ByteBuffer bb, Object record) -> {
+          try {
+            bb.put(((boolean) accessor.invoke(record)) ? (byte) 1 : (byte) 0);
+          } catch (IllegalAccessException
+              | IllegalArgumentException
+              | InvocationTargetException e) {
+            e.printStackTrace();
+          }
+        });
         unpackFunctions.add((ByteBuffer bb) -> bb.get() != 0);
 
       } else if (component.getType().equals(short.class)) {
@@ -76,16 +75,15 @@ class RecordStruct implements Struct {
         schema.append("int16 ");
         schema.append(component.getName());
         schema.append(";");
-        packFunctions.add(
-            (ByteBuffer bb, Object record) -> {
-              try {
-                bb.putShort((short) accessor.invoke(record));
-              } catch (IllegalAccessException
-                  | IllegalArgumentException
-                  | InvocationTargetException e) {
-                e.printStackTrace();
-              }
-            });
+        packFunctions.add((ByteBuffer bb, Object record) -> {
+          try {
+            bb.putShort((short) accessor.invoke(record));
+          } catch (IllegalAccessException
+              | IllegalArgumentException
+              | InvocationTargetException e) {
+            e.printStackTrace();
+          }
+        });
         unpackFunctions.add((ByteBuffer bb) -> bb.getShort());
 
       } else if (component.getType().equals(int.class)) {
@@ -93,16 +91,15 @@ class RecordStruct implements Struct {
         schema.append("int32 ");
         schema.append(component.getName());
         schema.append(";");
-        packFunctions.add(
-            (ByteBuffer bb, Object record) -> {
-              try {
-                bb.putInt((int) accessor.invoke(record));
-              } catch (IllegalAccessException
-                  | IllegalArgumentException
-                  | InvocationTargetException e) {
-                e.printStackTrace();
-              }
-            });
+        packFunctions.add((ByteBuffer bb, Object record) -> {
+          try {
+            bb.putInt((int) accessor.invoke(record));
+          } catch (IllegalAccessException
+              | IllegalArgumentException
+              | InvocationTargetException e) {
+            e.printStackTrace();
+          }
+        });
         unpackFunctions.add((ByteBuffer bb) -> bb.getInt());
 
       } else if (component.getType().equals(long.class)) {
@@ -110,16 +107,15 @@ class RecordStruct implements Struct {
         schema.append("int64 ");
         schema.append(component.getName());
         schema.append(";");
-        packFunctions.add(
-            (ByteBuffer bb, Object record) -> {
-              try {
-                bb.putLong((long) accessor.invoke(record));
-              } catch (IllegalAccessException
-                  | IllegalArgumentException
-                  | InvocationTargetException e) {
-                e.printStackTrace();
-              }
-            });
+        packFunctions.add((ByteBuffer bb, Object record) -> {
+          try {
+            bb.putLong((long) accessor.invoke(record));
+          } catch (IllegalAccessException
+              | IllegalArgumentException
+              | InvocationTargetException e) {
+            e.printStackTrace();
+          }
+        });
         unpackFunctions.add((ByteBuffer bb) -> bb.getLong());
 
       } else if (component.getType().equals(float.class)) {
@@ -127,16 +123,15 @@ class RecordStruct implements Struct {
         schema.append("float ");
         schema.append(component.getName());
         schema.append(";");
-        packFunctions.add(
-            (ByteBuffer bb, Object record) -> {
-              try {
-                bb.putFloat((float) accessor.invoke(record));
-              } catch (IllegalAccessException
-                  | IllegalArgumentException
-                  | InvocationTargetException e) {
-                e.printStackTrace();
-              }
-            });
+        packFunctions.add((ByteBuffer bb, Object record) -> {
+          try {
+            bb.putFloat((float) accessor.invoke(record));
+          } catch (IllegalAccessException
+              | IllegalArgumentException
+              | InvocationTargetException e) {
+            e.printStackTrace();
+          }
+        });
         unpackFunctions.add((ByteBuffer bb) -> bb.getFloat());
 
       } else if (component.getType().equals(double.class)) {
@@ -144,16 +139,15 @@ class RecordStruct implements Struct {
         schema.append("double ");
         schema.append(component.getName());
         schema.append(";");
-        packFunctions.add(
-            (ByteBuffer bb, Object record) -> {
-              try {
-                bb.putDouble((double) accessor.invoke(record));
-              } catch (IllegalAccessException
-                  | IllegalArgumentException
-                  | InvocationTargetException e) {
-                e.printStackTrace();
-              }
-            });
+        packFunctions.add((ByteBuffer bb, Object record) -> {
+          try {
+            bb.putDouble((double) accessor.invoke(record));
+          } catch (IllegalAccessException
+              | IllegalArgumentException
+              | InvocationTargetException e) {
+            e.printStackTrace();
+          }
+        });
         unpackFunctions.add((ByteBuffer bb) -> bb.getDouble());
 
       } else if (component.getType().isEnum()) {
@@ -171,16 +165,15 @@ class RecordStruct implements Struct {
         schema.append("} int32 ");
         schema.append(component.getName());
         schema.append(";");
-        packFunctions.add(
-            (ByteBuffer bb, Object record) -> {
-              try {
-                bb.putInt(((Enum) accessor.invoke(record)).ordinal());
-              } catch (IllegalAccessException
-                  | IllegalArgumentException
-                  | InvocationTargetException e) {
-                e.printStackTrace();
-              }
-            });
+        packFunctions.add((ByteBuffer bb, Object record) -> {
+          try {
+            bb.putInt(((Enum) accessor.invoke(record)).ordinal());
+          } catch (IllegalAccessException
+              | IllegalArgumentException
+              | InvocationTargetException e) {
+            e.printStackTrace();
+          }
+        });
         unpackFunctions.add((ByteBuffer bb) -> enumValues[bb.getInt()]);
 
       } else if (component.getType().isRecord()
@@ -217,16 +210,15 @@ class RecordStruct implements Struct {
           schema.append(";");
           nestedStructs.add(struct);
           Struct rawStruct = struct;
-          packFunctions.add(
-              (ByteBuffer bb, Object record) -> {
-                try {
-                  rawStruct.pack(bb, accessor.invoke(record));
-                } catch (IllegalAccessException
-                    | IllegalArgumentException
-                    | InvocationTargetException e) {
-                  e.printStackTrace();
-                }
-              });
+          packFunctions.add((ByteBuffer bb, Object record) -> {
+            try {
+              rawStruct.pack(bb, accessor.invoke(record));
+            } catch (IllegalAccessException
+                | IllegalArgumentException
+                | InvocationTargetException e) {
+              e.printStackTrace();
+            }
+          });
           unpackFunctions.add((ByteBuffer bb) -> rawStruct.unpack(bb));
         }
 

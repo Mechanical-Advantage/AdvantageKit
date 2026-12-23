@@ -32,7 +32,7 @@ Add the `createVersionFile` task as a dependency of `compileJava`:
 project.compileJava.dependsOn(createVersionFile)
 gversion {
   srcDir       = "src/main/java/"
-  classPackage = "frc.robot"
+  classPackage = "first.robot"
   className    = "BuildConstants"
   dateFormat   = "yyyy-MM-dd HH:mm:ss z"
   timeZone     = "America/New_York" // Use preferred time zone
@@ -43,7 +43,7 @@ gversion {
 You should also add the `BuildConstants.java` file to the repository `.gitignore`:
 
 ```
-src/main/java/frc/robot/BuildConstants.java
+src/main/java/first/robot/BuildConstants.java
 ```
 
 :::info
@@ -83,7 +83,7 @@ tasks.register("eventDeploy") {
                 workingDir(projectDir)
                 commandLine 'git', 'branch', '--show-current'
             }.standardOutput.asText.get().trim()
-            def commitMessage = "Update at \"${new Date().toString()}\""
+            def commitMessage = "Update at '${new Date().toString()}'"
 
             if (branch.startsWith(branchPrefix)) {
                 providers.exec {

@@ -7,6 +7,8 @@
 
 package org.littletonrobotics.junction;
 
+import static org.wpilib.units.Units.Seconds;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -17,6 +19,8 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -36,11 +40,14 @@ import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
+import org.wpilib.opmode.OpModeEventHandler;
 import org.wpilib.opmode.Teleop;
 import org.wpilib.opmode.Utility;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Watchdog;
 import org.wpilib.tunable.TunableRegistry;
+import org.wpilib.units.measure.Frequency;
+import org.wpilib.units.measure.Time;
 import org.wpilib.util.Color;
 import org.wpilib.util.ConstructorMatch;
 import org.wpilib.util.UsageReporting;
@@ -61,9 +68,29 @@ import org.wpilib.util.WPIUtilJNI;
  * <p>OpModes are constructed when selected on the driver station. While selected and disabled,
  * {@link OpMode#disabledPeriodic()} is called. When enabled, {@link OpMode#start()} is called once
  * and {@link OpMode#periodic()} runs at the rate from {@link #getPeriod()}. On disable or mode
- * switch while enabled, {@link OpMode#end()} is called and the OpModes is then closed and
- * discarded. When no OpModes is selected, {@link #nonePeriodic()} is called. {@link
- * #driverStationConnected()} is called once when the DS first connects.
+ * switch while enabled, {@link OpMode#end()} is called and the OpMode is then closed and discarded.
+ * When no OpMode is selected, {@link #nonePeriodic()} is called. {@link #driverStationConnected()}
+ * is called once when the DS first connects.
+ *
+ * <p>Every period, the robot's loop function runs, calling these in order:
+ *
+ * <ol>
+ *   <li>{@link #disabledPeriodic()}, only while disabled
+ *   <li>{@link OpMode#disabledPeriodic()} of the selected opmode, only while disabled
+ *   <li>{@link #enabledPeriodic()}, only while enabled with an opmode selected
+ *   <li>{@link OpMode#periodic()}, only while enabled with an opmode selected
+ *   <li>{@link #nonePeriodic()}, only when no opmode is selected
+ *   <li>{@link #robotPeriodic()}
+ *   <li>{@link #simulationPeriodic()}, only in simulation
+ * </ol>
+ *
+ * <p>On an enabled transition, {@link OpMode#start()} runs before {@link #enabledPeriodic()} and
+ * the opmode's {@code periodic()} in that same loop.
+ *
+ * <p>One exception to the list above: if an opmode is selected while the robot is already enabled,
+ * its {@code disabledPeriodic()} is called once, right after construction and before {@code
+ * start()}, even though the robot is not disabled. That call happens before {@link
+ * #robotPeriodic()} in that loop.
  */
 public abstract class LoggedOpModeRobot extends RobotBase {
   private final ControlWord word = new ControlWord();
@@ -81,11 +108,19 @@ public abstract class LoggedOpModeRobot extends RobotBase {
   // OpMode lifecycle state
   private long lastModeId = -1;
   private boolean calledDriverStationConnected = false;
-  private boolean lastEnabledState = false;
+  // null until the first loop, so that disabledStart() runs on startup
+  private RobotMode lastMode;
   private OpMode currentOpMode;
   private String currentOpModeName;
   private boolean opModeRunning;
   private final Watchdog watchdog;
+
+  // Keyed by listener ID. IDs only increase, so insertion order is registration order.
+  private int nextListenerId = 1;
+  private final LinkedHashMap<Integer, OpModeEventHandler> selectListeners = new LinkedHashMap<>();
+  private final LinkedHashMap<Integer, OpModeEventHandler> startListeners = new LinkedHashMap<>();
+  private final LinkedHashMap<Integer, OpModeEventHandler> stopListeners = new LinkedHashMap<>();
+  private final LinkedHashMap<Integer, OpModeEventHandler> closeListeners = new LinkedHashMap<>();
 
   private static void reportAddOpModeError(Class<?> cls, String message) {
     DriverStationErrors.reportError(
@@ -528,6 +563,9 @@ public abstract class LoggedOpModeRobot extends RobotBase {
    */
   @SuppressWarnings("this-escape")
   public LoggedOpModeRobot(double period) {
+    // Register custom tunable backend
+    Logger.registerTunableBackend();
+
     // Create our own notifier and callback queue (match C++)
     NotifierJNI.setNotifierName(notifier, "LoggedOpModeRobot");
     this.periodNs = (long) (period * 1_000_000_000.0);
@@ -540,7 +578,96 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     RobotState.publishOpModes();
 
     UsageReporting.reportUsage("Framework", "AdvantageKit_LoggedOpModeRobot");
-    UsageReporting.reportUsage("LoggingFramework", "AdvantageKit");
+  }
+
+  /**
+   * Constructor with specified period.
+   *
+   * @param period The period at which to run the robot and OpMode periodic callbacks.
+   */
+  public LoggedOpModeRobot(Time period) {
+    this(period.in(Seconds));
+  }
+
+  /**
+   * Constructor with specified frequency.
+   *
+   * @param frequency The frequency at which to run the robot and OpMode periodic callbacks.
+   */
+  public LoggedOpModeRobot(Frequency frequency) {
+    this(frequency.asPeriod());
+  }
+
+  /**
+   * Registers a handler that runs after an opmode has been selected on the Driver Station and
+   * constructed, before it is started. This runs once per selection, whether or not the robot is
+   * enabled.
+   *
+   * <p>Handlers run in registration order.
+   *
+   * @param handler The handler to register.
+   * @return An ID that can be passed to {@link #removeListener(int)}.
+   */
+  public int addOpModeSelectListener(OpModeEventHandler handler) {
+    return addListener(selectListeners, handler);
+  }
+
+  /**
+   * Registers a handler that runs after the opmode's {@link OpMode#start()} has run, when the robot
+   * is enabled with the opmode selected.
+   *
+   * <p>Handlers run in registration order.
+   *
+   * @param handler The handler to register.
+   * @return An ID that can be passed to {@link #removeListener(int)}.
+   */
+  public int addOpModeStartListener(OpModeEventHandler handler) {
+    return addListener(startListeners, handler);
+  }
+
+  /**
+   * Registers a handler that runs before the opmode's {@link OpMode#end()} runs. This is only
+   * called for opmodes that were started.
+   *
+   * <p>Handlers run in reverse registration order.
+   *
+   * @param handler The handler to register.
+   * @return An ID that can be passed to {@link #removeListener(int)}.
+   */
+  public int addOpModeStopListener(OpModeEventHandler handler) {
+    return addListener(stopListeners, handler);
+  }
+
+  /**
+   * Registers a handler that runs before the opmode's {@link OpMode#close()} runs. This is called
+   * for every opmode that was constructed, including ones that were selected but never started.
+   *
+   * <p>Handlers run in reverse registration order.
+   *
+   * @param handler The handler to register.
+   * @return An ID that can be passed to {@link #removeListener(int)}.
+   */
+  public int addOpModeCloseListener(OpModeEventHandler handler) {
+    return addListener(closeListeners, handler);
+  }
+
+  /**
+   * Removes a handler registered with one of the add*Listener methods. Does nothing if the ID is
+   * not registered.
+   *
+   * @param id The ID returned when the handler was registered.
+   */
+  public void removeListener(int id) {
+    selectListeners.remove(id);
+    startListeners.remove(id);
+    stopListeners.remove(id);
+    closeListeners.remove(id);
+  }
+
+  private int addListener(Map<Integer, OpModeEventHandler> listeners, OpModeEventHandler handler) {
+    int id = nextListenerId++;
+    listeners.put(id, handler);
+    return id;
   }
 
   /**
@@ -560,29 +687,55 @@ public abstract class LoggedOpModeRobot extends RobotBase {
    */
   public void driverStationConnected() {}
 
-  /** Function called periodically every loop, regardless of enabled state or OpMode selection. */
+  /**
+   * Function called periodically every loop, regardless of enabled state or OpMode selection.
+   *
+   * <p>Runs after {@link #disabledPeriodic()}, the opmode's {@code disabledPeriodic()}, {@link
+   * #enabledPeriodic()}, and {@link #nonePeriodic()}, and before {@link #simulationPeriodic()}.
+   * When an opmode is enabled, this runs after its {@code periodic()} in the same loop.
+   */
   public void robotPeriodic() {}
 
   /** Function called once during robot initialization in simulation. */
-  public void simulationInit() {}
+  public void simulationStart() {}
 
-  /** Function called periodically in simulation. */
+  /**
+   * Function called periodically in simulation.
+   *
+   * <p>Runs after {@link #robotPeriodic()} and the enabled opmode's {@code periodic()} in the same
+   * loop.
+   */
   public void simulationPeriodic() {}
 
-  /** Function called once when the robot becomes disabled. */
-  public void disabledInit() {}
+  /** Function called each time disabled mode starts. */
+  public void disabledStart() {}
 
-  /** Function called periodically while the robot is disabled. */
+  /**
+   * Function called periodically while the robot is disabled.
+   *
+   * <p>Runs first in the loop, before the selected opmode's {@code disabledPeriodic()}, {@link
+   * #nonePeriodic()}, and {@link #robotPeriodic()}. Never runs while enabled.
+   */
   public void disabledPeriodic() {}
 
-  /** Function called once when the robot exits disabled state. */
-  public void disabledExit() {}
+  /** Function called each time disabled mode ends. */
+  public void disabledEnd() {}
 
   /**
    * Function called periodically anytime when no opmode is selected, including when the Driver
    * Station is disconnected.
+   *
+   * <p>Runs after {@link #disabledPeriodic()} and before {@link #robotPeriodic()}.
    */
   public void nonePeriodic() {}
+
+  /**
+   * Function called periodically while the robot is enabled and there is a current opmode.
+   *
+   * <p>Runs before {@link #robotPeriodic()}. When an opmode is enabled, this runs before its {@code
+   * periodic()} in the same period. Never runs while disabled or when no opmode is selected.
+   */
+  public void enabledPeriodic() {}
 
   /**
    * Return the system clock time in nanoseconds for the start of the current loop cycle. This is
@@ -595,7 +748,7 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     return Logger.getTimestamp();
   }
 
-  /** Main robot loop function. Handles disabled state logic and opmode management. */
+  /** Main robot loop function. Handles disabled mode logic and opmode management. */
   private void loopFunc() {
     DriverStationBackend.refreshData();
 
@@ -603,6 +756,8 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     DriverStationBackend.refreshControlWordFromCache(word);
     watchdog.reset();
     final boolean enabled = word.isEnabled();
+    // Treat disabled as unknown
+    final RobotMode mode = enabled ? word.getRobotMode() : RobotMode.UNKNOWN;
     long modeId = word.isDSAttached() ? word.getOpModeId() : 0;
 
     boolean modeChanged = modeId != lastModeId;
@@ -611,7 +766,6 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     if (!calledDriverStationConnected && word.isDSAttached()) {
       calledDriverStationConnected = true;
       driverStationConnected();
-      watchdog.addEpoch("driverStationConnected()");
     }
 
     // Handle opmode changes: tear down the old opmode if the selection changed
@@ -620,7 +774,6 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     }
 
     // Set up new opmode
-    boolean justCreatedOpMode = false;
     if (modeId != 0 && currentOpMode == null && modeChanged) {
       OpModeFactory factory = opModes.get(modeId);
       if (factory != null) {
@@ -637,24 +790,26 @@ public abstract class LoggedOpModeRobot extends RobotBase {
                 false);
           }
 
-          // Call disabledPeriodic immediately for newly created OpMode
-          currentOpMode.disabledPeriodic();
-          watchdog.addEpoch("opMode.disabledPeriodic()");
-          justCreatedOpMode = true;
+          // Extra disabledPeriodic call if selected while already enabled
+          if (enabled) {
+            currentOpMode.disabledPeriodic();
+            watchdog.addEpoch("opMode.disabledPeriodic()");
+          }
+          List.copyOf(selectListeners.values())
+              .forEach(handler -> handler.accept(currentOpModeName, currentOpMode));
         }
       } else {
         DriverStationErrors.reportError("No OpMode found for mode " + modeId, false);
       }
     }
 
-    // Handle enabled state changes
-    boolean justCalledDisabledInit = false;
-    if (lastEnabledState != enabled) {
-      if (enabled) {
-        // Transitioning to enabled
-        disabledExit();
-        watchdog.addEpoch("disabledExit()");
-      } else {
+    // If mode changed, call disabled end and start functions
+    if (lastMode != mode) {
+      if (lastMode == RobotMode.UNKNOWN) {
+        // Transitioning out of disabled
+        disabledEnd();
+      }
+      if (mode == RobotMode.UNKNOWN) {
         // Transitioning to disabled. Only tear down an opmode that was actually
         // running; a freshly selected opmode entering its disabled phase must
         // persist so it can be started on the next enable.
@@ -662,11 +817,10 @@ public abstract class LoggedOpModeRobot extends RobotBase {
           endCurrentOpMode();
           lastModeId = -1; // force recreate next loop
         }
-        disabledInit();
-        watchdog.addEpoch("disabledInit()");
-        justCalledDisabledInit = true;
+        disabledStart();
+        watchdog.addEpoch("disabledStart()");
       }
-      lastEnabledState = enabled;
+      lastMode = mode;
     }
 
     // Start the opmode if enabled and not already started. This single check
@@ -677,18 +831,22 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     }
 
     // Call periodic functions based on current state
+    DriverStationJNI.observeUserProgram(word.getNative());
     if (!enabled) {
-      // Only call disabledPeriodic if we didn't just call disabledInit
-      if (!justCalledDisabledInit) {
-        disabledPeriodic();
-        watchdog.addEpoch("disabledPeriodic()");
-      }
+      disabledPeriodic();
+      watchdog.addEpoch("disabledPeriodic()");
 
       // Call opmode disabledPeriodic if we have one
-      if (currentOpMode != null && !justCreatedOpMode) {
+      if (currentOpMode != null) {
         currentOpMode.disabledPeriodic();
         watchdog.addEpoch("opMode.disabledPeriodic()");
       }
+    } else if (currentOpMode != null) {
+      // Call enabledPeriodic and opmode periodic when enabled with a current opmode
+      enabledPeriodic();
+      watchdog.addEpoch("enabledPeriodic()");
+      currentOpMode.periodic();
+      watchdog.addEpoch("opMode.periodic()");
     }
 
     // Call nonePeriodic when no opmode is selected
@@ -700,15 +858,6 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     // Always call robotPeriodic
     robotPeriodic();
     watchdog.addEpoch("robotPeriodic()");
-
-    // Call OpMode periodic
-    if (enabled && currentOpMode != null && opModeRunning) {
-      currentOpMode.periodic();
-      watchdog.addEpoch("opMode.periodic()");
-    }
-
-    // Always observe user program state
-    DriverStationJNI.observeUserProgram(word.getNative());
 
     TunableRegistry.update();
     watchdog.addEpoch("TunableRegistry.update()");
@@ -741,16 +890,25 @@ public abstract class LoggedOpModeRobot extends RobotBase {
     opModeRunning = true;
     currentOpMode.start();
     watchdog.addEpoch("opMode.start()");
+
+    List.copyOf(startListeners.values())
+        .forEach(handler -> handler.accept(currentOpModeName, currentOpMode));
   }
 
   private void endCurrentOpMode() {
     if (opModeRunning) {
       System.out.println("********** Ending OpMode " + currentOpModeName + " **********");
 
+      List.copyOf(stopListeners.sequencedValues().reversed())
+          .forEach(handler -> handler.accept(currentOpModeName, currentOpMode));
+
       currentOpMode.end();
       watchdog.addEpoch("opMode.end()");
       opModeRunning = false;
     }
+
+    List.copyOf(closeListeners.sequencedValues().reversed())
+        .forEach(handler -> handler.accept(currentOpModeName, currentOpMode));
 
     System.out.println("********** Closing OpMode " + currentOpModeName + " **********");
     currentOpMode.close();
@@ -765,9 +923,10 @@ public abstract class LoggedOpModeRobot extends RobotBase {
       // Robot init methods
       long initStart = RobotController.getMonotonicTime();
       if (isSimulation()) {
-        simulationInit();
+        simulationStart();
       }
-      long initEnd = RobotController.getMonotonicTime(); // Includes Robot constructor and robotInit
+      long initEnd =
+          RobotController.getMonotonicTime(); // Includes Robot constructor and simulationStart
 
       // Register auto logged outputs
       AutoLogOutputManager.addObject(this);
@@ -777,7 +936,7 @@ public abstract class LoggedOpModeRobot extends RobotBase {
 
       // Tell the DS that the robot is ready to be enabled
       System.out.println("********** Robot program startup complete **********");
-      DriverStationBackend.observeUserProgramStarting();
+      RobotState.observeUserProgramStarting();
 
       // Loop foreve
       while (true) {
@@ -828,9 +987,9 @@ public abstract class LoggedOpModeRobot extends RobotBase {
   }
 
   /**
-   * Sets the timeout before a loop overrun warning is printed to the console. By default, loop
-   * overrun warnings are disabled. Loop times are always logged by AdvantageKit under
-   * "/RealOutputs/LoggedOpModeRobot".
+   * Sets the timeout before a loop overrun warning is printed to the console. By default, the
+   * timeout is 4x the loop period (e.g. 80 ms for a 20 ms loop). Loop times are always logged by
+   * AdvantageKit under "/RealOutputs/LoggedOpModeRobot".
    *
    * @param timeoutSecs The timeout before a loop overrun warning is printed. This value should
    *     generally be greater than or equal to the loop cycle period.

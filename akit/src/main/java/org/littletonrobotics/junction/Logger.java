@@ -9,7 +9,6 @@ package org.littletonrobotics.junction;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,16 +21,19 @@ import java.util.function.LongSupplier;
 import org.littletonrobotics.conduit.ConduitApi;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
-import org.littletonrobotics.junction.networktables.LoggedNetworkInput;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
+import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.units.Measure;
 import org.wpilib.units.Unit;
 import org.wpilib.util.Alert;
 import org.wpilib.util.Alert.Level;
-import org.wpilib.util.Color;
+import org.wpilib.util.UsageReporting;
 import org.wpilib.util.WPISerializable;
 import org.wpilib.util.protobuf.Protobuf;
 import org.wpilib.util.struct.Struct;
@@ -52,7 +54,8 @@ public class Logger {
   private static String robotBasePrefix = "RobotBase";
   private static Map<String, String> metadata = new HashMap<>();
   private static ConsoleSource console = null;
-  private static List<LoggedNetworkInput> dashboardInputs = new ArrayList<>();
+  private static LoggedTunableBackend tunableBackend = null;
+  private static String tunablePrefix = "/Tunables";
   private static final GcStatsCollector gcStatsCollector = new GcStatsCollector();
   private static boolean enableConsole = true;
   private static String vendorLogCaptureDirectory = null;
@@ -106,13 +109,30 @@ public class Logger {
   }
 
   /**
-   * Registers a new dashboard input to be included in the periodic loop. This function should not
-   * be called by the user.
-   *
-   * @param dashboardInput The input to register.
+   * Registers the AdvantageKit tunable backend on the root prefix if it has not already been
+   * installed. Called by robot base class constructors before user field initializers run, and as a
+   * fallback in {@link #start()}.
    */
-  public static void registerDashboardInput(LoggedNetworkInput dashboardInput) {
-    dashboardInputs.add(dashboardInput);
+  static void registerTunableBackend() {
+    if (tunableBackend == null) {
+      tunableBackend = new LoggedTunableBackend(NetworkTableInstance.getDefault(), tunablePrefix);
+      TunableRegistry.registerBackend("", tunableBackend);
+    }
+  }
+
+  /**
+   * Sets the NetworkTables topic prefix used for WPILib tunables (default {@code "/Tunables"}).
+   * This method only works during setup before starting to log.
+   *
+   * @param prefix The NetworkTables topic prefix (e.g. {@code "/Tunables"} or {@code ""}).
+   */
+  public static void setTunablePrefix(String prefix) {
+    if (!running) {
+      tunablePrefix = LoggedTunableBackend.normalizeNtPrefix(prefix);
+      if (tunableBackend != null) {
+        tunableBackend.setNtPrefix(tunablePrefix);
+      }
+    }
   }
 
   /**
@@ -156,6 +176,19 @@ public class Logger {
   public static void disableVendorLogCapture() {
     if (!running) {
       vendorLogCaptureDirectory = null;
+    }
+  }
+
+  /**
+   * Enables automatic power distribution logging for the provided {@link PowerDistribution}
+   * instance (REV PDH or original CTRE PDP). This method only works during setup before starting to
+   * log.
+   *
+   * @param powerDistribution The {@link PowerDistribution} instance to log.
+   */
+  public static void enablePowerDistributionLogging(PowerDistribution powerDistribution) {
+    if (!running) {
+      LoggedPowerDistribution.setPowerDistribution(powerDistribution);
     }
   }
 
@@ -235,6 +268,10 @@ public class Logger {
         }
       }
 
+      // Report usage and publish version
+      UsageReporting.reportUsage("AdvantageKit/Logger", "");
+      HAL.publishVersion("AdvantageKit", AdvantageKitVersion.version);
+
       // Start console capture
       if (enableConsole && console == null) {
         if (RobotBase.isReal()) {
@@ -246,13 +283,23 @@ public class Logger {
 
       // Start vendor log capture
       if (!hasReplaySource() && vendorLogCaptureDirectory != null) {
+        UsageReporting.reportUsage("AdvantageKit/VendorLogCapture", "");
         VendorLogCapture.start(vendorLogCaptureDirectory);
+      }
+
+      // Start power distribution logging
+      if (!hasReplaySource() && LoggedPowerDistribution.isEnabled()) {
+        LoggedPowerDistribution.start();
       }
 
       // Start replay source
       if (replaySource != null) {
         replaySource.start();
       }
+
+      // Start tunable backend in live or replay mode
+      registerTunableBackend();
+      tunableBackend.start(hasReplaySource());
 
       // Create output table
       if (replaySource == null) {
@@ -299,6 +346,10 @@ public class Logger {
       if (replaySource != null) {
         replaySource.end();
       }
+      if (tunableBackend != null) {
+        tunableBackend.close();
+        tunableBackend = null;
+      }
       receiverThread.interrupt();
       try {
         receiverThread.join();
@@ -336,20 +387,19 @@ public class Logger {
         LoggedDriverStation.replayFromLog(entry.getSubtable("DriverStation"));
       }
 
-      // Update dashboard inputs
-      long dashboardInputsStart = RobotController.getMonotonicTime();
-      for (int i = 0; i < dashboardInputs.size(); i++) {
-        dashboardInputs.get(i).periodic();
+      // Update tunable inputs
+      long tunableInputsStart = RobotController.getMonotonicTime();
+      if (tunableBackend != null) {
+        tunableBackend.updateInputs(entry.getSubtable(LoggedTunableBackend.LOG_TABLE_NAME));
       }
-      long dashboardInputsEnd = RobotController.getMonotonicTime();
+      long tunableInputsEnd = RobotController.getMonotonicTime();
 
       // Record timing data
       recordOutput("Logger/EntryUpdateMS", (dsStart - entryUpdateStart) / 1_000_000.0);
       if (hasReplaySource()) {
-        recordOutput("Logger/DriverStationMS", (dashboardInputsStart - dsStart) / 1_000_000.0);
+        recordOutput("Logger/DriverStationMS", (tunableInputsStart - dsStart) / 1_000_000.0);
       }
-      recordOutput(
-          "Logger/DashboardInputsMS", (dashboardInputsEnd - dashboardInputsStart) / 1_000_000.0);
+      recordOutput("Logger/TunableInputsMS", (tunableInputsEnd - tunableInputsStart) / 1_000_000.0);
     }
   }
 
@@ -385,9 +435,8 @@ public class Logger {
       long conduitSaveStart = RobotController.getMonotonicTime();
       if (!hasReplaySource()) {
         LoggedSystemStats.saveToLog(entry.getSubtable("SystemStats"));
-        LoggedPowerDistribution loggedPowerDistribution = LoggedPowerDistribution.getInstance();
-        if (loggedPowerDistribution != null) {
-          loggedPowerDistribution.saveToLog(entry.getSubtable("PowerDistribution"));
+        if (LoggedPowerDistribution.isEnabled()) {
+          LoggedPowerDistribution.saveToLog(entry.getSubtable("PowerDistribution"));
         }
       }
 
@@ -1508,25 +1557,6 @@ public class Logger {
   public static void recordOutput(String key, LoggedMechanism2d value) {
     if (running) {
       value.logOutput(outputTable.getSubtable(key));
-    }
-  }
-
-  /**
-   * Records a single output field for easy access when viewing the log. On the simulator, use this
-   * method to record extra data based on the original inputs.
-   *
-   * <p>This method is <b>not thread-safe</b> and should only be called from the main thread. Check
-   * the <a href=
-   * "https://docs.advantagekit.org/getting-started/common-issues/multithreading">documentation</a>
-   * for details.
-   *
-   * @param key The name of the field to record. It will be stored under "/RealOutputs" or
-   *     "/ReplayOutputs"
-   * @param value The value of the field.
-   */
-  public static void recordOutput(String key, Color value) {
-    if (running) {
-      outputTable.put(key, value);
     }
   }
 }

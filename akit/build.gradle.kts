@@ -5,11 +5,11 @@ plugins {
     id("cpp")
     id("java")
     id("google-test")
-    id("org.wpilib.WPILibRepositoriesPlugin") version "2027.0.0"
-    id("org.wpilib.NativeUtils") version "2027.14.3"
-    id("org.wpilib.GradleJni") version "2027.0.0"
-    id("org.wpilib.GradleVsCode") version "2027.0.0"
-    id("com.diffplug.spotless") version "8.6.0"
+    alias(wpilib.plugins.wpilib.repositories)
+    id("org.wpilib.NativeUtils")
+    alias(wpilib.plugins.wpilib.gradle.jni)
+    id("org.wpilib.GradleVsCode")
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 val pubVersion = (findProperty("publishingVersion") as? String) ?: "dev"
@@ -51,13 +51,43 @@ repositories {
 }
 wpilibRepositories.addAllReleaseRepositories(project)
 
-val wpilibVersion = "2027.0.0-alpha-7"
+val wpilibVersion: String by project
+val avajeVersion = wpilib.versions.avaje.get()
+val ejmlVersion = wpilib.versions.ejml.get()
+val quickbufVersion = wpilib.versions.quickbuf.get()
+val opencvVersion = wpilib.versions.opencv.get()
+val mrcLibVersion = wpilib.versions.mrclib.get()
+
+extra["wpilibVersion"] = wpilibVersion
+extra["opencvVersion"] = opencvVersion
+extra["mrcLibVersion"] = mrcLibVersion
 
 val bundle by configurations.creating {
     isCanBeResolved = true
     isCanBeConsumed = false
 }
 configurations.implementation.get().extendsFrom(bundle)
+
+val testNatives by configurations.creating {
+    isCanBeResolved = true
+    isCanBeConsumed = false
+}
+
+val os = org.gradle.internal.os.OperatingSystem.current()
+val arch = System.getProperty("os.arch")
+val desktopClassifier = when {
+    os.isMacOsX -> "osxuniversal"
+    os.isWindows -> if (arch.contains("aarch64") || arch.contains("arm64")) "windowsarm64" else "windowsx86-64"
+    else -> if (arch.contains("aarch64") || arch.contains("arm64")) "linuxarm64" else "linuxx86-64"
+}
+
+val extractTestNatives by tasks.registering(Copy::class) {
+    from(Callable { testNatives.map { zipTree(it) } })
+    include("**/*.dylib", "**/*.so", "**/*.dll")
+    eachFile { path = name }
+    includeEmptyDirs = false
+    into(layout.buildDirectory.dir("test-natives"))
+}
 
 dependencies {
     implementation("org.wpilib.cscore:cscore-java:$wpilibVersion")
@@ -71,31 +101,53 @@ dependencies {
     implementation("org.wpilib.tunables:tunables-java:$wpilibVersion")
     implementation("org.wpilib.telemetry:telemetry-java:$wpilibVersion")
     implementation("org.wpilib.hal:hal-java:$wpilibVersion")
-    implementation("org.ejml:ejml-simple:0.44.0")
-    implementation("com.fasterxml.jackson.core:jackson-annotations:2.15.2")
-    implementation("com.fasterxml.jackson.core:jackson-core:2.15.2")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
-    implementation("org.wpilib.thirdparty.opencv:opencv-java:2027-4.13.0-3")
-    implementation("us.hebi.quickbuf:quickbuf-runtime:1.4")
-    implementation("io.avaje:avaje-jsonb:3.11")
+    implementation("org.ejml:ejml-simple:$ejmlVersion")
+    implementation("org.wpilib.thirdparty.opencv:opencv-java:$opencvVersion")
+    implementation("us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion")
+    implementation("io.avaje:avaje-jsonb:$avajeVersion")
     bundle("org.tukaani:xz:1.11")
 
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.0")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(wpilib.junit.api)
+    testRuntimeOnly(wpilib.junit.launcher)
+    testAnnotationProcessor(project(":processor"))
+
+    testNatives("org.wpilib.datalog:datalog-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.hal:hal-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.ntcore:ntcore-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.wpinet:wpinet-cpp:$wpilibVersion:$desktopClassifier@zip")
+    testNatives("org.wpilib.wpiutil:wpiutil-cpp:$wpilibVersion:$desktopClassifier@zip")
 }
 
 tasks.withType<Javadoc> {
     exclude("com/google/flatbuffers/**", "org/littletonrobotics/conduit/**")
-    title = "AdvantageKit API"
+    inputs.file("javadoc.css")
+    inputs.file("javadoc-overview.html")
+    val apiTitle = if (pubVersion == "dev") "AdvantageKit API" else "AdvantageKit API ($pubVersion)"
+    title = apiTitle
     options {
-        (this as StandardJavadocDocletOptions).links("https://docs.oracle.com/en/java/javase/25/docs/api/", "https://github.wpilib.org/allwpilib/docs/release/java/")
-        (this as StandardJavadocDocletOptions).stylesheetFile = file("javadoc.css")
-        (this as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
+        val standardOptions = this as StandardJavadocDocletOptions
+        standardOptions.windowTitle = apiTitle
+        standardOptions.header = "<a class=\"akit-docs-link\" href=\"https://docs.advantagekit.org\">AdvantageKit Docs</a>"
+        standardOptions.bottom = "Copyright &copy; 2021-2026 <a href=\"https://littletonrobotics.org\">Littleton Robotics</a> &middot; <a href=\"https://docs.advantagekit.org\">Documentation</a> &middot; <a href=\"https://github.com/Mechanical-Advantage/AdvantageKit\">GitHub</a>"
+        standardOptions.overview = file("javadoc-overview.html").absolutePath
+        standardOptions.links("https://docs.oracle.com/en/java/javase/25/docs/api/", "https://github.wpilib.org/allwpilib/docs/release/java/")
+        standardOptions.addStringOption("-add-stylesheet", file("javadoc.css").absolutePath)
+        standardOptions.addBooleanOption("Werror", true)
     }
+}
+
+tasks.withType<JavaCompile> {
+    options.compilerArgs.add("-XDstringConcat=inline")
+    options.encoding = "UTF-8"
 }
 
 tasks.named<Test>("test") {
     useJUnitPlatform()
+    dependsOn(extractTestNatives)
+    systemProperty("java.library.path", layout.buildDirectory.dir("test-natives").get().asFile.absolutePath)
+    if (project.hasProperty("onlylinuxarm64") || project.hasProperty("onlywindowsarm64") || project.hasProperty("onlylinuxsystemcore")) {
+        enabled = false
+    }
 }
 
 tasks.named<Jar>("jar") {
@@ -127,7 +179,7 @@ java {
 // Spotless formatting
 spotless {
     java {
-        target("src/main/java/**/*.java", "src/test/java/**/*.java", "autolog/src/main/java/**/*.java")
+        target("src/main/java/**/*.java", "src/test/java/**/*.java", "processor/src/main/java/**/*.java")
         toggleOffOn()
         googleJavaFormat()
         removeUnusedImports()

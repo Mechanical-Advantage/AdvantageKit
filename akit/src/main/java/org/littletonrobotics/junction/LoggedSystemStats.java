@@ -16,6 +16,8 @@ import org.littletonrobotics.conduit.schema.CANInfo;
 import org.littletonrobotics.conduit.schema.NetworkDirStatus;
 import org.littletonrobotics.conduit.schema.NetworkStatus;
 import org.littletonrobotics.conduit.schema.Vector3;
+import org.wpilib.hardware.bus.CANBusMode;
+import org.wpilib.hardware.hal.HALUtil;
 import org.wpilib.networktables.ConnectionInfo;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.system.WPILibVersion;
@@ -34,10 +36,11 @@ class LoggedSystemStats {
     ConduitApi conduit = ConduitApi.getInstance();
 
     table.put("BatteryVoltage", conduit.getBatteryVoltage(), "volts");
-    table.put("WatchdogActive", conduit.getWatchdogActive());
-    table.put("IOFrequency", conduit.getIOFrequency());
-    table.put("IORXFrequency", conduit.getIORXFrequency());
+    table.put("SystemActive", conduit.getSystemActive());
     table.put("TeamNumber", conduit.getTeamNumber());
+    table.put("SerialNumber", conduit.getSerialNumber());
+    table.put("RuntimeType", formatRuntimeType(conduit.getRuntimeType()));
+    table.put("CommsDisableCount", conduit.getCommsDisableCount());
     table.put("EpochTime", (double) (conduit.getEpochTime() / 1000), "microseconds");
     table.put("EpochTimeValid", conduit.getEpochTimeValid());
 
@@ -49,6 +52,9 @@ class LoggedSystemStats {
     table.put("Faults/IO", conduit.getFaultIO());
     table.put("Faults/RSL", conduit.getFaultRSL());
     table.put("Faults/USB", conduit.getFaultUSB());
+    table.put("Faults/Undervoltage", conduit.getFaultUndervoltage());
+    table.put("Faults/UndervoltageSticky", conduit.getFaultUndervoltageSticky());
+    table.put("Faults/eMMC", conduit.getFaultEMMC());
 
     table.put("FaultCounts/Brownout", conduit.getFaultCountBrownout());
     table.put("FaultCounts/CANBusDown", conduit.getFaultCountCanbusDown());
@@ -64,7 +70,10 @@ class LoggedSystemStats {
     logNetworkStatus(table.getSubtable("Network/USBTether"), conduit.getNetworkUSBTether());
     for (int bus = 0; bus < ConduitApi.NUM_CAN_BUSES; bus++) {
       logNetworkStatus(table.getSubtable("Network/CAN" + bus), conduit.getNetworkCAN(bus));
-      logCANInfo(table.getSubtable("Network/CAN" + bus), conduit.getNetworkCANInfo(bus));
+      logCANInfo(
+          table.getSubtable("Network/CAN" + bus),
+          conduit.getNetworkCANInfo(bus),
+          conduit.getNetworkCANOwner(bus));
     }
 
     table.put("CPU/Utilization", conduit.getCPUPercent(), "percent");
@@ -77,6 +86,10 @@ class LoggedSystemStats {
     table.put("Storage/Usage", conduit.getStorageUsageBytes() * 1.0e-6, "megabytes");
     table.put("Storage/Total", conduit.getStorageTotalBytes() * 1.0e-6, "megabytes");
     table.put("Storage/Utilization", conduit.getStoragePercent(), "percent");
+    table.put("Storage/eMMC/Status", conduit.getEMMCStatus());
+    table.put("Storage/eMMC/WearTypeA", formatEMMCWear(conduit.getEMMCLifetimeA()));
+    table.put("Storage/eMMC/WearTypeB", formatEMMCWear(conduit.getEMMCLifetimeB()));
+    table.put("Storage/eMMC/SpareBlockHealth", formatEMMCSpareBlockHealth(conduit.getEMMCPreEOL()));
 
     table.put("3v3Current", conduit.getCurrent3V3(), "amps");
     table.put("Versions/OS/Hash", conduit.getOSHash());
@@ -143,13 +156,50 @@ class LoggedSystemStats {
     table.put("Packets", status.packets());
   }
 
-  private static void logCANInfo(LogTable table, CANInfo info) {
+  private static void logCANInfo(LogTable table, CANInfo info, String owner) {
     table.put("MaxBandwidth", info.maxBandwidthMbps(), "megabits per second");
     table.put("FD", info.isFd());
     table.put("Available", info.isAvailable());
     table.put("InterfaceUp", info.isUp());
     table.put("Utilization", info.utilizationPercent(), "percent");
     table.put("Framerate", info.fps());
+    table.put("Mode", formatCANBusMode(info.mode()));
+    table.put("Owner", owner);
+  }
+
+  private static String formatRuntimeType(int runtimeType) {
+    return switch (runtimeType) {
+      case HALUtil.RUNTIME_SYSTEMCORE -> "Systemcore";
+      case HALUtil.RUNTIME_SIMULATION -> "Simulation";
+      default -> "Unknown";
+    };
+  }
+
+  private static String formatCANBusMode(int mode) {
+    return switch (CANBusMode.fromValue(mode)) {
+      case CLASSIC -> "Classic";
+      case FD_5M -> "FD_5M";
+      case OTHER -> "Other";
+      case UNKNOWN -> "Unknown";
+    };
+  }
+
+  private static String formatEMMCWear(int lifetime) {
+    if (lifetime >= 1 && lifetime <= 10) {
+      return ((lifetime - 1) * 10) + "-" + (lifetime * 10) + "%";
+    } else if (lifetime == 11) {
+      return ">100%";
+    }
+    return "Unknown";
+  }
+
+  private static String formatEMMCSpareBlockHealth(int preEol) {
+    return switch (preEol) {
+      case 1 -> "Normal";
+      case 2 -> "Warning";
+      case 3 -> "Urgent";
+      default -> "Unknown";
+    };
   }
 
   private static void logVector3(LogTable table, Vector3 vector, String unit) {

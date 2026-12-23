@@ -10,32 +10,20 @@
 #include "conduit_schema_generated.h"
 using namespace org::littletonrobotics::conduit;
 
-#include <wpi/hal/CANAPITypes.h>
 #include <wpi/hal/HAL.h>
 #include <wpi/hal/PowerDistribution.h>
 #include <jni.h>
 
-#include <atomic>
-#include <mutex>
-#include <thread>
-
-// Reads data from the power distribution panel.  The data is read in a thread
-// and copied into a schema::PDPData internal buffer.  This copying is done
-// under lock. When a read is requested, the same lock is acquired.  This
-// minimizes contention between the costly PDP read functions and the reading of
-// data into the buffer. The copy between the internal buffer and the external
-// buffer is a single copy operation since the two buffers are the same
-// structure
+// Reads data from the power distribution module via WPILib HAL.
 class PDPReader {
 public:
 	void read(schema::PDPData *pdp_buf);
-	void configure(JNIEnv *env, jint bus, jint module, jint type,
+	void configure(JNIEnv *env, jobject powerDistribution,
 			schema::PDPData *pdp_buf);
 
 private:
-	HAL_PowerDistributionHandle pd_handle;
-	HAL_CANHandle pd_can_handle;
-	HAL_PowerDistributionType pd_type;
+	HAL_PowerDistributionHandle pd_handle = HAL_INVALID_HANDLE;
+	HAL_PowerDistributionType pd_type = HAL_POWER_DISTRIBUTION_AUTOMATIC;
 
-	HAL_RuntimeType runtime;
+	HAL_RuntimeType runtime = HAL_RUNTIME_SIMULATION;
 };
