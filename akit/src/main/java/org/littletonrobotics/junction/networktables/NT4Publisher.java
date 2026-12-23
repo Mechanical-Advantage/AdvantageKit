@@ -44,7 +44,7 @@ public class NT4Publisher implements LogDataReceiver {
 
   public void putTable(LogTable table) {
     // Send timestamp
-    timestampPublisher.set(table.getTimestamp(), table.getTimestamp());
+    timestampPublisher.set(table.getTimestampNanos(), table.getTimestampNanos());
 
     // Get old and new data
     Map<String, LogValue> newMap = table.getAll(false);
@@ -88,37 +88,37 @@ public class NT4Publisher implements LogDataReceiver {
       // Write new data
       switch (field.getValue().type) {
         case Raw:
-          publisher.setRaw(field.getValue().getRaw(), table.getTimestamp());
+          publisher.setRaw(field.getValue().getRaw(), table.getTimestampNanos());
           break;
         case Boolean:
-          publisher.setBoolean(field.getValue().getBoolean(), table.getTimestamp());
+          publisher.setBoolean(field.getValue().getBoolean(), table.getTimestampNanos());
           break;
         case BooleanArray:
-          publisher.setBooleanArray(field.getValue().getBooleanArray(), table.getTimestamp());
+          publisher.setBooleanArray(field.getValue().getBooleanArray(), table.getTimestampNanos());
           break;
         case Integer:
-          publisher.setInteger(field.getValue().getInteger(), table.getTimestamp());
+          publisher.setInteger(field.getValue().getInteger(), table.getTimestampNanos());
           break;
         case IntegerArray:
-          publisher.setIntegerArray(field.getValue().getIntegerArray(), table.getTimestamp());
+          publisher.setIntegerArray(field.getValue().getIntegerArray(), table.getTimestampNanos());
           break;
         case Float:
-          publisher.setFloat(field.getValue().getFloat(), table.getTimestamp());
+          publisher.setFloat(field.getValue().getFloat(), table.getTimestampNanos());
           break;
         case FloatArray:
-          publisher.setFloatArray(field.getValue().getFloatArray(), table.getTimestamp());
+          publisher.setFloatArray(field.getValue().getFloatArray(), table.getTimestampNanos());
           break;
         case Double:
-          publisher.setDouble(field.getValue().getDouble(), table.getTimestamp());
+          publisher.setDouble(field.getValue().getDouble(), table.getTimestampNanos());
           break;
         case DoubleArray:
-          publisher.setDoubleArray(field.getValue().getDoubleArray(), table.getTimestamp());
+          publisher.setDoubleArray(field.getValue().getDoubleArray(), table.getTimestampNanos());
           break;
         case String:
-          publisher.setString(field.getValue().getString(), table.getTimestamp());
+          publisher.setString(field.getValue().getString(), table.getTimestampNanos());
           break;
         case StringArray:
-          publisher.setStringArray(field.getValue().getStringArray(), table.getTimestamp());
+          publisher.setStringArray(field.getValue().getStringArray(), table.getTimestampNanos());
           break;
       }
     }

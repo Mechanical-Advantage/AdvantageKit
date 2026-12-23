@@ -322,7 +322,7 @@ public class Logger {
       receiverThread.start();
 
       // Update RobotController to AdvantageKit timestamp
-      RobotController.setTimeSource(Logger::getTimestamp);
+      RobotController.setTimeSource(Logger::getTimestampNanos);
 
       // Start first periodic cycle
       periodicBeforeUser();
@@ -372,7 +372,7 @@ public class Logger {
       long entryUpdateStart = RobotController.getMonotonicTime();
       if (replaySource == null) {
         synchronized (entry) {
-          entry.setTimestamp(RobotController.getMonotonicTime());
+          entry.setTimestampNanos(RobotController.getMonotonicTime());
         }
       } else {
         if (!replaySource.updateTable(entry)) {
@@ -612,12 +612,12 @@ public class Logger {
    *
    * @return The timestamp.
    */
-  public static long getTimestamp() {
+  public static long getTimestampNanos() {
     synchronized (entry) {
       if (!running || entry == null) {
         return RobotController.getMonotonicTime();
       } else {
-        return entry.getTimestamp();
+        return entry.getTimestampNanos();
       }
     }
   }
