@@ -69,6 +69,12 @@ class AlertLogger {
         keys = new GroupKeys(table);
         groupKeysCache.put(group, keys);
         Logger.recordOutput(keys.typeKey, "Alerts");
+        Logger.setOutputMetadata(
+            keys.errorsKey, "detail", "Active high level alerts in this alert group.");
+        Logger.setOutputMetadata(
+            keys.warningsKey, "detail", "Active medium level alerts in this alert group.");
+        Logger.setOutputMetadata(
+            keys.infosKey, "detail", "Active low level alerts in this alert group.");
       }
       Logger.recordOutput(keys.errorsKey, errors);
       Logger.recordOutput(keys.warningsKey, warnings);

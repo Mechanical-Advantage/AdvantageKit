@@ -18,7 +18,7 @@ AdvantageKit automatically records detailed hardware, operating system, IMU, CAN
 | `TeamNumber`        | Configured team number on Systemcore.                                                                                                                                            |
 | `SerialNumber`      | Hardware serial number of the Systemcore (empty in simulation).                                                                                                                  |
 | `RuntimeType`       | HAL runtime environment (`"Systemcore"` or `"Simulation"`).                                                                                                                      |
-| `CommsDisableCount` | Cumulative number of times outputs were disabled due to Driver Station communication loss (persists across robot program restarts).                                              |
+| `CommsDisableCount` | Cumulative number of times outputs were disabled due to Driver Station communication loss.                                                                                       |
 | `EpochTime`         | Wall-clock Unix timestamp reported by Systemcore (microseconds).                                                                                                                 |
 | `EpochTimeValid`    | Whether `EpochTime` has been synchronized to a valid date/time (e.g., from the Driver Station). `WPILOGWriter` waits for valid time before renaming logs with a date/time stamp. |
 
@@ -39,9 +39,9 @@ Systemcore reports both active boolean fault flags (`SystemStats/Faults/*`) and 
 | `Brownout`      | Input voltage dropped below Systemcore's brownout threshold.                     |
 | `CANBusDown`    | One or more CAN interfaces went down.                                            |
 | `CANBusUnavail` | A CAN bus interface was unavailable.                                             |
-| `Display`       | Fault on Systemcore's onboard status display.                                    |
+| `Display`       | Systemcore's onboard status display is not responding.                           |
 | `IMU`           | Fault reading from Systemcore's onboard IMU.                                     |
-| `IO`            | Fault in Systemcore's onboard IO subsystem (DIO/PWM/analog/etc.).                |
+| `IO`            | Short detected on Systemcore's Smart IO or I2C pins.                             |
 | `RSL`                | Fault driving the Robot Signal Light output.                                                                                     |
 | `USB`                | Fault on Systemcore's USB controller or power (e.g., overcurrent on a USB port).                                                 |
 | `Undervoltage`       | Systemcore SoC is currently experiencing undervoltage (`Faults/` only).                                                          |

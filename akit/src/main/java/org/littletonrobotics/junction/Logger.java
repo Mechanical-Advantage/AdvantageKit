@@ -309,7 +309,81 @@ public class Logger {
       }
       if (enableConsole) {
         outputTable.setMetadata("Console", "clearEmpty", true);
+        outputTable.setMetadata(
+            "Console",
+            "detail",
+            "Standard output (System.out), standard error (System.err), and native console output captured from the robot program.");
       }
+      outputTable.setMetadata(
+          "Logger/EntryUpdateMS",
+          "detail",
+          "Time spent updating the active log table timestamp or reading the next replay cycle, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/DriverStationMS",
+          "detail",
+          "Time spent saving Driver Station inputs (or applying them during replay), in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/TunableInputsMS",
+          "detail",
+          "Time spent syncing WPILib Tunables inputs with NetworkTables or replay, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/ConduitCaptureMS",
+          "detail",
+          "Time spent capturing native hardware/system data from Conduit, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/ConduitSaveMS",
+          "detail",
+          "Time spent writing SystemStats and PowerDistribution data to the log table, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/AutoLogMS",
+          "detail",
+          "Time spent evaluating @AutoLogOutput fields and methods, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/AlertLogMS",
+          "detail",
+          "Time spent reading active Driver Station alerts into the log table, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/RadioLogMS",
+          "detail",
+          "Time spent recording the latest VH-109 radio status into the log table, in milliseconds.");
+      if (vendorLogCaptureDirectory != null) {
+        outputTable.setMetadata(
+            "Logger/VendorLogMS",
+            "detail",
+            "Time spent draining captured vendor log chunks into the log table, in milliseconds.");
+      }
+      outputTable.setMetadata(
+          "Logger/ConsoleMS",
+          "detail",
+          "Time spent capturing System.out and System.err console output, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/GCStatsMS",
+          "detail",
+          "Time spent querying JVM garbage collection statistics, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/DataReceivers/QueuedCycles",
+          "detail",
+          "Number of loop cycles currently queued for background log receivers (max 500; sustained growth indicates slow IO).");
+      outputTable.setMetadata(
+          robotBasePrefix + "/FullCycleMS",
+          "detail",
+          "Total execution time of the loop cycle (UserCodeMS + LogPeriodicMS), in milliseconds.");
+      outputTable.setMetadata(
+          robotBasePrefix + "/UserCodeMS",
+          "detail",
+          "Execution time of user periodic code during the loop cycle, in milliseconds.");
+      outputTable.setMetadata(
+          robotBasePrefix + "/LogPeriodicMS",
+          "detail",
+          "Total execution time of AdvantageKit's periodic work before and after user code, in milliseconds.");
+      outputTable.setMetadata(
+          robotBasePrefix + "/GCTimeMS",
+          "detail",
+          "Time spent by the Java garbage collector during the loop cycle, in milliseconds (may include background threads).");
+      outputTable.setMetadata(
+          robotBasePrefix + "/GCCounts",
+          "detail",
+          "Number of Java garbage collection cycles that occurred during the loop cycle.");
 
       // Record metadata
       LogTable metadataTable =
@@ -658,6 +732,13 @@ public class Logger {
       } else {
         inputs.fromLog(entry.getSubtable(key));
       }
+    }
+  }
+
+  /** Sets a metadata property on an output field. */
+  static void setOutputMetadata(String key, String property, Object value) {
+    if (running && outputTable != null) {
+      outputTable.setMetadata(key, property, value);
     }
   }
 

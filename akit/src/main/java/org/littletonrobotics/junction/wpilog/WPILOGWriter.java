@@ -58,7 +58,14 @@ public class WPILOGWriter implements LogDataReceiver {
   private static final String defaultMetadataJson =
       LogMetadataUtil.toJson(Map.of("source", "AdvantageKit"));
   private static final String timestampMetadataJson =
-      LogMetadataUtil.toJson(Map.of("source", "AdvantageKit", "unit", "nanoseconds"));
+      LogMetadataUtil.toJson(
+          Map.of(
+              "source",
+              "AdvantageKit",
+              "unit",
+              "nanoseconds",
+              "detail",
+              "Monotonic timestamp at the start of each robot loop cycle (synchronized across robot code and replay)."));
 
   private final String folder;
   private final String baseFilename;

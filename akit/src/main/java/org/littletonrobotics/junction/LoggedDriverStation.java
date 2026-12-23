@@ -21,6 +21,10 @@ class LoggedDriverStation {
 
   /** Save the current DS state to the log table. */
   public static void saveToLog(LogTable table) {
+    if (table.getMetadata("AllianceStation") == null) {
+      initMetadata(table);
+    }
+
     ConduitApi conduit = ConduitApi.getInstance();
 
     table.put("AllianceStation", conduit.getAllianceStation());
@@ -64,16 +68,132 @@ class LoggedDriverStation {
       joystickTable.put("TouchpadCount", touchpadCount);
       for (int t = 0; t < touchpadCount; t++) {
         int fingerCount = conduit.getTouchpadFingerCount(id, t);
-        joystickTable.put("Touchpad/" + t + "/FingerCount", fingerCount);
+        String fingerCountKey = "Touchpad/" + t + "/FingerCount";
+        if (joystickTable.getMetadata(fingerCountKey) == null) {
+          joystickTable.setMetadata(
+              fingerCountKey,
+              "detail",
+              "Number of simultaneous touch points supported on this touchpad.");
+        }
+        joystickTable.put(fingerCountKey, fingerCount);
         for (int f = 0; f < fingerCount; f++) {
-          joystickTable.put(
-              "Touchpad/" + t + "/Finger/" + f + "/Down", conduit.getTouchpadFingerDown(id, t, f));
-          joystickTable.put(
-              "Touchpad/" + t + "/Finger/" + f + "/X", conduit.getTouchpadFingerX(id, t, f));
-          joystickTable.put(
-              "Touchpad/" + t + "/Finger/" + f + "/Y", conduit.getTouchpadFingerY(id, t, f));
+          String fingerPrefix = "Touchpad/" + t + "/Finger/" + f + "/";
+          if (joystickTable.getMetadata(fingerPrefix + "Down") == null) {
+            joystickTable.setMetadata(
+                fingerPrefix + "Down",
+                "detail",
+                "Whether finger " + f + " is currently touching this touchpad.");
+            joystickTable.setMetadata(
+                fingerPrefix + "X",
+                "detail",
+                "Horizontal position of finger " + f + " on this touchpad.");
+            joystickTable.setMetadata(
+                fingerPrefix + "Y",
+                "detail",
+                "Vertical position of finger " + f + " on this touchpad.");
+          }
+          joystickTable.put(fingerPrefix + "Down", conduit.getTouchpadFingerDown(id, t, f));
+          joystickTable.put(fingerPrefix + "X", conduit.getTouchpadFingerX(id, t, f));
+          joystickTable.put(fingerPrefix + "Y", conduit.getTouchpadFingerY(id, t, f));
         }
       }
+    }
+  }
+
+  private static void initMetadata(LogTable table) {
+    table.setMetadata(
+        "AllianceStation",
+        "detail",
+        "Assigned alliance station ID (0 = Unknown, 1-3 = Red 1-3, 4-6 = Blue 1-3).");
+    table.setMetadata(
+        "EventName",
+        "detail",
+        "Name of the current FMS competition event (empty when not connected to FMS).");
+    table.setMetadata(
+        "GameData",
+        "detail",
+        "Game-specific message sent by the FMS or Driver Station for the current match.");
+    table.setMetadata(
+        "MatchNumber", "detail", "Current match number reported by the FMS or Driver Station.");
+    table.setMetadata(
+        "ReplayNumber",
+        "detail",
+        "Match replay counter reported by the FMS (0 for the initial play of a match).");
+    table.setMetadata(
+        "MatchType",
+        "detail",
+        "Current match type (0 = None, 1 = Practice, 2 = Qualification, 3 = Elimination).");
+    table.setMetadata(
+        "MatchTime",
+        "detail",
+        "Approximate time remaining in the current match period (-1 when not in a match or disconnected).");
+    table.setMetadata(
+        "Enabled", "detail", "Whether the robot is currently enabled by the Driver Station.");
+    table.setMetadata(
+        "RobotMode",
+        "detail",
+        "Current operating mode of the robot (Disabled, Autonomous, Teleop, Test, etc.).");
+    table.setMetadata(
+        "OpModeId",
+        "detail",
+        "Hashed numeric identifier of the selected OpMode (derived from its robot mode and name; used for replay).");
+    table.setMetadata(
+        "OpMode",
+        "detail",
+        "Name of the currently selected OpMode (diagnostics only; OpModeId is used for replay).");
+    table.setMetadata(
+        "EmergencyStop", "detail", "Whether the robot is currently emergency-stopped (E-stopped).");
+    table.setMetadata(
+        "FMSAttached",
+        "detail",
+        "Whether the Driver Station is connected to a Field Management System (FMS).");
+    table.setMetadata(
+        "DSAttached", "detail", "Whether the robot is connected to a Driver Station.");
+    table.setMetadata(
+        "DSAddress", "detail", "IP address of the connected Driver Station (not replayed).");
+
+    for (int id = 0; id < ConduitApi.NUM_JOYSTICKS; id++) {
+      LogTable joystickTable = table.getSubtable("Joystick" + Integer.toString(id));
+      joystickTable.setMetadata(
+          "Name", "detail", "USB device name reported for this joystick port.");
+      joystickTable.setMetadata(
+          "Type", "detail", "WPILib HID/gamepad type identifier for this joystick.");
+      joystickTable.setMetadata(
+          "IsGamepad",
+          "detail",
+          "Whether the Driver Station recognizes this controller as a standard gamepad.");
+      joystickTable.setMetadata(
+          "SupportedOutputs",
+          "detail",
+          "Bitmask of feedback outputs (rumble, LEDs, etc.) supported by this controller.");
+      joystickTable.setMetadata(
+          "ButtonsAvailable",
+          "detail",
+          "Bitmask indicating which button indices are present on this controller.");
+      joystickTable.setMetadata(
+          "ButtonValues",
+          "detail",
+          "Bitmask of currently pressed button states on this controller.");
+      joystickTable.setMetadata(
+          "POVsAvailable",
+          "detail",
+          "Bitmask indicating which POV (D-pad) indices are present on this controller.");
+      joystickTable.setMetadata(
+          "POVValues",
+          "detail",
+          "Current direction value for each POV (D-pad) on this controller.");
+      joystickTable.setMetadata(
+          "AxesAvailable",
+          "detail",
+          "Bitmask indicating which analog axis indices are present on this controller.");
+      joystickTable.setMetadata(
+          "AxisValues",
+          "detail",
+          "Normalized values (-1.0 to 1.0) for each analog axis on this controller.");
+      joystickTable.setMetadata(
+          "AxisRawValues", "detail", "Raw integer values for each analog axis on this controller.");
+      joystickTable.setMetadata(
+          "TouchpadCount", "detail", "Number of touchpads present on this controller.");
     }
   }
 

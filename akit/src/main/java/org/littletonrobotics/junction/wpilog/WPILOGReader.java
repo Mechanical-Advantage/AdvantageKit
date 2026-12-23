@@ -107,9 +107,20 @@ public class WPILOGReader implements LogReplaySource {
     entryUnits = new HashMap<>();
   }
 
-  private String parseUnit(String metadata) {
-    Object unit = LogMetadataUtil.fromJson(metadata).get("unit");
-    return unit instanceof String ? (String) unit : null;
+  private void applyMetadata(LogTable table, String entryName, Map<String, Object> parsedMetadata) {
+    if (entryName == null || entryName.equals(LogDataReceiver.timestampKey)) {
+      return;
+    }
+    String tableKey = entryName.startsWith("/") ? entryName.substring(1) : entryName;
+    if (tableKey.startsWith("ReplayOutputs")) {
+      return;
+    }
+    for (Map.Entry<String, Object> prop : parsedMetadata.entrySet()) {
+      if ("source".equals(prop.getKey())) {
+        continue;
+      }
+      table.setMetadata(tableKey, prop.getKey(), prop.getValue());
+    }
   }
 
   public boolean updateTable(LogTable table) {
@@ -144,8 +155,11 @@ public class WPILOGReader implements LogReplaySource {
             entryCustomTypes.put(record.getStartData().entry, typeStr);
           }
 
-          // Parse and store the unit from the start record
-          String unit = parseUnit(record.getStartData().metadata);
+          // Parse and store metadata from the start record
+          Map<String, Object> parsedMetadata =
+              LogMetadataUtil.fromJson(record.getStartData().metadata);
+          Object unitObj = parsedMetadata.get("unit");
+          String unit = unitObj instanceof String ? (String) unitObj : null;
           if (unit != null) {
             entryUnits.put(record.getStartData().entry, unit);
           }
@@ -156,15 +170,21 @@ public class WPILOGReader implements LogReplaySource {
               throw new RuntimeException(
                   "[AdvantageKit] The replay log uses an incompatible timestamp unit. Logs must be recorded and replayed on the same version of AdvantageKit.");
             }
+          } else {
+            applyMetadata(table, record.getStartData().name, parsedMetadata);
           }
         } else if (record.isSetMetadata()) {
           // Handle metadata updates dynamically
-          String unit = parseUnit(record.getSetMetadataData().metadata);
+          Map<String, Object> parsedMetadata =
+              LogMetadataUtil.fromJson(record.getSetMetadataData().metadata);
+          Object unitObj = parsedMetadata.get("unit");
+          String unit = unitObj instanceof String ? (String) unitObj : null;
           if (unit != null) {
             entryUnits.put(record.getSetMetadataData().entry, unit);
           } else {
             entryUnits.remove(record.getSetMetadataData().entry);
           }
+          applyMetadata(table, entryIDs.get(record.getSetMetadataData().entry), parsedMetadata);
         }
       } else {
         String entry = entryIDs.get(record.getEntry());

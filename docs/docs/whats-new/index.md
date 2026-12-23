@@ -21,7 +21,7 @@ The 2027 version of AdvantageKit is now available! Check the [installation docs]
 
 AdvantageKit 2027 adds full support for **WPILib 2027** and **Systemcore**, including updated Driver Station and HID APIs (`RobotState`, `MatchState`, `Gamepad`, etc.) and native struct logging for `Color` and `Color8Bit`.
 
-The `SystemStats` table has also been rebuilt for Systemcore with built-in diagnostics for the onboard IMU, per-bus CAN status, network interfaces, CPU/memory/storage utilization, hardware faults, and software versions (OS, WPILib, and AdvantageKit). All built-in fields now include **unit metadata** for unit-aware graphing in AdvantageScope. See [System Stats](/features/built-in-logging/system-stats) for a full reference.
+The `SystemStats` table has also been rebuilt for Systemcore with built-in diagnostics for the onboard IMU, per-bus CAN status, network interfaces, CPU/memory/storage utilization, hardware faults, and software versions (OS, WPILib, and AdvantageKit). All built-in fields now include **unit and detail metadata** for unit-aware graphing and field descriptions in AdvantageScope. See [System Stats](/features/built-in-logging/system-stats) for a full reference.
 
 :::tip
 For a complete list of breaking API and log key changes from 2026, check the [Migration Guide](./migration-guide.md).

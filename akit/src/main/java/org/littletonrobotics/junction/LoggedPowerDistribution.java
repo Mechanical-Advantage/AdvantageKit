@@ -34,17 +34,49 @@ class LoggedPowerDistribution {
   }
 
   static void saveToLog(LogTable table) {
+    if (table.getMetadata("Temperature") == null) {
+      table.setMetadata(
+          "Temperature", "detail", "Internal temperature of the power distribution board.");
+      table.setMetadata(
+          "Voltage", "detail", "Input bus voltage measured by the power distribution board.");
+      table.setMetadata("ChannelCurrent", "unit", "amps");
+      table.setMetadata(
+          "ChannelCurrent", "detail", "Output current drawn on each power distribution channel.");
+      table.setMetadata(
+          "TotalCurrent", "detail", "Total combined output current across all channels.");
+      table.setMetadata(
+          "TotalPower",
+          "detail",
+          "Total instantaneous power delivered by the power distribution board.");
+      table.setMetadata(
+          "TotalEnergy",
+          "detail",
+          "Cumulative energy delivered by the power distribution board since reset.");
+      table.setMetadata(
+          "ChannelCount",
+          "detail",
+          "Number of output channels on the configured power distribution board.");
+      table.setMetadata(
+          "Faults",
+          "detail",
+          "Bitmask of currently active faults on the power distribution board.");
+      table.setMetadata(
+          "StickyFaults",
+          "detail",
+          "Bitmask of latched (sticky) faults on the power distribution board since last cleared.");
+    }
+
     ConduitApi conduit = ConduitApi.getInstance();
-    table.put("Temperature", conduit.getPDPTemperature());
-    table.put("Voltage", conduit.getPDPVoltage());
+    table.put("Temperature", conduit.getPDPTemperature(), "celsius");
+    table.put("Voltage", conduit.getPDPVoltage(), "volts");
     double[] currents = new double[24];
     for (int i = 0; i < 24; i++) {
       currents[i] = conduit.getPDPChannelCurrent(i);
     }
     table.put("ChannelCurrent", currents);
-    table.put("TotalCurrent", conduit.getPDPTotalCurrent());
-    table.put("TotalPower", conduit.getPDPTotalPower());
-    table.put("TotalEnergy", conduit.getPDPTotalEnergy());
+    table.put("TotalCurrent", conduit.getPDPTotalCurrent(), "amps");
+    table.put("TotalPower", conduit.getPDPTotalPower(), "watts");
+    table.put("TotalEnergy", conduit.getPDPTotalEnergy(), "joules");
 
     table.put("ChannelCount", conduit.getPDPChannelCount());
     table.put("Faults", conduit.getPDPFaults());

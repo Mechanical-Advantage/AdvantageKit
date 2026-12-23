@@ -19,7 +19,14 @@ import org.wpilib.util.UsageReporting;
 /** Publishes log data using NT4. */
 public class NT4Publisher implements LogDataReceiver {
   private static final String timestampPropertiesJson =
-      LogMetadataUtil.toJson(Map.of("unit", "nanoseconds", "mutable", false));
+      LogMetadataUtil.toJson(
+          Map.of(
+              "unit",
+              "nanoseconds",
+              "mutable",
+              false,
+              "detail",
+              "Monotonic timestamp at the start of each robot loop cycle (synchronized across robot code and replay)."));
   private static final String defaultPropertiesJson =
       LogMetadataUtil.toJson(Map.of("mutable", false));
 

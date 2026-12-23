@@ -1747,6 +1747,16 @@ class LoggedTunableBackend implements TunableBackend {
     }
 
     if (!tunedPaths.isEmpty()) {
+      if (table.getMetadata(TUNED_PATHS_KEY) == null) {
+        table.setMetadata(
+            TUNED_PATHS_KEY,
+            "detail",
+            "Paths of WPILib Tunables that were modified remotely during this loop cycle (used for deterministic replay).");
+        table.setMetadata(
+            TUNE_SEQ_KEY,
+            "detail",
+            "Monotonically increasing sequence number incremented whenever one or more tunables are modified remotely.");
+      }
       tuneSeq++;
       table.put(TUNED_PATHS_KEY, tunedPaths.toArray(EMPTY_STRING_ARRAY));
       table.put(TUNE_SEQ_KEY, tuneSeq);

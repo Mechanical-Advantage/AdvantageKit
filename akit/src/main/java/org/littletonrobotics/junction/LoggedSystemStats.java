@@ -32,6 +32,10 @@ class LoggedSystemStats {
   private LoggedSystemStats() {}
 
   public static void saveToLog(LogTable table) {
+    if (table.getMetadata("BatteryVoltage") == null) {
+      initMetadata(table);
+    }
+
     // Update inputs from conduit
     ConduitApi conduit = ConduitApi.getInstance();
 
@@ -77,7 +81,7 @@ class LoggedSystemStats {
     }
 
     table.put("CPU/Utilization", conduit.getCPUPercent(), "percent");
-    table.put("CPU/Temperature", conduit.getCPUTempCelcius(), "celcius");
+    table.put("CPU/Temperature", conduit.getCPUTempCelcius(), "celsius");
 
     table.put("Memory/Usage", conduit.getMemoryUsageBytes() * 1.0e-6, "megabytes");
     table.put("Memory/Total", conduit.getMemoryTotalBytes() * 1.0e-6, "megabytes");
@@ -127,6 +131,16 @@ class LoggedSystemStats {
         lastNTRemoteIds.remove(ntConnections[i].remoteId);
         ntRemoteIds.add(ntConnections[i].remoteId);
         final var ntClientTable = ntClientsTable.getSubtable(ntConnections[i].remoteId);
+        if (ntClientTable.getMetadata("Connected") == null) {
+          ntClientTable.setMetadata(
+              "Connected", "detail", "Whether this NetworkTables client is currently connected.");
+          ntClientTable.setMetadata(
+              "IPAddress", "detail", "IP address of this NetworkTables client.");
+          ntClientTable.setMetadata(
+              "RemotePort", "detail", "TCP port number of this NetworkTables client.");
+          ntClientTable.setMetadata(
+              "ProtocolVersion", "detail", "NetworkTables protocol version used by this client.");
+        }
 
         ntClientTable.put("Connected", true);
         ntClientTable.put("IPAddress", ntConnections[i].remoteIp);
@@ -206,5 +220,254 @@ class LoggedSystemStats {
     table.put("X", vector.x(), unit);
     table.put("Y", vector.y(), unit);
     table.put("Z", vector.z(), unit);
+  }
+
+  private static void initMetadata(LogTable table) {
+    table.setMetadata("BatteryVoltage", "detail", "Main input voltage measured by Systemcore.");
+    table.setMetadata(
+        "3v3Current", "detail", "Current drawn from Systemcore's regulated 3.3 V user rail.");
+    table.setMetadata(
+        "SystemActive",
+        "detail",
+        "Whether Systemcore's hardware outputs are enabled (robot enabled, not e-stopped, not browned out, watchdog active).");
+    table.setMetadata("TeamNumber", "detail", "Configured FIRST team number on Systemcore.");
+    table.setMetadata(
+        "SerialNumber", "detail", "Hardware serial number of Systemcore (empty in simulation).");
+    table.setMetadata(
+        "RuntimeType", "detail", "HAL runtime environment (\"Systemcore\" or \"Simulation\").");
+    table.setMetadata(
+        "CommsDisableCount",
+        "detail",
+        "Cumulative number of times outputs were disabled due to Driver Station communication loss.");
+    table.setMetadata("EpochTime", "detail", "Wall-clock Unix timestamp reported by Systemcore.");
+    table.setMetadata(
+        "EpochTimeValid",
+        "detail",
+        "Whether EpochTime is synchronized to a valid date/time (used by WPILOGWriter for log filenames).");
+
+    table.setMetadata(
+        "Faults/Brownout",
+        "detail",
+        "Whether input voltage is currently below Systemcore's brownout threshold.");
+    table.setMetadata(
+        "Faults/CANBusDown",
+        "detail",
+        "Whether one or more CAN bus interfaces are currently down.");
+    table.setMetadata(
+        "Faults/CANBusUnavail", "detail", "Whether a CAN bus interface is currently unavailable.");
+    table.setMetadata(
+        "Faults/Display",
+        "detail",
+        "Whether Systemcore's onboard status display is not responding.");
+    table.setMetadata(
+        "Faults/IMU", "detail", "Whether a fault is active when reading Systemcore's onboard IMU.");
+    table.setMetadata(
+        "Faults/IO", "detail", "Whether a short is detected on Systemcore's Smart IO or I2C pins.");
+    table.setMetadata(
+        "Faults/RSL", "detail", "Whether a fault is active driving the Robot Signal Light output.");
+    table.setMetadata(
+        "Faults/USB",
+        "detail",
+        "Whether a fault is active on Systemcore's USB controller or port power (e.g., overcurrent).");
+    table.setMetadata(
+        "Faults/Undervoltage",
+        "detail",
+        "Whether the Systemcore SoC is currently experiencing undervoltage.");
+    table.setMetadata(
+        "Faults/UndervoltageSticky",
+        "detail",
+        "Whether the Systemcore SoC has experienced undervoltage at any point since boot.");
+    table.setMetadata(
+        "Faults/eMMC",
+        "detail",
+        "Whether a fault is reported by Systemcore's internal eMMC flash storage.");
+
+    table.setMetadata(
+        "FaultCounts/Brownout",
+        "detail",
+        "Cumulative count of brownout faults since Systemcore boot.");
+    table.setMetadata(
+        "FaultCounts/CANBusDown",
+        "detail",
+        "Cumulative count of CAN bus down faults since Systemcore boot.");
+    table.setMetadata(
+        "FaultCounts/CANBusUnavail",
+        "detail",
+        "Cumulative count of CAN bus unavailable faults since Systemcore boot.");
+    table.setMetadata(
+        "FaultCounts/Display",
+        "detail",
+        "Cumulative count of onboard status display non-responsive faults since Systemcore boot.");
+    table.setMetadata(
+        "FaultCounts/IMU",
+        "detail",
+        "Cumulative count of onboard IMU faults since Systemcore boot.");
+    table.setMetadata(
+        "FaultCounts/IO",
+        "detail",
+        "Cumulative count of Smart IO or I2C short faults since Systemcore boot.");
+    table.setMetadata(
+        "FaultCounts/RSL",
+        "detail",
+        "Cumulative count of Robot Signal Light faults since Systemcore boot.");
+    table.setMetadata(
+        "FaultCounts/USB",
+        "detail",
+        "Cumulative count of USB controller/power faults since Systemcore boot.");
+
+    initNetworkMetadata(table.getSubtable("Network/Ethernet"));
+    initNetworkMetadata(table.getSubtable("Network/WiFi"));
+    initNetworkMetadata(table.getSubtable("Network/USBTether"));
+    for (int bus = 0; bus < ConduitApi.NUM_CAN_BUSES; bus++) {
+      LogTable canTable = table.getSubtable("Network/CAN" + bus);
+      initNetworkMetadata(canTable);
+      initCANMetadata(canTable);
+    }
+
+    table.setMetadata(
+        "CPU/Utilization", "detail", "Overall Systemcore CPU utilization across all cores.");
+    table.setMetadata("CPU/Temperature", "detail", "Systemcore processor temperature.");
+
+    table.setMetadata("Memory/Usage", "detail", "Systemcore RAM currently in use.");
+    table.setMetadata("Memory/Total", "detail", "Total available RAM on Systemcore.");
+    table.setMetadata(
+        "Memory/Utilization", "detail", "Percentage of total Systemcore RAM currently in use.");
+
+    table.setMetadata("Storage/Usage", "detail", "Internal Systemcore storage currently used.");
+    table.setMetadata("Storage/Total", "detail", "Total internal Systemcore storage capacity.");
+    table.setMetadata(
+        "Storage/Utilization",
+        "detail",
+        "Percentage of internal Systemcore storage currently used.");
+    table.setMetadata(
+        "Storage/eMMC/Status",
+        "detail",
+        "Overall eMMC flash health status reported by Systemcore (e.g., \"good\").");
+    table.setMetadata(
+        "Storage/eMMC/WearTypeA",
+        "detail",
+        "Estimated write endurance used for the eMMC type A (boot/SLC) area (JEDEC 10% bands).");
+    table.setMetadata(
+        "Storage/eMMC/WearTypeB",
+        "detail",
+        "Estimated write endurance used for the eMMC type B (main storage) area (JEDEC 10% bands).");
+    table.setMetadata(
+        "Storage/eMMC/SpareBlockHealth",
+        "detail",
+        "Reserved eMMC spare-block health (\"Normal\" <80% used, \"Warning\" 80%, \"Urgent\" 90%).");
+
+    table.setMetadata("Versions/OS/Version", "detail", "Systemcore OS image version string.");
+    table.setMetadata("Versions/OS/Hash", "detail", "Git/build hash of the Systemcore OS image.");
+    table.setMetadata("Versions/OS/Slot", "detail", "Active A/B boot slot on Systemcore.");
+    table.setMetadata(
+        "Versions/WPILib", "detail", "WPILib version compiled into the robot program.");
+    table.setMetadata(
+        "Versions/AdvantageKit", "detail", "AdvantageKit version compiled into the robot program.");
+
+    initAccelMetadata(table.getSubtable("IMU/AccelRaw"));
+    initGyroRatesMetadata(table.getSubtable("IMU/GyroRates"));
+    initGyroEulerMetadata(table.getSubtable("IMU/GyroEuler/Flat"), "Flat");
+    initGyroEulerMetadata(table.getSubtable("IMU/GyroEuler/Landscape"), "Landscape");
+    initGyroEulerMetadata(table.getSubtable("IMU/GyroEuler/Portrait"), "Portrait");
+    table.setMetadata(
+        "IMU/Gyro3d",
+        "detail",
+        "Full 3D orientation (Rotation3d) from Systemcore's onboard IMU (diagnostics only).");
+    table.setMetadata(
+        "IMU/GyroYaw/Flat",
+        "detail",
+        "Single-axis yaw heading (Rotation2d) from Systemcore's onboard IMU assuming Flat mounting (diagnostics only).");
+    table.setMetadata(
+        "IMU/GyroYaw/Landscape",
+        "detail",
+        "Single-axis yaw heading (Rotation2d) from Systemcore's onboard IMU assuming Landscape mounting (diagnostics only).");
+    table.setMetadata(
+        "IMU/GyroYaw/Portrait",
+        "detail",
+        "Single-axis yaw heading (Rotation2d) from Systemcore's onboard IMU assuming Portrait mounting (diagnostics only).");
+  }
+
+  private static void initNetworkMetadata(LogTable table) {
+    LogTable rx = table.getSubtable("RX");
+    rx.setMetadata("Bandwidth", "detail", "Current receive throughput on this interface.");
+    rx.setMetadata("Kilobytes", "detail", "Cumulative data received on this interface since boot.");
+    rx.setMetadata(
+        "Packets", "detail", "Cumulative packets/frames received on this interface since boot.");
+    rx.setMetadata("Errors", "detail", "Cumulative receive errors on this interface since boot.");
+    rx.setMetadata(
+        "Dropped",
+        "detail",
+        "Cumulative received packets/frames dropped due to full buffers or driver congestion.");
+
+    LogTable tx = table.getSubtable("TX");
+    tx.setMetadata("Bandwidth", "detail", "Current transmit throughput on this interface.");
+    tx.setMetadata(
+        "Kilobytes", "detail", "Cumulative data transmitted on this interface since boot.");
+    tx.setMetadata(
+        "Packets", "detail", "Cumulative packets/frames transmitted on this interface since boot.");
+    tx.setMetadata("Errors", "detail", "Cumulative transmit errors on this interface since boot.");
+    tx.setMetadata(
+        "Dropped",
+        "detail",
+        "Cumulative transmitted packets/frames dropped due to full buffers or driver congestion.");
+  }
+
+  private static void initCANMetadata(LogTable table) {
+    table.setMetadata("Utilization", "detail", "Estimated CAN bus load.");
+    table.setMetadata(
+        "Framerate", "detail", "Current CAN frame rate on this bus (frames per second).");
+    table.setMetadata("MaxBandwidth", "detail", "Configured maximum bitrate of this CAN bus.");
+    table.setMetadata(
+        "FD",
+        "detail",
+        "Whether this CAN bus is operating in CAN FD mode (true) or standard CAN 2.0 (false).");
+    table.setMetadata(
+        "Available", "detail", "Whether this CAN hardware interface is available to the system.");
+    table.setMetadata(
+        "InterfaceUp",
+        "detail",
+        "Whether this CAN interface is currently up and active (false if bus-off or brought down).");
+    table.setMetadata(
+        "Mode",
+        "detail",
+        "Configured CAN bus mode (\"Classic\", \"FD_5M\", \"Other\", or \"Unknown\").");
+    table.setMetadata(
+        "Owner",
+        "detail",
+        "Name of the device or vendor library currently owning this CAN bus (empty if unowned).");
+  }
+
+  private static void initAccelMetadata(LogTable table) {
+    for (String axis : new String[] {"X", "Y", "Z"}) {
+      table.setMetadata(
+          axis,
+          "detail",
+          "Raw "
+              + axis
+              + "-axis linear acceleration from Systemcore's onboard accelerometer (diagnostics only; use an IO layer for replay).");
+    }
+  }
+
+  private static void initGyroRatesMetadata(LogTable table) {
+    for (String axis : new String[] {"X", "Y", "Z"}) {
+      table.setMetadata(
+          axis,
+          "detail",
+          "Angular velocity around the "
+              + axis
+              + " axis from Systemcore's onboard gyroscope (diagnostics only).");
+    }
+  }
+
+  private static void initGyroEulerMetadata(LogTable table, String orientation) {
+    for (String axis : new String[] {"X", "Y", "Z"}) {
+      table.setMetadata(
+          axis,
+          "detail",
+          axis
+              + "-axis Euler angle from Systemcore's onboard IMU assuming "
+              + orientation
+              + " mounting (diagnostics only).");
+    }
   }
 }
