@@ -21,12 +21,14 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Random;
 import org.littletonrobotics.junction.LogDataReceiver;
+import org.littletonrobotics.junction.LogMetadataUtil;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LogTable.LogValue;
 import org.littletonrobotics.junction.LogTable.LoggableType;
@@ -53,6 +55,10 @@ public class WPILOGWriter implements LogDataReceiver {
   private static final DateTimeFormatter timeFormatter =
       DateTimeFormatter.ofPattern("yy-MM-dd_HH-mm-ss");
   private static final String advantageScopeFileName = "ascope-log-path.txt";
+  private static final String defaultMetadataJson =
+      LogMetadataUtil.toJson(Map.of("source", "AdvantageKit"));
+  private static final String timestampMetadataJson =
+      LogMetadataUtil.toJson(Map.of("source", "AdvantageKit", "unit", "nanoseconds"));
 
   private final String folder;
   private final String baseFilename;
@@ -81,7 +87,7 @@ public class WPILOGWriter implements LogDataReceiver {
   private long lastFlushTimestamp = 0;
   private Map<String, Integer> entryIDs;
   private Map<String, LoggableType> entryTypes;
-  private Map<String, String> entryUnits;
+  private Map<String, String> entryMetadata;
 
   private volatile boolean failedFault = false;
   private static final Alert failedAlert =
@@ -220,7 +226,7 @@ public class WPILOGWriter implements LogDataReceiver {
     lastTable = new LogTable(0);
     entryIDs = new HashMap<>();
     entryTypes = new HashMap<>();
-    entryUnits = new HashMap<>();
+    entryMetadata = new HashMap<>();
     logDate = null;
     logMatchText = null;
 
@@ -236,10 +242,7 @@ public class WPILOGWriter implements LogDataReceiver {
       wpilogEncoder.writeHeader(WPILOGConstants.extraHeader);
       timestampID =
           wpilogEncoder.startEntry(
-              timestampKey,
-              LoggableType.Integer.getWPILOGType(),
-              WPILOGConstants.entryMetadataUnits.replace("$UNITSTR", "nanoseconds"),
-              0);
+              timestampKey, LoggableType.Integer.getWPILOGType(), timestampMetadataJson, 0);
     } catch (IOException e) {
       e.printStackTrace();
       failedFault = true;
@@ -494,17 +497,15 @@ public class WPILOGWriter implements LogDataReceiver {
       Map<String, LogValue> oldMap = lastTable.getAll(false);
 
       // Encode fields
+      Map<String, Map<String, Object>> allMetadata = table.getAllMetadata(false);
       for (Map.Entry<String, LogValue> field : newMap.entrySet()) {
 
         // Check if field should be updated
         LoggableType type = field.getValue().type;
         String unit = field.getValue().unitStr;
+        String metadata = buildMetadataJson(allMetadata.get(field.getKey()), unit);
         boolean appendData = false;
         if (!entryIDs.containsKey(field.getKey())) { // New field
-          String metadata =
-              unit == null
-                  ? WPILOGConstants.entryMetadata
-                  : WPILOGConstants.entryMetadataUnits.replace("$UNITSTR", unit);
           entryIDs.put(
               field.getKey(),
               wpilogEncoder.startEntry(
@@ -513,26 +514,23 @@ public class WPILOGWriter implements LogDataReceiver {
                   metadata,
                   table.getTimestampNanos()));
           entryTypes.put(field.getKey(), type);
-          if (unit != null) {
-            entryUnits.put(field.getKey(), unit);
+          entryMetadata.put(field.getKey(), metadata);
+          appendData = true;
+        } else {
+          // Check if metadata changed
+          if (!metadata.equals(entryMetadata.get(field.getKey()))) {
+            wpilogEncoder.setMetadata(
+                entryIDs.get(field.getKey()), metadata, table.getTimestampNanos());
+            entryMetadata.put(field.getKey(), metadata);
           }
-          appendData = true;
-        } else if (!field.getValue().equals(oldMap.get(field.getKey()))) { // Updated field
-          appendData = true;
+          if (!field.getValue().equals(oldMap.get(field.getKey()))) { // Updated field
+            appendData = true;
+          }
         }
 
         // Append data
         if (appendData) {
           int id = entryIDs.get(field.getKey());
-
-          // Check if unit changed
-          if (unit != null && !unit.equals(entryUnits.get(field.getKey()))) {
-            wpilogEncoder.setMetadata(
-                id,
-                WPILOGConstants.entryMetadataUnits.replace("$UNITSTR", unit),
-                table.getTimestampNanos());
-            entryUnits.put(field.getKey(), unit);
-          }
 
           // Add field value
           switch (field.getValue().type) {
@@ -614,6 +612,27 @@ public class WPILOGWriter implements LogDataReceiver {
   @Override
   public boolean getFileFault() {
     return !isOpen || failedFault;
+  }
+
+  /** Builds the WPILOG JSON metadata string for a field from LogTable metadata and unit. */
+  private static String buildMetadataJson(Map<String, Object> fieldMetadata, String unit) {
+    boolean hasMetadata = fieldMetadata != null && !fieldMetadata.isEmpty();
+    if (!hasMetadata && unit == null) {
+      // Skip JSON encoding for efficiency
+      return defaultMetadataJson;
+    }
+    Map<String, Object> props = new LinkedHashMap<>();
+    props.put("source", "AdvantageKit");
+    if (hasMetadata) {
+      for (Map.Entry<String, Object> prop : fieldMetadata.entrySet()) {
+        if ("source".equals(prop.getKey())) continue;
+        props.put(prop.getKey(), prop.getValue());
+      }
+    }
+    if (unit != null) {
+      props.putIfAbsent("unit", unit);
+    }
+    return LogMetadataUtil.toJson(props);
   }
 
   /**

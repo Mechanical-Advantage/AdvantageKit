@@ -14,6 +14,7 @@ import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.Map;
 import org.littletonrobotics.junction.LogDataReceiver;
+import org.littletonrobotics.junction.LogMetadataUtil;
 import org.littletonrobotics.junction.LogReplaySource;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LogTable.LogValue;
@@ -107,15 +108,8 @@ public class WPILOGReader implements LogReplaySource {
   }
 
   private String parseUnit(String metadata) {
-    if (metadata == null || !metadata.contains("\"unit\":\"")) {
-      return null;
-    }
-    int startIndex = metadata.indexOf("\"unit\":\"") + 8;
-    int endIndex = metadata.indexOf("\"", startIndex);
-    if (endIndex != -1) {
-      return metadata.substring(startIndex, endIndex);
-    }
-    return null;
+    Object unit = LogMetadataUtil.fromJson(metadata).get("unit");
+    return unit instanceof String ? (String) unit : null;
   }
 
   public boolean updateTable(LogTable table) {

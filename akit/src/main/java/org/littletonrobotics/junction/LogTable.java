@@ -13,6 +13,7 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -37,6 +38,7 @@ public class LogTable {
   private final int depth;
   private final SharedTimestamp timestamp;
   private final Map<String, LogValue> data;
+  private final Map<String, Map<String, Object>> metadata;
   private final Map<String, StructBuffer<?>> structBuffers;
   private final Map<String, ProtobufBuffer<?, ?>> protoBuffers;
   private final Map<String, Struct<?>> structTypeCache;
@@ -57,6 +59,7 @@ public class LogTable {
       int depth,
       SharedTimestamp timestamp,
       Map<String, LogValue> data,
+      Map<String, Map<String, Object>> metadata,
       Map<String, StructBuffer<?>> structBuffers,
       Map<String, ProtobufBuffer<?, ?>> protoBuffers,
       Map<String, Struct<?>> structTypeCache,
@@ -65,6 +68,7 @@ public class LogTable {
     this.depth = depth;
     this.timestamp = timestamp;
     this.data = data;
+    this.metadata = metadata;
     this.structBuffers = structBuffers;
     this.protoBuffers = protoBuffers;
     this.structTypeCache = structTypeCache;
@@ -85,6 +89,7 @@ public class LogTable {
         new HashMap<>(),
         new HashMap<>(),
         new HashMap<>(),
+        new HashMap<>(),
         new HashMap<>());
   }
 
@@ -100,6 +105,7 @@ public class LogTable {
         parent.depth + 1,
         parent.timestamp,
         parent.data,
+        parent.metadata,
         parent.structBuffers,
         parent.protoBuffers,
         parent.structTypeCache,
@@ -116,11 +122,13 @@ public class LogTable {
   public static LogTable clone(LogTable source) {
     Map<String, LogValue> data = new HashMap<String, LogValue>();
     data.putAll(source.data);
+    Map<String, Map<String, Object>> metadata = new HashMap<>(source.metadata);
     return new LogTable(
         source.prefix,
         source.depth,
         new SharedTimestamp(source.timestamp.value),
         data,
+        metadata,
         new HashMap<>(),
         new HashMap<>(),
         new HashMap<>(),
@@ -175,6 +183,60 @@ public class LogTable {
       return result;
     } else {
       return data;
+    }
+  }
+
+  /**
+   * Sets a metadata property for a field.
+   *
+   * @param key The field name.
+   * @param property The metadata property name.
+   * @param value The JSON-serializable property value.
+   */
+  public void setMetadata(String key, String property, Object value) {
+    if (key == null || property == null || value == null) return;
+    if (value instanceof Double && !Double.isFinite((Double) value)) return;
+    String fullKey = prefix + key;
+    Map<String, Object> existing = metadata.get(fullKey);
+    if (existing != null && value.equals(existing.get(property))) {
+      return;
+    }
+
+    // Copy-on-write for thread safety
+    Map<String, Object> updated = existing == null ? new HashMap<>() : new HashMap<>(existing);
+    updated.put(property, value);
+    metadata.put(fullKey, Collections.unmodifiableMap(updated));
+  }
+
+  /**
+   * Returns an unmodifiable map of metadata properties for a field, or null if none are set.
+   *
+   * @param key The field name.
+   * @return Map of property name to value, or null.
+   */
+  public Map<String, Object> getMetadata(String key) {
+    return metadata.get(prefix + key);
+  }
+
+  /**
+   * Returns all field metadata maps from the table. If reading a single subtable, the outer map
+   * will be a copy with stripped prefixes. Otherwise, it will be a reference.
+   *
+   * @param subtableOnly If true, include only fields in the subtable (no prefix). If false, include
+   *     all fields.
+   * @return Map of field key to unmodifiable property map.
+   */
+  public Map<String, Map<String, Object>> getAllMetadata(boolean subtableOnly) {
+    if (subtableOnly) {
+      Map<String, Map<String, Object>> result = new HashMap<>();
+      for (Map.Entry<String, Map<String, Object>> entry : metadata.entrySet()) {
+        if (entry.getKey().startsWith(prefix)) {
+          result.put(entry.getKey().substring(prefix.length()), entry.getValue());
+        }
+      }
+      return result;
+    } else {
+      return metadata;
     }
   }
 
