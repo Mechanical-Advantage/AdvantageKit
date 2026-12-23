@@ -260,6 +260,9 @@ public class Logger {
       } else {
         outputTable = entry.getSubtable("ReplayOutputs");
       }
+      if (enableConsole) {
+        outputTable.setMetadata("Console", "clearEmpty", true);
+      }
 
       // Record metadata
       LogTable metadataTable =

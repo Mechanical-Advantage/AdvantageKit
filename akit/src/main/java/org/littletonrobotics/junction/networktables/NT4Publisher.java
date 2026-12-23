@@ -10,17 +10,23 @@ package org.littletonrobotics.junction.networktables;
 import java.util.HashMap;
 import java.util.Map;
 import org.littletonrobotics.junction.LogDataReceiver;
+import org.littletonrobotics.junction.LogMetadataUtil;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LogTable.LogValue;
 import org.wpilib.networktables.*;
 
 /** Publishes log data using NT4. */
 public class NT4Publisher implements LogDataReceiver {
+  private static final String timestampPropertiesJson =
+      LogMetadataUtil.toJson(Map.of("unit", "nanoseconds", "mutable", false));
+  private static final String defaultPropertiesJson =
+      LogMetadataUtil.toJson(Map.of("mutable", false));
+
   private final NetworkTable akitTable;
   private LogTable lastTable = new LogTable(0);
   private final IntegerPublisher timestampPublisher;
   private final Map<String, GenericPublisher> publishers = new HashMap<>();
-  private final Map<String, String> units = new HashMap<>();
+  private final Map<String, Map<String, Object>> publishedMetadata = new HashMap<>();
 
   /** Creates a new NT4Publisher. */
   public NT4Publisher() {
@@ -28,10 +34,7 @@ public class NT4Publisher implements LogDataReceiver {
     timestampPublisher =
         akitTable
             .getIntegerTopic(timestampKey.substring(1))
-            .publishEx(
-                IntegerTopic.TYPE_STRING,
-                "{\"unit\":\"nanoseconds\",\"mutable\":\"false\"}",
-                PubSubOption.SEND_ALL);
+            .publishEx(IntegerTopic.TYPE_STRING, timestampPropertiesJson, PubSubOption.SEND_ALL);
   }
 
   public void putTable(LogTable table) {
@@ -41,6 +44,7 @@ public class NT4Publisher implements LogDataReceiver {
     // Get old and new data
     Map<String, LogValue> newMap = table.getAll(false);
     Map<String, LogValue> oldMap = lastTable.getAll(false);
+    Map<String, Map<String, Object>> allMetadata = table.getAllMetadata(false);
 
     // Encode new/changed fields
     for (Map.Entry<String, LogValue> field : newMap.entrySet()) {
@@ -49,38 +53,32 @@ public class NT4Publisher implements LogDataReceiver {
         continue;
       }
 
-      // Check if field has changed
+      String fullKey = field.getKey();
+      String key = fullKey.substring(1);
       LogValue newValue = field.getValue();
-      if (newValue.equals(oldMap.get(field.getKey()))) {
+      boolean valueChanged = !newValue.equals(oldMap.get(fullKey));
+      GenericPublisher publisher = publishers.get(key);
+
+      // Update metadata on existing publishers even if the value didn't change
+      if (!valueChanged) {
+        if (publisher != null) {
+          syncMetadata(key, allMetadata.get(fullKey), newValue.unitStr);
+        }
         continue;
       }
 
       // Create publisher if necessary
-      String key = field.getKey().substring(1);
-      String unit = field.getValue().unitStr;
-      GenericPublisher publisher = publishers.get(key);
       if (publisher == null) {
         publisher =
             akitTable
                 .getTopic(key)
                 .genericPublishEx(
-                    field.getValue().getNT4Type(),
-                    "{\"mutable\":\"false\"}",
-                    PubSubOption.SEND_ALL);
+                    field.getValue().getNT4Type(), defaultPropertiesJson, PubSubOption.SEND_ALL);
         publishers.put(key, publisher);
-
-        // Set initial unit
-        if (unit != null) {
-          akitTable.getTopic(key).setProperty("unit", "\"" + unit + "\"");
-          units.put(key, unit);
-        }
       }
 
-      // Check if unit changed
-      if (unit != null && !unit.equals(units.get(key))) {
-        akitTable.getTopic(key).setProperty("unit", "\"" + unit + "\"");
-        units.put(key, unit);
-      }
+      // Sync field metadata and unit properties
+      syncMetadata(key, allMetadata.get(fullKey), newValue.unitStr);
 
       // Write new data
       switch (field.getValue().type) {
@@ -122,5 +120,30 @@ public class NT4Publisher implements LogDataReceiver {
 
     // Update last table
     lastTable = table;
+  }
+
+  /** Publishes any new or updated metadata properties for an NT4 topic. */
+  private void syncMetadata(String key, Map<String, Object> fieldMetadata, String unit) {
+    if ((fieldMetadata == null || fieldMetadata.isEmpty()) && unit == null) {
+      return;
+    }
+    Topic topic = akitTable.getTopic(key);
+    Map<String, Object> sent = publishedMetadata.computeIfAbsent(key, k -> new HashMap<>());
+    if (fieldMetadata != null) {
+      for (Map.Entry<String, Object> prop : fieldMetadata.entrySet()) {
+        String propKey = prop.getKey();
+        Object propValue = prop.getValue();
+        if (!propValue.equals(sent.get(propKey))) {
+          topic.setProperty(propKey, LogMetadataUtil.toJson(propValue));
+          sent.put(propKey, propValue);
+        }
+      }
+    }
+    if (unit != null && (fieldMetadata == null || !fieldMetadata.containsKey("unit"))) {
+      if (!unit.equals(sent.get("unit"))) {
+        topic.setProperty("unit", LogMetadataUtil.toJson(unit));
+        sent.put("unit", unit);
+      }
+    }
   }
 }
