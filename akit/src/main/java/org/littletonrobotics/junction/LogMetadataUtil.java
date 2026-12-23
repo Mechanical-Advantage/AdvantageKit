@@ -7,17 +7,19 @@
 
 package org.littletonrobotics.junction;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import io.avaje.json.JsonException;
+import io.avaje.jsonb.JsonType;
+import io.avaje.jsonb.Jsonb;
+import io.avaje.jsonb.Types;
 import java.util.Collections;
 import java.util.Map;
 
 /** Utilities for serializing and parsing JSON field metadata. */
 public class LogMetadataUtil {
-  private static final ObjectMapper mapper = new ObjectMapper();
-  private static final TypeReference<Map<String, Object>> mapType =
-      new TypeReference<Map<String, Object>>() {};
+  private static final Jsonb jsonb = Jsonb.instance();
+  private static final JsonType<Object> valueType = jsonb.type(Object.class);
+  private static final JsonType<Map<String, Object>> mapType =
+      jsonb.type(Types.mapOf(Object.class));
 
   private LogMetadataUtil() {}
 
@@ -28,11 +30,7 @@ public class LogMetadataUtil {
    * @return The serialized JSON string.
    */
   public static String toJson(Object value) {
-    try {
-      return mapper.writeValueAsString(value);
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException("[AdvantageKit] Failed to serialize metadata JSON.", e);
-    }
+    return valueType.toJson(value);
   }
 
   /**
@@ -46,9 +44,9 @@ public class LogMetadataUtil {
       return Collections.emptyMap();
     }
     try {
-      Map<String, Object> parsed = mapper.readValue(json, mapType);
+      Map<String, Object> parsed = mapType.fromJson(json);
       return parsed != null ? parsed : Collections.emptyMap();
-    } catch (JsonProcessingException e) {
+    } catch (JsonException e) {
       return Collections.emptyMap();
     }
   }
