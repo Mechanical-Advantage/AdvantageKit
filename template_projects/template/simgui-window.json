@@ -1,24 +1,42 @@
 {
-  "Docking": {"Data": ["DockNode        ID\u003d0x00000001 Pos\u003d14,36 Size\u003d1083,427 Split\u003dY", "DockNode      ID\u003d0x0000000B Parent\u003d0x00000001 SizeRef\u003d1129,187 Split\u003dX", "DockNode    ID\u003d0x00000005 Parent\u003d0x0000000B SizeRef\u003d231,178 Split\u003dX", "DockNode  ID\u003d0x00000002 Parent\u003d0x00000005 SizeRef\u003d261,164 Selected\u003d0x8159FCF6", "DockNode  ID\u003d0x00000003 Parent\u003d0x00000005 SizeRef\u003d297,164 Selected\u003d0xCB705C5C", "DockNode    ID\u003d0x00000004 Parent\u003d0x0000000B SizeRef\u003d227,178 Selected\u003d0xFE77D5E9", "DockNode      ID\u003d0x00000009 Parent\u003d0x00000001 SizeRef\u003d1129,236 Split\u003dX", "DockNode    ID\u003d0x0000000A Parent\u003d0x00000009 SizeRef\u003d194,228 Selected\u003d0x37499205", "DockNode    ID\u003d0x00000006 Parent\u003d0x00000009 SizeRef\u003d920,228 Selected\u003d0xD3D0A562"]},
-  "MainWindow": {"GLOBAL": {
-    "font": "Roboto Regular",
-    "fps": "120",
-    "height": "484",
-    "maximized": "0",
-    "style": "0",
-    "userScaling": "100",
-    "width": "1117",
-    "xpos": "160",
-    "ypos": "85"
-  }},
-  "Table": {"0xED901DC8,2": {"RefScale": "13"}},
+  "Docking": {
+    "Data": [
+      "DockNode        ID=0x00000001 Pos=14,36 Size=1083,427 Split=Y",
+      "DockNode      ID=0x0000000B Parent=0x00000001 SizeRef=1129,187 Split=X",
+      "DockNode    ID=0x00000005 Parent=0x0000000B SizeRef=231,178 Split=X",
+      "DockNode  ID=0x00000002 Parent=0x00000005 SizeRef=261,164 Selected=0x8159FCF6",
+      "DockNode  ID=0x00000003 Parent=0x00000005 SizeRef=297,164 Selected=0xCB705C5C",
+      "DockNode    ID=0x00000004 Parent=0x0000000B SizeRef=227,178 Selected=0xFE77D5E9",
+      "DockNode      ID=0x00000009 Parent=0x00000001 SizeRef=1129,236 Split=X",
+      "DockNode    ID=0x0000000A Parent=0x00000009 SizeRef=194,228 Selected=0x37499205",
+      "DockNode    ID=0x00000006 Parent=0x00000009 SizeRef=920,228 Selected=0xD3D0A562"
+    ]
+  },
+  "MainWindow": {
+    "GLOBAL": {
+      "font": "Roboto Regular",
+      "fps": "120",
+      "height": "484",
+      "maximized": "0",
+      "style": "0",
+      "userScaling": "100",
+      "width": "1117",
+      "xpos": "160",
+      "ypos": "85"
+    }
+  },
+  "Table": {
+    "0xED901DC8,2": {
+      "RefScale": "13"
+    }
+  },
   "Window": {
     "##MainMenuBar": {
       "Collapsed": "0",
       "Pos": "0,0",
       "Size": "1117,21"
     },
-    "\/AdvantageKit\/RealOutputs\/Alerts": {
+    "/AdvantageKit/RealOutputs/Alerts": {
       "Collapsed": "0",
       "Pos": "60,60",
       "Size": "300,150"
@@ -78,7 +96,7 @@
       "Pos": "1025,20",
       "Size": "250,695"
     },
-    "Plot \u003c0\u003e": {
+    "Plot <0>": {
       "Collapsed": "0",
       "Pos": "473,231",
       "Size": "700,400"
