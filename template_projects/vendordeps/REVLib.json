@@ -1,8 +1,8 @@
 {
   "fileName": "REVLib.json",
   "name": "REVLib",
-  "version": "2027.0.0-alpha-9",
-  "wpilibYear": "2027_alpha7",
+  "version": "2027.0.0-beta-1",
+  "wpilibVersion": "2027.1-1",
   "uuid": "3f48eb8c-50fe-43a6-9cb7-44c86353c4cb",
   "mavenUrls": [
     "https://maven.revrobotics.com/"
@@ -12,18 +12,19 @@
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "REVLib-java",
-      "version": "2027.0.0-alpha-9"
+      "version": "2027.0.0-beta-1"
     }
   ],
   "jniDependencies": [
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "REVLib-driver",
-      "version": "2027.0.0-alpha-9",
+      "version": "2027.0.0-beta-1",
       "skipInvalidPlatforms": true,
       "isJar": false,
       "validPlatforms": [
         "windowsx86-64",
+        "windowsarm64",
         "linuxarm64",
         "linuxx86-64",
         "linuxsystemcore",
@@ -33,11 +34,12 @@
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "RevLibBackendDriver",
-      "version": "2027.0.0-alpha-9",
+      "version": "2027.0.0-beta-1",
       "skipInvalidPlatforms": true,
       "isJar": false,
       "validPlatforms": [
         "windowsx86-64",
+        "windowsarm64",
         "linuxarm64",
         "linuxx86-64",
         "linuxsystemcore",
@@ -47,14 +49,28 @@
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "RevLibWpiBackendDriver",
-      "version": "2027.0.0-alpha-9",
+      "version": "2027.0.0-beta-1",
       "skipInvalidPlatforms": true,
       "isJar": false,
       "validPlatforms": [
         "windowsx86-64",
+        "windowsarm64",
         "linuxarm64",
         "linuxx86-64",
         "linuxsystemcore",
+        "osxuniversal"
+      ]
+    },
+    {
+      "groupId": "com.revrobotics.frc",
+      "artifactId": "REVLib-simlibs",
+      "version": "2027.0.0-beta-1",
+      "skipInvalidPlatforms": true,
+      "isJar": false,
+      "validPlatforms": [
+        "windowsx86-64",
+        "windowsarm64",
+        "linuxx86-64",
         "osxuniversal"
       ]
     }
@@ -63,13 +79,14 @@
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "REVLib-cpp",
-      "version": "2027.0.0-alpha-9",
+      "version": "2027.0.0-beta-1",
       "libName": "REVLib",
       "headerClassifier": "headers",
       "sharedLibrary": false,
       "skipInvalidPlatforms": true,
       "binaryPlatforms": [
         "windowsx86-64",
+        "windowsarm64",
         "linuxarm64",
         "linuxx86-64",
         "linuxsystemcore",
@@ -79,13 +96,14 @@
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "REVLib-driver",
-      "version": "2027.0.0-alpha-9",
+      "version": "2027.0.0-beta-1",
       "libName": "REVLibDriver",
       "headerClassifier": "headers",
       "sharedLibrary": false,
       "skipInvalidPlatforms": true,
       "binaryPlatforms": [
         "windowsx86-64",
+        "windowsarm64",
         "linuxarm64",
         "linuxx86-64",
         "linuxsystemcore",
@@ -95,12 +113,13 @@
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "RevLibBackendDriver",
-      "version": "2027.0.0-alpha-9",
+      "version": "2027.0.0-beta-1",
       "libName": "BackendDriver",
       "sharedLibrary": true,
       "skipInvalidPlatforms": true,
       "binaryPlatforms": [
         "windowsx86-64",
+        "windowsarm64",
         "linuxarm64",
         "linuxx86-64",
         "linuxsystemcore",
@@ -110,15 +129,48 @@
     {
       "groupId": "com.revrobotics.frc",
       "artifactId": "RevLibWpiBackendDriver",
-      "version": "2027.0.0-alpha-9",
+      "version": "2027.0.0-beta-1",
       "libName": "REVLibWpi",
       "sharedLibrary": true,
       "skipInvalidPlatforms": true,
       "binaryPlatforms": [
         "windowsx86-64",
+        "windowsarm64",
         "linuxarm64",
         "linuxx86-64",
         "linuxsystemcore",
+        "osxuniversal"
+      ]
+    },
+    {
+      "groupId": "com.revrobotics.frc",
+      "artifactId": "REVLib-simlibs",
+      "version": "2027.0.0-beta-1",
+      "libName": "spark_flex_sim",
+      "sharedLibrary": true,
+      "skipInvalidPlatforms": true,
+      "binaryPlatforms": [
+        "windowsx86-64",
+        "windowsarm64",
+        "linuxx86-64",
+        "osxuniversal"
+      ]
+    }
+  ],
+  "halsimLibraries": [
+    {
+      "groupId": "com.revrobotics.frc",
+      "artifactId": "REVLib-driver",
+      "version": "2027.0.0-beta-1",
+      "libName": "REVLibDriver",
+      "headerClassifier": "headers",
+      "sharedLibrary": true,
+      "skipInvalidPlatforms": true,
+      "defaultEnabled": true,
+      "binaryPlatforms": [
+        "windowsx86-64",
+        "windowsarm64",
+        "linuxx86-64",
         "osxuniversal"
       ]
     }
