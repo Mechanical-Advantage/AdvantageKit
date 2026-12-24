@@ -21,7 +21,7 @@ AdvantageKit includes two swerve project templates with built-in support for adv
 - Step-by-step setup and tuning instructions with a prebuilt AdvantageScope layout
 - **Deterministic replay** with a **guarantee of accuracy**
 
-By default, the TalonFX(S) version of the swerve template is configured for robots with **four TalonFX drive motors, four TalonFX turn motors, four CANcoders, and a Pigeon 2 gyro** (with included implementations for the Systemcore onboard IMU, NavX 3, and Boron Canandgyro). An alternative IO implementation is provided for robots with **four TalonFXS drive motors, four TalonFXS turn motors, and four PWM encoders connected to CANdis**. These implementations can be freely mixed to support [alternative hardware configurations](#custom-module-implementations). Also see the [Spark Swerve Template](spark-swerve-template.md) for swerve robots using Spark Max/Flex.
+By default, the TalonFX(S) version of the swerve template is configured for robots with **four TalonFX drive motors, four TalonFX turn motors, four CANcoders, and a Pigeon 2 or Pigeon 3 gyro** (with included implementations for the Systemcore onboard IMU, NavX 3, and Boron Canandgyro). An alternative IO implementation is provided for robots with **four TalonFXS drive motors, four TalonFXS turn motors, and four PWM encoders connected to CANdis**. These implementations can be freely mixed to support [alternative hardware configurations](#custom-module-implementations). Also see the [Spark Swerve Template](spark-swerve-template.md) for swerve robots using Spark Max/Flex.
 
 :::info
 The AdvantageKit swerve templates are **open-source** and **fully customizable**:
@@ -42,7 +42,7 @@ The swerve project folder includes a predefined AdvantageScope layout with tabs 
 <TabItem value="tuner-x" label="Swerve Project Generator" default>
 
 :::danger
-CTRE only permits the swerve project generator to be used on swerve robots with **exclusively CTRE hardware** (including a Pigeon 2). Otherwise, switch to the "Manual" tab for standard setup instructions.
+CTRE only permits the swerve project generator to be used on swerve robots with **exclusively CTRE hardware** (including a Pigeon 2 or Pigeon 3). Otherwise, switch to the "Manual" tab for standard setup instructions.
 :::
 
 1. Download the TalonFX swerve template project from the [AdvantageKit release](https://github.com/Mechanical-Advantage/AdvantageKit/releases) on GitHub and open it in VSCode. Both a Commands v2 version (`AdvantageKit_TalonFXSwerveTemplate.zip`) and a Commands v3 version (`AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`) are provided. See [Commands v2 vs. Commands v3](./index.md#commands-v2-vs-commands-v3) for guidance on choosing between them.
@@ -84,7 +84,7 @@ The project is configured to save log files when running on a real robot. **A FA
 
 8. Update the value of `kCANBus` based on the CAN bus used by the drive devices. Use `new CANBus(CANPort.CAN_S2)` (or another `CANPort`) for native Systemcore CAN buses, or `new CANBus("<name>")` for a CANivore. Check the [`CANBus`](https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/CANBus.html) API documentation for details on possible values.
 
-9. Set the value of `kPigeonId` to the correct CAN ID of the Pigeon 2 (as configured using Tuner X). **If using the Systemcore onboard IMU, a NavX 3, or a Canandgyro instead of a Pigeon 2, see the [customization](#customization) section below.**
+9. Set the value of `kPigeonId` to the correct CAN ID of the Pigeon 2 or Pigeon 3 (as configured using Tuner X), and update `DrivetrainConstants` (`PigeonType` and `pigeonConfigs`) if using a Pigeon 2 instead of a Pigeon 3. **If using the Systemcore onboard IMU, a NavX 3, or a Canandgyro instead of a Pigeon, see the [customization](#customization) section below.**
 
 10. For each module, set the values of `k...DriveMotorId`, `k...SteerMotorId`, and `k...EncoderId` to the correct CAN IDs of the drive TalonFX(S), turn TalonFX(S), and CANcoder/CANdi (as configured in Tuner X).
 
@@ -108,7 +108,7 @@ The project is configured to save log files when running on a real robot. **A FA
 
 18. Record the value of `/Drive/Module.../TurnPosition` for each aligned module. Update the value of `k...EncoderOffset` for each module to `Radians.of(<insert value>)`. **The value saved in `TunerConstants` must be the _negative_ of the value displayed in AdvantageScope (i.e. positive values become negative and vice versa).**
 
-19. If the robot does not use the default arrangement of 8 TalonFXs and 4 CANcoders, please see the section [here](#custom-module-implementations) on alternative module IO implementations. If the robot does not use a Pigeon 2, please see the section [here](#custom-gyro-implementations) on alternative gyro options.
+19. If the robot does not use the default arrangement of 8 TalonFXs and 4 CANcoders, please see the section [here](#custom-module-implementations) on alternative module IO implementations. If the robot does not use a Pigeon 2 or Pigeon 3, please see the section [here](#custom-gyro-implementations) on alternative gyro options.
 
 </TabItem>
 </Tabs>
@@ -264,15 +264,15 @@ Because `TunerConstants` only defines a single `kCANBus`, splitting the drive ac
 
 1. Add a `CANBus` parameter to the `ModuleIOTalonFX` (or `ModuleIOTalonFXS`) constructor and pass it to the `TalonFX`/`TalonFXS` and `CANcoder`/`CANdi` constructors instead of `TunerConstants.kCANBus`. Pass the appropriate `new CANBus(CANPort.CAN_S...)` for each module in `RobotContainer`.
 
-2. If using a `Pigeon2`, update `GyroIOPigeon2` to use the `CANBus` where the Pigeon 2 is connected.
+2. If using a Pigeon 2 or Pigeon 3, update `GyroIOPigeon` to use the `CANBus` where the Pigeon is connected.
 
 3. If you mix devices across a CANivore (CAN FD) and a native Systemcore bus (CAN 2.0), set `isCANFD = false` in `PhoenixOdometryThread.java` so the thread uses `refreshAll` instead of `waitForAll` (which requires all signals to be on a supported CAN FD bus).
 
 ### Custom Gyro Implementations {#custom-gyro-implementations}
 
-The project defaults to the Pigeon 2 gyro (`GyroIOPigeon2`), and includes ready-to-use implementations for the Systemcore onboard IMU (`GyroIOSystemcore`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
+The project defaults to the Pigeon 2/3 gyro (`GyroIOPigeon`, which automatically selects between Pigeon 2 and Pigeon 3 based on `TunerConstants.DrivetrainConstants.PigeonType`), and includes ready-to-use implementations for the Systemcore onboard IMU (`GyroIOSystemcore`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
 
-To change the gyro implementation, switch `new GyroIOPigeon2()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOSystemcore()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update the CAN bus/ID constants in the corresponding gyro IO class if applicable. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
+To change the gyro implementation, switch `new GyroIOPigeon()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOSystemcore()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update the CAN bus/ID constants in the corresponding gyro IO class if applicable. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
 
 The `PhoenixOdometryThread` class reads high-frequency gyro data for odometry alongside samples from drive encoders. This class supports both Phoenix signals (`StatusSignal<Angle>`) and generic signals (`Supplier<OptionalDouble>`). Note that the gyro should be configured to publish signals at the same frequency as odometry. Call `registerSignal` with a `Supplier<OptionalDouble>` (returning `OptionalDouble.empty()` when a sample is unavailable) to create a queue, as shown in `GyroIOSystemcore` and `GyroIONavX`:
 

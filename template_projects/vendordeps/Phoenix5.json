@@ -1,68 +1,70 @@
 {
-    "fileName": "Phoenix5-5.36.0.json",
+    "fileName": "Phoenix5-frc2027.1-1-beta-1.json",
     "name": "CTRE-Phoenix (v5)",
-    "version": "5.36.0",
-    "frcYear": "2026",
+    "version": "5.37.0-beta-1",
+    "wpilibVersion": "2027.1-1",
     "uuid": "ab676553-b602-441f-a38d-f1296eff6537",
     "mavenUrls": [
         "https://maven.ctr-electronics.com/release/"
     ],
-    "jsonUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix/Phoenix5-frc2026-latest.json",
+    "jsonUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix/Phoenix5-frc2027.1-1-latest.json",
     "requires": [
         {
             "uuid": "e995de00-2c64-4df5-8831-c1441420ff19",
             "errorMessage": "Phoenix 5 requires low-level libraries from Phoenix 6.  Please add the Phoenix 6 vendordep before adding Phoenix 5.",
-            "offlineFileName": "Phoenix6-frc2026-latest.json",
-            "onlineUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2026-latest.json"
+            "offlineFileName": "Phoenix6-frc2027.1-1-beta-1.json",
+            "onlineUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2027.1-1-latest.json"
         }
     ],
     "conflictsWith": [
         {
             "uuid": "e7900d8d-826f-4dca-a1ff-182f658e98af",
             "errorMessage": "Users must use the Phoenix 5 replay vendordep when using the Phoenix 6 replay vendordep.",
-            "offlineFileName": "Phoenix6-replay-frc2026-latest.json"
+            "offlineFileName": "Phoenix6-replay-frc2027.1-1-beta-1.json"
         },
         {
             "uuid": "fbc886a4-2cec-40c0-9835-71086a8cc3df",
             "errorMessage": "Users cannot have both the replay and regular Phoenix 5 vendordeps in their robot program.",
-            "offlineFileName": "Phoenix5-replay-frc2026-latest.json"
+            "offlineFileName": "Phoenix5-replay-frc2027.1-1-beta-1.json"
         }
     ],
     "javaDependencies": [
         {
             "groupId": "com.ctre.phoenix",
             "artifactId": "api-java",
-            "version": "5.36.0"
+            "version": "5.37.0-beta-1"
         },
         {
             "groupId": "com.ctre.phoenix",
             "artifactId": "wpiapi-java",
-            "version": "5.36.0"
+            "version": "5.37.0-beta-1"
         }
     ],
     "jniDependencies": [
         {
             "groupId": "com.ctre.phoenix",
             "artifactId": "cci",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "isJar": false,
             "skipInvalidPlatforms": true,
             "validPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
-                "linuxathena"
+                "linuxsystemcore"
             ],
             "simMode": "hwsim"
         },
         {
             "groupId": "com.ctre.phoenix.sim",
             "artifactId": "cci-sim",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "isJar": false,
             "skipInvalidPlatforms": true,
             "validPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
                 "osxuniversal"
@@ -74,61 +76,65 @@
         {
             "groupId": "com.ctre.phoenix",
             "artifactId": "wpiapi-cpp",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "libName": "CTRE_Phoenix_WPI",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
-                "linuxathena"
+                "linuxsystemcore"
             ],
             "simMode": "hwsim"
         },
         {
             "groupId": "com.ctre.phoenix",
             "artifactId": "api-cpp",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "libName": "CTRE_Phoenix",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
-                "linuxathena"
+                "linuxsystemcore"
             ],
             "simMode": "hwsim"
         },
         {
             "groupId": "com.ctre.phoenix",
             "artifactId": "cci",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "libName": "CTRE_PhoenixCCI",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
-                "linuxathena"
+                "linuxsystemcore"
             ],
             "simMode": "hwsim"
         },
         {
             "groupId": "com.ctre.phoenix.sim",
             "artifactId": "wpiapi-cpp-sim",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "libName": "CTRE_Phoenix_WPISim",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
                 "osxuniversal"
@@ -138,13 +144,14 @@
         {
             "groupId": "com.ctre.phoenix.sim",
             "artifactId": "api-cpp-sim",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "libName": "CTRE_PhoenixSim",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
                 "osxuniversal"
@@ -154,13 +161,14 @@
         {
             "groupId": "com.ctre.phoenix.sim",
             "artifactId": "cci-sim",
-            "version": "5.36.0",
+            "version": "5.37.0-beta-1",
             "libName": "CTRE_PhoenixCCISim",
             "headerClassifier": "headers",
             "sharedLibrary": true,
             "skipInvalidPlatforms": true,
             "binaryPlatforms": [
                 "windowsx86-64",
+                "windowsarm64",
                 "linuxx86-64",
                 "linuxarm64",
                 "osxuniversal"

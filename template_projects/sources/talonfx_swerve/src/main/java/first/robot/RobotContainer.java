@@ -12,7 +12,7 @@ import first.robot.commands.DriveCommands;
 import first.robot.generated.TunerConstants;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.GyroIOBlank;
-import first.robot.subsystems.drive.GyroIOPigeon2;
+import first.robot.subsystems.drive.GyroIOPigeon;
 import first.robot.subsystems.drive.ModuleIOBlank;
 import first.robot.subsystems.drive.ModuleIOSim;
 import first.robot.subsystems.drive.ModuleIOTalonFX;
@@ -58,7 +58,7 @@ public class RobotContainer {
         // a CANcoder
         drive =
             new Drive(
-                new GyroIOPigeon2(),
+                new GyroIOPigeon(),
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
@@ -73,7 +73,7 @@ public class RobotContainer {
         //
         // drive =
         //     new Drive(
-        //         new GyroIOPigeon2(),
+        //         new GyroIOPigeon(),
         //         new ModuleIOTalonFXS(TunerConstants.FrontLeft),
         //         new ModuleIOTalonFXS(TunerConstants.FrontRight),
         //         new ModuleIOTalonFXS(TunerConstants.BackLeft),

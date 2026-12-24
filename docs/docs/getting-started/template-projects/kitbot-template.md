@@ -17,7 +17,7 @@ The 2026 KitBot template is designed for robots based on the 2026 [FIRST KitBot]
 - Pose estimator integration (not including vision)
 - **Deterministic replay** with a **guarantee of accuracy**
 
-By default, the template is configured for **Spark Max controllers and the Systemcore onboard IMU**, with included implementations for **Spark Flex, Talon FX, and Talon SRX** controllers along with the **Pigeon 2, NavX 3, and Boron Canandgyro**. Teams using a custom differential drive robot without the KitBot superstructure can simply remove the `superstructure` subsystem.
+By default, the template is configured for **Spark Max controllers and the Systemcore onboard IMU**, with included implementations for **Spark Flex, Talon FX, and Talon SRX** controllers along with the **Pigeon 2, Pigeon 3, NavX 3, and Boron Canandgyro**. Teams using a custom differential drive robot without the KitBot superstructure can simply remove the `superstructure` subsystem.
 
 :::info
 The AdvantageKit 2026 KitBot template is **open-source** and **fully customizable**:
@@ -46,7 +46,7 @@ The AdvantageKit 2026 KitBot template is **open-source** and **fully customizabl
 
 8. Update the value of `maxSpeedMetersPerSec` to the theoretical max speed of the robot. This value can be further refined as described in the "Tuning" section below.
 
-9. By default, the project uses the Systemcore onboard IMU (`GyroIOSystemcore`). Verify that the `MountOrientation` in `GyroIOSystemcore.java` matches how the Systemcore is mounted on your robot. **If using an external gyro (Pigeon 2, NavX 3, or Canandgyro), set `gyroCanBus` and `gyroCanId` in `DriveConstants.java` and see the [customization](#customization) section below.**
+9. By default, the project uses the Systemcore onboard IMU (`GyroIOSystemcore`). Verify that the `MountOrientation` in `GyroIOSystemcore.java` matches how the Systemcore is mounted on your robot. **If using an external gyro (Pigeon 2, Pigeon 3, NavX 3, or Canandgyro), set `gyroCanBus` and `gyroCanId` in `DriveConstants.java` and see the [customization](#customization) section below.**
 
 10. Set `driveCanBus` and the left and right leader and follower CAN IDs to the correct CAN bus and CAN IDs of the drive motor controllers (as configured in the REV Hardware Client or Phoenix Tuner X).
 
@@ -142,9 +142,9 @@ The project includes a built-in configuration for [PathPlanner](https://pathplan
 
 ### Custom Gyro Implementations {#custom-gyro-implementations}
 
-The project defaults to the Systemcore onboard IMU (`GyroIOSystemcore`), and includes ready-to-use implementations for the Pigeon 2 (`GyroIOPigeon2`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
+The project defaults to the Systemcore onboard IMU (`GyroIOSystemcore`), and includes ready-to-use implementations for the Pigeon 2 (`GyroIOPigeon2`), Pigeon 3 (`GyroIOPigeon3`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
 
-To change the gyro implementation, switch `new GyroIOSystemcore()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOPigeon2()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update `gyroCanBus` and `gyroCanId` in `DriveConstants.java`. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
+To change the gyro implementation, switch `new GyroIOSystemcore()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOPigeon2()`, `new GyroIOPigeon3()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update `gyroCanBus` and `gyroCanId` in `DriveConstants.java`. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
 
 ### Custom Motor Implementations {#custom-motor-implementations}
 
