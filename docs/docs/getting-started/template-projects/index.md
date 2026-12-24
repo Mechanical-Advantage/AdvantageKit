@@ -10,7 +10,7 @@ For new projects, we highly recommend starting with one of the template projects
 
 ## Commands v2 vs. Commands v3 {#commands-v2-vs-commands-v3}
 
-All command-based templates (KitBot, Spark Swerve, TalonFX Swerve, and Vision) are published for both WPILib command frameworks:
+All command-based templates (KitBot, Spark Swerve, TalonFX(S) Swerve, and Vision) are published for both WPILib command frameworks:
 
 - **[Commands v2](https://docs.wpilib.org/en/stable/docs/software/commandbased/commands-v2/index.html)** (default filename, e.g. `AdvantageKit_TalonFXSwerveTemplate.zip`): Continues the 2026 command-based framework, using factories and decorator methods to compose commands. It relies on simpler Java language constructs, though effective use requires a solid understanding of the command-based architecture.
 - **[Commands v3](https://docs.wpilib.org/en/stable/docs/software/commandbased/commands-v3/index.html)** (`_CommandsV3` suffix, e.g. `AdvantageKit_TalonFXSwerveTemplate_CommandsV3.zip`): A coroutine-based framework in which commands are written like standard Java methods. While coroutines are a more advanced language concept, the resulting code can be more intuitive to read and structure. As a new addition in 2027, Commands v3 is less proven in competition than Commands v2.

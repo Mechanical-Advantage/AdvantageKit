@@ -31,7 +31,7 @@ For a complete list of breaking API and log key changes from 2026, check the [Mi
 
 All [AdvantageKit template projects](/getting-started/template-projects) have been updated for WPILib 2027 and Systemcore with several new features:
 
-- **Commands v2 & Commands v3:** All command-based templates (KitBot, Spark Swerve, TalonFX Swerve, and Vision) are published in both [Commands v2 and Commands v3](/getting-started/template-projects#commands-v2-vs-commands-v3) variants.
+- **Commands v2 & Commands v3:** All command-based templates (KitBot, Spark Swerve, TalonFX(S) Swerve, and Vision) are published in both [Commands v2 and Commands v3](/getting-started/template-projects#commands-v2-vs-commands-v3) variants.
 - **Preconfigured Simulation GUI:** Every template includes a streamlined [Simulation GUI layout](/getting-started/template-projects#simulation-layout) with pre-mapped keyboard gamepad controls, making it easy to drive and test in physics simulation without a physical controller.
 - **Command Scheduler Telemetry:** Built-in logging for active commands and subsystem requirements.
 - **Built-In Limelight Driver:** The [Vision template](/getting-started/template-projects/vision-template) now uses WPILib's built-in Limelight driver instead of raw NetworkTables topics.

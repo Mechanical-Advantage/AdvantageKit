@@ -7,6 +7,10 @@ import TabItem from '@theme/TabItem';
 
 # Spark Swerve Template {#spark-swerve-template}
 
+:::danger
+The 2027 version of this template project is not yet available. It will be published as soon as the necessary vendor libraries are released.
+:::
+
 AdvantageKit includes two swerve project templates with built-in support for advanced features:
 
 - [High-frequency odometry](/theory/high-frequency-odometry.md)
