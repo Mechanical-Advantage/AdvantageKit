@@ -21,7 +21,7 @@ import org.wpilib.system.RobotController;
 import org.wpilib.util.UsageReporting;
 
 /** Sends log data over a socket connection using the RLOG format. */
-public class RLOGServer implements LogDataReceiver {
+public class RLOGServer implements LogDataReceiver, AutoCloseable {
   private final int port;
   private ServerThread thread;
   private RLOGEncoder encoder = new RLOGEncoder();
@@ -51,6 +51,11 @@ public class RLOGServer implements LogDataReceiver {
   }
 
   public void end() {
+    close();
+  }
+
+  @Override
+  public void close() {
     if (thread != null) {
       thread.close();
       thread = null;
@@ -77,7 +82,7 @@ public class RLOGServer implements LogDataReceiver {
     return fullData;
   }
 
-  private class ServerThread extends Thread {
+  private class ServerThread extends Thread implements AutoCloseable {
     private static final double heartbeatTimeoutSecs =
         3.0; // Close connection if heartbeat not received for this
     // length
@@ -197,6 +202,7 @@ public class RLOGServer implements LogDataReceiver {
               + socket.getInetAddress().getHostAddress());
     }
 
+    @Override
     public void close() {
       if (server != null) {
         try {
