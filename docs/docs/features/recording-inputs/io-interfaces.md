@@ -25,6 +25,10 @@ Data logging of inputs should occur between the control logic and hardware inter
 Refer to the [AdvantageKit templates](/getting-started/template-projects) for some reference IO interfaces and implementations.
 :::
 
+:::note
+Alternatively, you may also use an IO abstract class. For most general use cases, IO interfaces and abstract classes are functionally identical; however, every class can only have one superclass, meaning that IO interfaces are desirable when a separate superclass is required.
+:::
+
 Outputs (setting voltage, setpoint, PID constants, etc.) make use of simple methods for each command. Input data is more controlled such that it can be logged and replayed. Each IO interface defines a class with public attributes for all input data, along with methods for saving and replaying that data from a log (`toLog` and `fromLog`). We recommend using the [`@AutoLog`](/features/recording-inputs/annotation-logging) annotation to generate these methods automatically.
 
 The IO layer includes a single method (`updateInputs`) for updating all of the input data. The subsystem class contains an instance of both the current IO implementation and the "inputs" object. Once per cycle, it updates the input data and sends it to the logging framework:
