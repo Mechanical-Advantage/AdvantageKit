@@ -108,6 +108,23 @@ public class LogTableTest {
   }
 
   @Test
+  public void TestNullValues() {
+    LogTable table = new LogTable(0);
+
+    // Every field in this class is null
+    NullDefaultInputsAutoLogged source = new NullDefaultInputsAutoLogged();
+    source.toLog(table);
+
+    // Arrays with one null element
+    table.put("Strings", new String[] {"a", null});
+    table.put("Enums", new TestEnum[] {TestEnum.ALPHA, null});
+    table.put("Structs", new Twist2d[] {new Twist2d(), null});
+    table.put("Records", new TestRecord[] {new TestRecord(1, 2.0), null});
+
+    assertTrue(table.getAll(true).isEmpty());
+  }
+
+  @Test
   public void TestStruct2dExplicitWithNullDefault() {
     LogTable table = new LogTable(0);
     Twist2d[][] expected =
