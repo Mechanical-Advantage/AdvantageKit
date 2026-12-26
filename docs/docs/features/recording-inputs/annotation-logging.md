@@ -80,7 +80,7 @@ public class MyInputs {
 
 ## Blank IO Implementations (`@GenerateBlank`) {#generate-blank}
 
-By adding the `@GenerateBlank` annotation to an IO interface, AdvantageKit will automatically generate a blank no-op implementation named `<InterfaceName>Blank` in the same package. This allows you to instantiate a dummy IO implementation for log replay or stubbed simulation hardware without adding `default` method bodies to the interface itself, preserving compile-time checks that real and simulated IO implementations implement every required method.
+By adding the `@GenerateBlank` annotation to an IO interface (or alternatively an IO abstract class), AdvantageKit will automatically generate a blank no-op implementation named `<InterfaceName|AbstractClassName>Blank` in the same package. This allows you to instantiate a dummy IO implementation for log replay or stubbed simulation hardware without adding `default` method bodies to the interface itself, preserving compile-time checks that real and simulated IO implementations implement every required method.
 
 For example:
 
@@ -110,4 +110,4 @@ public class MyIOBlank implements MyIO {
 }
 ```
 
-All non-`default` methods on an interface annotated with `@GenerateBlank` must return `void`, which is consistent with the recommended data flow for log replay (where all input data flows through `updateInputs`). Any `default` methods declared on the interface are preserved by the generated blank class.
+All non-`default` methods on an interface/all `abstract` methods on an abstract class annotated with `@GenerateBlank` must return `void`, which is consistent with the recommended data flow for log replay (where all input data flows through `updateInputs`). Any `default` methods declared on the interface are preserved by the generated blank class.
