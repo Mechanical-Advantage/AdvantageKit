@@ -15,24 +15,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy
+  prepare:
+    name: Prepare
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && github.event.release.target_commitish == github.event.repository.default_branch)
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Read versions
+        id: versions
+        run: echo "versions=$(jq -c . docs/doc-versions.json)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build (${{ matrix.label }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.versions) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
       - name: Setup Java
+        if: matrix.java != ''
         uses: actions/setup-java@v5
         with:
           distribution: "temurin"
-          java-version: "25"
+          java-version: ${{ matrix.java }}
       - name: Setup Gradle
+        if: matrix.java != ''
         uses: gradle/actions/setup-gradle@v6
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -43,13 +59,53 @@ jobs:
       - name: Install Node.js dependencies
         run: cd docs && npm ci
       - name: Build Javadoc
+        if: matrix.java != ''
         run: ./gradlew :akit:javadoc
       - name: Build docs
-        run: cd docs && npm run build
+        env:
+          DOCS_BASE_URL: ${{ matrix.path }}
+          DOCS_VERSION: ${{ matrix.label }}
+          DOCS_BRANCH: ${{ matrix.branch }}
+          DOCS_VERSIONS: ${{ needs.prepare.outputs.versions }}
+        run: cd docs && npm run build -- --out-dir "../site${DOCS_BASE_URL}"
+      - name: Upload version artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-${{ matrix.label }}
+          path: ./site
+          retention-days: 1
+
+  deploy:
+    name: Deploy
+    needs: [prepare, build]
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Download version artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./site
+          merge-multiple: true
+      - name: Combine sitemaps
+        run: |
+          mv site/sitemap.xml site/sitemap-root.xml
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            find site -name 'sitemap*.xml' -type f | sort | while read -r f; do
+              echo "  <sitemap><loc>https://docs.advantagekit.org/${f#site/}</loc></sitemap>"
+            done
+            echo '</sitemapindex>'
+          } > sitemap.xml
+          mv sitemap.xml site/sitemap.xml
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "./docs/build"
+          path: "./site"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
