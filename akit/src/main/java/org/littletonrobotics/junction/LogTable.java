@@ -43,6 +43,11 @@ public class LogTable {
   private final Map<String, ProtobufBuffer<?, ?>> protoBuffers;
   private final Map<String, Struct<?>> structTypeCache;
   private final Map<String, Protobuf<?, ?>> protoTypeCache;
+  private final Set<String> registeredStructSchemas;
+  private final Set<String> registeredProtoSchemas;
+  private final Map<String, String> structArrayTypeStrings;
+  private final Map<String, Map<String, String>> fullKeyCache;
+  private Map<String, String> fullKeys;
 
   /** Timestamp wrapper to enable passing by reference to subtables. */
   private static class SharedTimestamp {
@@ -63,7 +68,11 @@ public class LogTable {
       Map<String, StructBuffer<?>> structBuffers,
       Map<String, ProtobufBuffer<?, ?>> protoBuffers,
       Map<String, Struct<?>> structTypeCache,
-      Map<String, Protobuf<?, ?>> protoTypeCache) {
+      Map<String, Protobuf<?, ?>> protoTypeCache,
+      Set<String> registeredStructSchemas,
+      Set<String> registeredProtoSchemas,
+      Map<String, String> structArrayTypeStrings,
+      Map<String, Map<String, String>> fullKeyCache) {
     this.prefix = prefix;
     this.depth = depth;
     this.timestamp = timestamp;
@@ -73,6 +82,10 @@ public class LogTable {
     this.protoBuffers = protoBuffers;
     this.structTypeCache = structTypeCache;
     this.protoTypeCache = protoTypeCache;
+    this.registeredStructSchemas = registeredStructSchemas;
+    this.registeredProtoSchemas = registeredProtoSchemas;
+    this.structArrayTypeStrings = structArrayTypeStrings;
+    this.fullKeyCache = fullKeyCache;
   }
 
   /**
@@ -89,6 +102,10 @@ public class LogTable {
         new HashMap<>(),
         new HashMap<>(),
         new HashMap<>(),
+        new HashMap<>(),
+        new HashMap<>(),
+        new HashSet<>(),
+        new HashSet<>(),
         new HashMap<>(),
         new HashMap<>());
   }
@@ -109,7 +126,11 @@ public class LogTable {
         parent.structBuffers,
         parent.protoBuffers,
         parent.structTypeCache,
-        parent.protoTypeCache);
+        parent.protoTypeCache,
+        parent.registeredStructSchemas,
+        parent.registeredProtoSchemas,
+        parent.structArrayTypeStrings,
+        parent.fullKeyCache);
   }
 
   /**
@@ -131,6 +152,10 @@ public class LogTable {
         metadata,
         new HashMap<>(),
         new HashMap<>(),
+        new HashMap<>(),
+        new HashMap<>(),
+        new HashSet<>(),
+        new HashSet<>(),
         new HashMap<>(),
         new HashMap<>());
   }
@@ -240,20 +265,32 @@ public class LogTable {
     }
   }
 
+  /** Returns the full key for a field in this table, reusing previously built keys. */
+  private String fullKey(String key) {
+    if (fullKeys == null) {
+      fullKeys = fullKeyCache.computeIfAbsent(prefix, p -> new HashMap<>());
+    }
+    String fullKey = fullKeys.get(key);
+    if (fullKey == null) {
+      fullKey = prefix + key;
+      fullKeys.put(key, fullKey);
+    }
+    return fullKey;
+  }
+
   /**
    * Checks whether the field can be updated with the specified type (it doesn't exist or is already
    * the correct type). Sends a warning to the Driver Station if the existing type is different.
    */
-  private boolean writeAllowed(String key, LoggableType type, String customTypeStr) {
-    LogValue currentValue = data.get(prefix + key);
+  private boolean writeAllowed(String fullKey, LoggableType type, String customTypeStr) {
+    LogValue currentValue = data.get(fullKey);
     if (currentValue == null) {
       return true;
     }
     if (!currentValue.type.equals(type)) {
       DriverStationErrors.reportWarning(
           "[AdvantageKit] Failed to write to field \""
-              + prefix
-              + key
+              + fullKey
               + "\" - attempted to write "
               + type
               + " value but expected "
@@ -265,8 +302,7 @@ public class LogTable {
         && !currentValue.customTypeStr.equals(customTypeStr)) {
       DriverStationErrors.reportWarning(
           "[AdvantageKit] Failed to write to field \""
-              + prefix
-              + key
+              + fullKey
               + "\" - attempted to write "
               + customTypeStr
               + " value but expected "
@@ -285,8 +321,9 @@ public class LogTable {
    */
   public void put(String key, LogValue value) {
     if (value == null) return;
-    if (writeAllowed(key, value.type, value.customTypeStr)) {
-      data.put(prefix + key, value);
+    String fullKey = fullKey(key);
+    if (writeAllowed(fullKey, value.type, value.customTypeStr)) {
+      data.put(fullKey, value);
     }
   }
 
@@ -661,8 +698,12 @@ public class LogTable {
 
   private void addStructSchema(Struct<?> struct, Set<String> seen) {
     String typeString = struct.getTypeString();
+    if (registeredStructSchemas.contains(typeString)) {
+      return;
+    }
     String key = "/.schema/" + typeString;
     if (data.containsKey(key)) {
+      registeredStructSchemas.add(typeString);
       return;
     }
     if (!seen.add(typeString)) {
@@ -677,6 +718,35 @@ public class LogTable {
       addStructSchema(inner, seen);
     }
     seen.remove(typeString);
+    registeredStructSchemas.add(typeString);
+  }
+
+  private void addStructSchema(Struct<?> struct) {
+    if (!registeredStructSchemas.contains(struct.getTypeString())) {
+      addStructSchema(struct, new HashSet<>());
+    }
+  }
+
+  private void addProtoSchema(Protobuf<?, ?> proto) {
+    String typeString = proto.getTypeString();
+    if (registeredProtoSchemas.contains(typeString)) {
+      return;
+    }
+    proto.forEachDescriptor(
+        name -> data.containsKey("/.schema/" + name),
+        (name, schema) ->
+            data.put("/.schema/" + name, new LogValue(schema, "proto:FileDescriptorProto")));
+    registeredProtoSchemas.add(typeString);
+  }
+
+  private String getStructArrayTypeString(Struct<?> struct) {
+    String typeString = struct.getTypeString();
+    String arrayTypeString = structArrayTypeStrings.get(typeString);
+    if (arrayTypeString == null) {
+      arrayTypeString = typeString + "[]";
+      structArrayTypeStrings.put(typeString, arrayTypeString);
+    }
+    return arrayTypeString;
   }
 
   /**
@@ -690,7 +760,7 @@ public class LogTable {
   @SuppressWarnings("unchecked")
   public <T> void put(String key, Struct<T> struct, T value) {
     if (value == null) return;
-    addStructSchema(struct, new HashSet<>());
+    addStructSchema(struct);
     if (!structBuffers.containsKey(struct.getTypeString())) {
       structBuffers.put(struct.getTypeString(), StructBuffer.create(struct));
     }
@@ -714,7 +784,7 @@ public class LogTable {
   @SuppressWarnings("unchecked")
   public <T> void put(String key, Struct<T> struct, T... value) {
     if (value == null) return;
-    addStructSchema(struct, new HashSet<>());
+    addStructSchema(struct);
     if (!structBuffers.containsKey(struct.getTypeString())) {
       structBuffers.put(struct.getTypeString(), StructBuffer.create(struct));
     }
@@ -723,7 +793,7 @@ public class LogTable {
     byte[] array = new byte[bb.position()];
     bb.position(0);
     bb.get(array);
-    put(key, new LogValue(array, struct.getTypeString() + "[]"));
+    put(key, new LogValue(array, getStructArrayTypeString(struct)));
   }
 
   /**
@@ -757,10 +827,7 @@ public class LogTable {
   public <T, MessageType extends ProtoMessage<?>> void put(
       String key, Protobuf<T, MessageType> proto, T value) {
     if (value == null) return;
-    proto.forEachDescriptor(
-        name -> data.containsKey("/.schema/" + name),
-        (typeString, schema) ->
-            data.put("/.schema/" + typeString, new LogValue(schema, "proto:FileDescriptorProto")));
+    addProtoSchema(proto);
     if (!protoBuffers.containsKey(proto.getTypeString())) {
       protoBuffers.put(proto.getTypeString(), ProtobufBuffer.create(proto));
     }

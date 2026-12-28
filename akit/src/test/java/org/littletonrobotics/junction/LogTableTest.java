@@ -11,10 +11,15 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.wpilib.units.Units.Rotations;
 
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Twist2d;
 import org.wpilib.units.measure.Angle;
 
@@ -94,6 +99,82 @@ public class LogTableTest {
 
     // Verify that it is stored as a struct
     assertTrue(table.get("NormalRecord").customTypeStr.startsWith("struct:"));
+  }
+
+  @Test
+  public void TestSubtableWritesUseFullKeys() {
+    LogTable table = new LogTable(0);
+
+    // Same field names under different prefixes, with subtables recreated for each write
+    for (int i = 0; i < 2; i++) {
+      table.getSubtable("A").put("Value", i);
+      table.getSubtable("B").put("Value", i + 10);
+      table.getSubtable("A").getSubtable("C").put("Value", i + 20);
+    }
+
+    assertEquals(1, table.get("A/Value").getInteger());
+    assertEquals(11, table.get("B/Value").getInteger());
+    assertEquals(21, table.get("A/C/Value").getInteger());
+    assertEquals(1, table.getSubtable("A").get("Value").getInteger());
+
+    // A type mismatch is still rejected after the key has been cached
+    table.getSubtable("A").put("Value", "text");
+    assertEquals(1, table.get("A/Value").getInteger());
+
+    // Clones keep writing to their own data
+    LogTable clone = LogTable.clone(table);
+    clone.getSubtable("A").put("Value", 5);
+    assertEquals(5, clone.get("A/Value").getInteger());
+    assertEquals(1, table.get("A/Value").getInteger());
+  }
+
+  @Test
+  public void TestSchemasRegisteredOncePerTable() {
+    LogTable table = new LogTable(0);
+    table.put("Pose", Pose2d.struct, new Pose2d(1, 2, new Rotation2d()));
+    table.put("Translation", Translation2d.proto, new Translation2d(3, 4));
+    var schemaKeys =
+        table.getAll(false).keySet().stream()
+            .filter(k -> k.startsWith("/.schema/"))
+            .collect(Collectors.toSet());
+    assertTrue(schemaKeys.contains("/.schema/struct:Pose2d"));
+    assertTrue(schemaKeys.contains("/.schema/struct:Translation2d"));
+    assertTrue(schemaKeys.contains("/.schema/struct:Rotation2d"));
+    assertTrue(schemaKeys.stream().anyMatch(k -> k.startsWith("/.schema/proto:")));
+
+    // Later writes, including through subtables, still log values with the same schemas
+    table.getSubtable("Sub").put("Pose", Pose2d.struct, new Pose2d(5, 6, new Rotation2d()));
+    table.getSubtable("Sub").put("Translation", Translation2d.proto, new Translation2d(7, 8));
+    assertEquals(
+        new Pose2d(5, 6, new Rotation2d()), table.get("Sub/Pose", Pose2d.struct, new Pose2d()));
+    assertEquals(
+        new Translation2d(7, 8),
+        table.get("Sub/Translation", Translation2d.proto, new Translation2d()));
+
+    // Clones see the copied schemas and keep them when writing again
+    LogTable clone = LogTable.clone(table);
+    clone.put("Pose", Pose2d.struct, new Pose2d(9, 10, new Rotation2d()));
+    clone.put("Translation", Translation2d.proto, new Translation2d(11, 12));
+    assertEquals(
+        schemaKeys,
+        clone.getAll(false).keySet().stream()
+            .filter(k -> k.startsWith("/.schema/"))
+            .collect(Collectors.toSet()));
+  }
+
+  @Test
+  public void TestStructArrayTypeStringReused() {
+    LogTable table = new LogTable(0);
+    table.put("Poses", Pose2d.struct, new Pose2d[] {new Pose2d(1, 2, new Rotation2d())});
+    String typeString = table.get("Poses").customTypeStr;
+    assertEquals("struct:Pose2d[]", typeString);
+
+    Pose2d[] poses = {new Pose2d(3, 4, new Rotation2d()), new Pose2d(5, 6, new Rotation2d())};
+    table.getSubtable("Sub").put("Poses", Pose2d.struct, poses);
+    table.put("Poses", Pose2d.struct, poses);
+    assertSame(typeString, table.get("Sub/Poses").customTypeStr);
+    assertSame(typeString, table.get("Poses").customTypeStr);
+    assertArrayEquals(poses, table.get("Poses", Pose2d.struct, new Pose2d[0]));
   }
 
   @Test
