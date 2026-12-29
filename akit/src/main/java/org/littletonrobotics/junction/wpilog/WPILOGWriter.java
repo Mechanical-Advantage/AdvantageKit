@@ -15,6 +15,8 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.nio.channels.FileChannel;
 import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
@@ -78,9 +80,10 @@ public class WPILOGWriter implements LogDataReceiver {
 
   private WPILOGEncoder wpilogEncoder;
   private QueuedOutputStream queuedOutputStream;
-  private FileOutputStream fileOutputStream;
+  private FileOutputStream fileOutputStream; // Only used on real robots
 
   private final boolean autoRename;
+  private boolean renameFailed = false;
   private LocalDateTime logDate;
   private String logMatchText = "";
 
@@ -299,10 +302,17 @@ public class WPILOGWriter implements LogDataReceiver {
             + "\""
             + (xzPreset.isPresent() ? " with XZ compression" : ""));
     try {
-      fileOutputStream = new FileOutputStream(logPath);
-      queuedOutputStream.setFileStream(new BufferedOutputStream(fileOutputStream));
+      OutputStream fileStream;
+      if (RobotBase.isReal()) {
+        fileOutputStream = new FileOutputStream(logPath);
+        fileStream = fileOutputStream;
+      } else {
+        // Unlike FileOutputStream, this allows renaming the open file on Windows
+        fileStream = Files.newOutputStream(Path.of(logPath));
+      }
+      queuedOutputStream.setFileStream(new BufferedOutputStream(fileStream));
       syncDirectory(folder);
-    } catch (IOException e) {
+    } catch (IOException | InvalidPathException e) {
       DriverStationErrors.reportError(
           "[AdvantageKit] Failed to open output log file, no data will be saved.", true);
       try {
@@ -336,7 +346,9 @@ public class WPILOGWriter implements LogDataReceiver {
 
     try {
       wpilogEncoder.flush();
-      fileOutputStream.getFD().sync();
+      if (fileOutputStream != null) {
+        fileOutputStream.getFD().sync();
+      }
       syncDirectory(folder);
       wpilogEncoder.close();
     } catch (IOException e) {
@@ -483,12 +495,19 @@ public class WPILOGWriter implements LogDataReceiver {
               folder == null
                   ? newFilename
                   : FileSystems.getDefault().getPath(folder, newFilename).toString();
-          System.out.println("[AdvantageKit] Renaming log to \"" + logPath + "\"");
 
           File fileA = folder == null ? new File(filename) : new File(folder, filename);
           File fileB = folder == null ? new File(newFilename) : new File(folder, newFilename);
           if (fileA.renameTo(fileB)) {
+            System.out.println("[AdvantageKit] Renamed log to \"" + logPath + "\"");
             filename = newFilename;
+            renameFailed = false;
+          } else if (!renameFailed) {
+            // Another program may be using the file. Retry every cycle, but only warn once.
+            renameFailed = true;
+            DriverStationErrors.reportWarning(
+                "[AdvantageKit] Failed to rename log to \"" + logPath + "\", will keep trying.",
+                false);
           }
         }
       }
@@ -591,7 +610,9 @@ public class WPILOGWriter implements LogDataReceiver {
       if (isOpen && table.getTimestampNanos() - lastFlushTimestamp > flushPeriodNs) {
         lastFlushTimestamp = table.getTimestampNanos();
         wpilogEncoder.flush();
-        fileOutputStream.getFD().sync();
+        if (fileOutputStream != null) {
+          fileOutputStream.getFD().sync();
+        }
         syncDirectory(folder);
       }
     } catch (IOException e) {
