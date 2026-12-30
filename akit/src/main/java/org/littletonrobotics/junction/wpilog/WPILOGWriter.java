@@ -530,7 +530,8 @@ public class WPILOGWriter implements LogDataReceiver {
                 entryIDs.get(field.getKey()), metadata, table.getTimestampNanos());
             entryMetadata.put(field.getKey(), metadata);
           }
-          if (!field.getValue().equals(oldMap.get(field.getKey()))) { // Updated field
+          if (!field.getValue().equals(oldMap.get(field.getKey())) // Updated field
+              || isChildLogChunk(field.getValue())) {
             appendData = true;
           }
         }
@@ -604,6 +605,13 @@ public class WPILOGWriter implements LogDataReceiver {
 
     // Update last table
     lastTable = table;
+  }
+
+  /** Returns whether a value is a chunk of a child log (e.g. a vendor log) */
+  private static boolean isChildLogChunk(LogValue value) {
+    return value.type == LoggableType.Raw
+        && value.getWPILOGType().startsWith("log:")
+        && value.getRaw().length > 0;
   }
 
   /**
