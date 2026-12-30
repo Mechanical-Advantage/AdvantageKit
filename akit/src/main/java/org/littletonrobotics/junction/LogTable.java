@@ -557,7 +557,7 @@ public class LogTable {
    * @param value The field value.
    */
   public void put(String key, String[] value) {
-    if (value == null) return;
+    if (value == null || Arrays.asList(value).contains(null)) return;
     String[] valueClone = new String[value.length];
     System.arraycopy(value, 0, valueClone, 0, value.length);
     put(key, new LogValue(valueClone, null));
@@ -599,7 +599,7 @@ public class LogTable {
    * @param value The field value.
    */
   public <E extends Enum<E>> void put(String key, E[] value) {
-    if (value == null) return;
+    if (value == null || Arrays.asList(value).contains(null)) return;
     String[] stringValues = new String[value.length];
     for (int i = 0; i < value.length; i++) {
       stringValues[i] = value[i].name();
@@ -713,7 +713,7 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <T> void put(String key, Struct<T> struct, T... value) {
-    if (value == null) return;
+    if (value == null || Arrays.asList(value).contains(null)) return;
     addStructSchema(struct, new HashSet<>());
     if (!structBuffers.containsKey(struct.getTypeString())) {
       structBuffers.put(struct.getTypeString(), StructBuffer.create(struct));
