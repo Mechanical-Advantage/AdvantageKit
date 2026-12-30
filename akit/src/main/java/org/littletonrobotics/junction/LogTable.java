@@ -141,7 +141,8 @@ public class LogTable {
    * @return The new table.
    */
   public static LogTable clone(LogTable source) {
-    Map<String, LogValue> data = new HashMap<String, LogValue>();
+    // Preallocate extra fields that can be added to the clone
+    Map<String, LogValue> data = HashMap.newHashMap(source.data.size() + 4);
     data.putAll(source.data);
     Map<String, Map<String, Object>> metadata = new HashMap<>(source.metadata);
     return new LogTable(
@@ -324,6 +325,14 @@ public class LogTable {
     String fullKey = fullKey(key);
     if (writeAllowed(fullKey, value.type, value.customTypeStr)) {
       data.put(fullKey, value);
+    }
+  }
+
+  /** Writes a double value directly using a precomputed full key. */
+  void putDirect(String fullKey, double value) {
+    LogValue logValue = new LogValue(value, null);
+    if (writeAllowed(fullKey, logValue.type, logValue.customTypeStr)) {
+      data.put(fullKey, logValue);
     }
   }
 

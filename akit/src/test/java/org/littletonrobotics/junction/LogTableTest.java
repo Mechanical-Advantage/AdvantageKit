@@ -342,4 +342,20 @@ public class LogTableTest {
     // Measure cannot be reconstructed from null default, so it logs an error and stays null
     assertNull(replayed.angle);
   }
+
+  @Test
+  public void TestPutDirectOnClone() {
+    LogTable source = new LogTable(100);
+    source.getSubtable("RealOutputs").put("Existing", 1.0);
+    source.getSubtable("RealOutputs").setMetadata("LoggedRobot/FullCycleMS", "detail", "test");
+
+    LogTable cloned = LogTable.clone(source);
+    cloned.putDirect("/RealOutputs/LoggedRobot/FullCycleMS", 2.5);
+
+    assertEquals(2.5, cloned.get("RealOutputs/LoggedRobot/FullCycleMS").getDouble());
+    assertEquals(
+        "test",
+        cloned.getSubtable("RealOutputs").getMetadata("LoggedRobot/FullCycleMS").get("detail"));
+    assertNull(source.get("RealOutputs/LoggedRobot/FullCycleMS"));
+  }
 }

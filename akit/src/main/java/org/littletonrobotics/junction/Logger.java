@@ -52,6 +52,9 @@ public class Logger {
   private static LogTable entry = new LogTable(0);
   private static LogTable outputTable;
   private static String robotBasePrefix = "RobotBase";
+  private static String tableCloneKey;
+  private static String logPeriodicKey;
+  private static String fullCycleKey;
   private static Map<String, String> metadata = new HashMap<>();
   private static ConsoleSource console = null;
   private static LoggedTunableBackend tunableBackend = null;
@@ -307,6 +310,10 @@ public class Logger {
       } else {
         outputTable = entry.getSubtable("ReplayOutputs");
       }
+      String outputPrefix = replaySource == null ? "/RealOutputs/" : "/ReplayOutputs/";
+      tableCloneKey = outputPrefix + "Logger/TableCloneMS";
+      logPeriodicKey = outputPrefix + robotBasePrefix + "/LogPeriodicMS";
+      fullCycleKey = outputPrefix + robotBasePrefix + "/FullCycleMS";
       if (enableConsole) {
         outputTable.setMetadata("Console", "clearEmpty", true);
         outputTable.setMetadata(
@@ -360,6 +367,10 @@ public class Logger {
           "Logger/GCStatsMS",
           "detail",
           "Time spent querying JVM garbage collection statistics, in milliseconds.");
+      outputTable.setMetadata(
+          "Logger/TableCloneMS",
+          "detail",
+          "Time spent cloning the log table before sending it to background log receivers, in milliseconds.");
       outputTable.setMetadata(
           "Logger/DataReceivers/QueuedCycles",
           "detail",
@@ -541,6 +552,9 @@ public class Logger {
       gcStatsCollector.update();
       long gcStatsEnd = RobotController.getMonotonicTime();
 
+      // Record receiver thread data
+      receiverThread.logOutputs();
+
       // Record timing data
       recordOutput("Logger/ConduitCaptureMS", (dsStart - conduitCaptureStart) / 1_000_000.0);
       if (!hasReplaySource()) {
@@ -556,26 +570,30 @@ public class Logger {
       recordOutput("Logger/ConsoleMS", (gcStatsStart - consoleCaptureStart) / 1_000_000.0);
       recordOutput("Logger/GCStatsMS", (gcStatsEnd - gcStatsStart) / 1_000_000.0);
       recordOutput(robotBasePrefix + "/UserCodeMS", userCodeLength / 1_000_000.0);
-      long periodicAfterLength = gcStatsEnd - conduitCaptureStart;
-      recordOutput(
-          robotBasePrefix + "/LogPeriodicMS",
-          (periodicBeforeLength + periodicAfterLength) / 1_000_000.0);
-      recordOutput(
-          robotBasePrefix + "/FullCycleMS",
+
+      // Clone the table to send to the receivers. The original object will be
+      // kept and updated with the next timestamp (and new data if replaying).
+      long tableCloneStart = RobotController.getMonotonicTime();
+      LogTable clonedEntry = LogTable.clone(entry);
+      long tableCloneEnd = RobotController.getMonotonicTime();
+
+      // Record final timing data directly into the cloned table so the clone and
+      // timing overhead are included in the current cycle's metrics.
+      long periodicAfterLength = tableCloneEnd - conduitCaptureStart;
+      clonedEntry.putDirect(tableCloneKey, (tableCloneEnd - tableCloneStart) / 1_000_000.0);
+      clonedEntry.putDirect(
+          logPeriodicKey, (periodicBeforeLength + periodicAfterLength) / 1_000_000.0);
+      clonedEntry.putDirect(
+          fullCycleKey,
           (periodicBeforeLength + userCodeLength + periodicAfterLength) / 1_000_000.0);
 
-      // Record receiver thread data
-      receiverThread.logOutputs();
-
       try {
-        // Send a copy of the data to the receivers. The original object will be
-        // kept and updated with the next timestamp (and new data if replaying).
         if (hasReplaySource()) {
           // When in replay, block the thread if the queue is full to avoid dropping data
-          receiverQueue.put(LogTable.clone(entry));
+          receiverQueue.put(clonedEntry);
         } else {
           // When not in replay, drop data rather than blocking the main thread
-          receiverQueue.add(LogTable.clone(entry));
+          receiverQueue.add(clonedEntry);
         }
         receiverQueueFault = false;
       } catch (IllegalStateException exception) {
