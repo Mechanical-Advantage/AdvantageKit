@@ -41,6 +41,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ matrix.branch }}
+          fetch-depth: 0
       - name: Setup Java
         if: matrix.java != ''
         uses: actions/setup-java@v6
@@ -60,7 +61,13 @@ jobs:
         run: cd docs && npm ci
       - name: Build Javadoc
         if: matrix.java != ''
-        run: ./gradlew :akit:javadoc
+        run: |
+          VERSION=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null | sed 's/^v//' || true)
+          if [ -n "$VERSION" ]; then
+            ./gradlew :akit:javadoc "-PpublishingVersion=$VERSION"
+          else
+            ./gradlew :akit:javadoc
+          fi
       - name: Build docs
         env:
           DOCS_BASE_URL: ${{ matrix.path }}
