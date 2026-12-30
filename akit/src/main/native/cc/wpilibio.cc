@@ -7,11 +7,11 @@
 
 #include "conduit/wpilibio.h"
 
+#include <jni.h>
+#include <stdlib.h>
 #include <wpi/hal/DriverStation.h>
 #include <wpi/hal/DriverStationTypes.h>
 #include <wpi/hal/HAL.h>
-#include <jni.h>
-#include <stdlib.h>
 
 #include <cstdint>
 #include <iostream>
@@ -34,10 +34,16 @@ schema::DSData *ds_view;
 schema::PDPData *pdp_view;
 schema::SystemData *sys_view;
 
-AlertReader alert_reader;
 DsReader ds_reader;
 PDPReader pdp_reader;
 SystemReader sys_reader;
+
+// Never destroyed at exit so its destructor does not call into the alert
+// backend after static teardown
+AlertReader& get_alert_reader() {
+	static auto *alert_reader = new AlertReader();
+	return *alert_reader;
+}
 
 void start() {
 	sys_reader.start();
@@ -59,15 +65,15 @@ void capture_data(void) {
 	ds_reader.read(ds_view);
 	pdp_reader.read(pdp_view);
 	sys_reader.read(sys_view);
-	alert_reader.read(corein_view);
+	get_alert_reader().read(corein_view);
 }
 
 void* get_alert_buffer() {
-	return alert_reader.get_buffer();
+	return get_alert_reader().get_buffer();
 }
 
 size_t get_alert_buffer_capacity() {
-	return alert_reader.get_buffer_capacity();
+	return get_alert_reader().get_buffer_capacity();
 }
 
 void configurePDP(JNIEnv *env, jobject powerDistribution) {
