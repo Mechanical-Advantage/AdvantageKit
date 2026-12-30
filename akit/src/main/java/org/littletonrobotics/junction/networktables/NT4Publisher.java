@@ -7,12 +7,17 @@
 
 package org.littletonrobotics.junction.networktables;
 
+import io.avaje.json.JsonException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import org.littletonrobotics.junction.LogDataReceiver;
 import org.littletonrobotics.junction.LogMetadataUtil;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LogTable.LogValue;
+import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.networktables.*;
 import org.wpilib.util.UsageReporting;
 
@@ -35,6 +40,8 @@ public class NT4Publisher implements LogDataReceiver {
   private final IntegerPublisher timestampPublisher;
   private final Map<String, GenericPublisher> publishers = new HashMap<>();
   private final Map<String, Map<String, Object>> publishedMetadata = new HashMap<>();
+  private final Map<Map<String, Object>, Set<String>> failedMetadata = new WeakHashMap<>();
+  private long lastMetadataErrorTime;
 
   /** Creates a new NT4Publisher. */
   public NT4Publisher() {
@@ -46,7 +53,13 @@ public class NT4Publisher implements LogDataReceiver {
   }
 
   public void start() {
+    failedMetadata.clear();
+    lastMetadataErrorTime = 0;
     UsageReporting.reportUsage("AdvantageKit/NT4Publisher", "");
+  }
+
+  public void end() {
+    failedMetadata.clear();
   }
 
   public void putTable(LogTable table) {
@@ -142,12 +155,19 @@ public class NT4Publisher implements LogDataReceiver {
     Topic topic = akitTable.getTopic(key);
     Map<String, Object> sent = publishedMetadata.computeIfAbsent(key, k -> new HashMap<>());
     if (fieldMetadata != null) {
+      Set<String> failed = failedMetadata.get(fieldMetadata);
       for (Map.Entry<String, Object> prop : fieldMetadata.entrySet()) {
         String propKey = prop.getKey();
         Object propValue = prop.getValue();
-        if (!propValue.equals(sent.get(propKey))) {
-          topic.setProperty(propKey, LogMetadataUtil.toJson(propValue));
-          sent.put(propKey, propValue);
+        if (!propValue.equals(sent.get(propKey)) && (failed == null || !failed.contains(propKey))) {
+          try {
+            topic.setProperty(propKey, LogMetadataUtil.toJson(propValue));
+            sent.put(propKey, propValue);
+          } catch (JsonException exception) {
+            failed = failedMetadata.computeIfAbsent(fieldMetadata, ignored -> new HashSet<>());
+            failed.add(propKey);
+            reportMetadataError(key, propKey, exception);
+          }
         }
       }
     }
@@ -156,6 +176,21 @@ public class NT4Publisher implements LogDataReceiver {
         topic.setProperty("unit", LogMetadataUtil.toJson(unit));
         sent.put("unit", unit);
       }
+    }
+  }
+
+  private void reportMetadataError(String key, String property, JsonException exception) {
+    long now = System.nanoTime();
+    if (lastMetadataErrorTime == 0 || now - lastMetadataErrorTime >= 1_000_000_000L) {
+      lastMetadataErrorTime = now;
+      DriverStationErrors.reportError(
+          "[AdvantageKit] Failed to serialize NT4 metadata for "
+              + key
+              + "/"
+              + property
+              + ": "
+              + exception.getMessage(),
+          false);
     }
   }
 }

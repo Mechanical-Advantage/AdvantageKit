@@ -110,12 +110,26 @@ public class LogTableTest {
       table.getSubtable("A").put("Value", i);
       table.getSubtable("B").put("Value", i + 10);
       table.getSubtable("A").getSubtable("C").put("Value", i + 20);
+      table.getSubtable("A").setMetadata("Value", "index", i);
+      table.getSubtable("B").setMetadata("Value", "index", i + 10);
+      table.getSubtable("A").getSubtable("C").setMetadata("Value", "index", i + 20);
     }
 
     assertEquals(1, table.get("A/Value").getInteger());
     assertEquals(11, table.get("B/Value").getInteger());
     assertEquals(21, table.get("A/C/Value").getInteger());
     assertEquals(1, table.getSubtable("A").get("Value").getInteger());
+    assertEquals(1, table.getSubtable("A").getMetadata("Value").get("index"));
+    assertEquals(11, table.getMetadata("B/Value").get("index"));
+    assertEquals(21, table.getSubtable("A").getSubtable("C").getMetadata("Value").get("index"));
+    String dataKey =
+        table.getAll(false).keySet().stream().filter("/A/Value"::equals).findFirst().orElseThrow();
+    String metadataKey =
+        table.getAllMetadata(false).keySet().stream()
+            .filter("/A/Value"::equals)
+            .findFirst()
+            .orElseThrow();
+    assertSame(dataKey, metadataKey);
 
     // A type mismatch is still rejected after the key has been cached
     table.getSubtable("A").put("Value", "text");
