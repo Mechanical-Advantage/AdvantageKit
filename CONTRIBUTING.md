@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to **AdvantageKit**! This project is maintained by **Littleton Robotics** and the community. To ensure that AdvantageKit remains reliable for all teams, we have established a set of guidelines for contributions.
 
-Please remember to behave with **Gracious Professionalism** in all interactions. Any questions or concerns can be directed to software@team6328.org.
+Please remember to behave with **Gracious Professionalism®** in all interactions. Any questions or concerns can be directed to software@team6328.org.
 
 ## General Contribution Rules
 

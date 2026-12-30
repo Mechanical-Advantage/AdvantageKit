@@ -2,7 +2,7 @@
 
 For new projects, we highly recommend starting with one of the template projects attached to the [latest release](https://github.com/Mechanical-Advantage/AdvantageKit/releases). These projects come preconfigured with AdvantageKit and include detailed documentation and setup instructions for many common use cases:
 
-- **[2026 KitBot Template](./kitbot-template.md)**: For robots based on the 2026 FIRST KitBot and other differential drive (tank) robots.
+- **[2026 KitBot Template](./kitbot-template.md)**: For robots based on the 2026 *FIRST*® KitBot and other differential drive (tank) robots.
 - **[Spark Swerve Template](./spark-swerve-template.md)**: For swerve drives primarily using the Spark Max and Spark Flex, including NEO, NEO Vortex, or NEO 550 motors.
 - **[TalonFX(S) Swerve Template](./talonfx-swerve-template.md)**: For swerve drives primarily using TalonFX(S)-based motors like the Falcon 500, Kraken X60, Kraken X44, and Minion.
 - **[Vision Template](./vision-template.md)**: Example code for running simple vision targeting and pose estimation.

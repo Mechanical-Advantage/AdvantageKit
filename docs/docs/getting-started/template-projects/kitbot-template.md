@@ -11,7 +11,7 @@ import TabItem from '@theme/TabItem';
 The 2027 version of this template project is not yet available. It will be published as soon as the necessary vendor libraries are released.
 :::
 
-The 2026 KitBot template is designed for robots based on the 2026 [FIRST KitBot](https://www.firstinspires.org/resource-library/frc/kitbot) as well as other differential drive (tank) robots. It includes a full differential drive subsystem, year-specific KitBot superstructure, and a simple autonomous routine. Some of the key features of the template include:
+The 2026 KitBot template is designed for robots based on the 2026 [*FIRST*® KitBot](https://www.firstinspires.org/resource-library/frc/kitbot) as well as other differential drive (tank) robots. It includes a full differential drive subsystem, year-specific KitBot superstructure, and a simple autonomous routine. Some of the key features of the template include:
 
 - On-controller feedback loops
 - Physics simulation (with a [preconfigured GUI layout](./index.md#simulation-layout))

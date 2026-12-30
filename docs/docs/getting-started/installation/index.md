@@ -6,7 +6,7 @@ Looking to install AdvantageKit in a [Python robot project](https://docs.wpilib.
 
 ## New Projects {#new-projects}
 
-For new projects, we highly recommend starting with one of the [template projects](/getting-started/template-projects) attached to the [latest release](https://github.com/Mechanical-Advantage/AdvantageKit/releases). These projects come preconfigured with AdvantageKit and include detailed documentation and setup instructions for common use cases such as swerve drives, the FIRST KitBot, and vision systems.
+For new projects, we highly recommend starting with one of the [template projects](/getting-started/template-projects) attached to the [latest release](https://github.com/Mechanical-Advantage/AdvantageKit/releases). These projects come preconfigured with AdvantageKit and include detailed documentation and setup instructions for common use cases such as swerve drives, the *FIRST*® KitBot, and vision systems.
 
 ## Existing Projects {#existing-projects}
 

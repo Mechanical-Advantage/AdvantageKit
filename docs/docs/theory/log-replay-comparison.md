@@ -699,5 +699,5 @@ The table below provides an overview of the differences between each replay tool
 | **Users in 2026**   | 852 teams                                          | ~30 teams                                   | &lt;10 teams                                                                            |
 
 :::note
-The number of AdvantageKit users is based on official usage reporting data published by FIRST. The number of PyKit and Hoot Replay users is estimated based on a search of public GitHub repositories adjusted based on the percentage of all teams that publish code on GitHub.
+The number of AdvantageKit users is based on official usage reporting data published by *FIRST*®. The number of PyKit and Hoot Replay users is estimated based on a search of public GitHub repositories adjusted based on the percentage of all teams that publish code on GitHub.
 :::
