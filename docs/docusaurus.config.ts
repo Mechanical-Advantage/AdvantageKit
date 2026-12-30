@@ -7,6 +7,7 @@ type DocsVersion = {
   branch: string;
   path: string;
   java?: string;
+  node?: string;
 };
 
 const siteUrl = "https://docs.advantagekit.org";
