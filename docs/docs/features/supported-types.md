@@ -55,6 +55,10 @@ AdvantageKit includes extensive support for unit-safe logging, including compati
 In WPILib, measure implementations (like `Angle`, `Distance`, etc.) are defined as Java records. These record-based measures can be passed to the generic `put()`, `get()`, or `recordOutput()` methods. If a variable is declared using the interface type directly (e.g. `Measure<AngleUnit>`), you must use the explicit measure-specific methods: `putMeasure()`, `getMeasure()`, and `recordOutputMeasure()`. For arrays, use methods `putMeasures()`, `getMeasures()`, and `recordOutputMeasures()`.
 :::
 
+:::warning
+For arrays, AdvantageKit only supports units that are included in the WPILib units library. Custom units, like ones derived from other units, can not be properly logged and replayed.
+:::
+
 ### Enums {#enums}
 
 [Enum](https://www.w3schools.com/java/java_enums.asp) values can be logged and replayed by AdvantageKit. These values will be stored in the log as string values (using the [`name()`](https://docs.oracle.com/javase/8/docs/api/java/lang/Enum.html#name--) method).
