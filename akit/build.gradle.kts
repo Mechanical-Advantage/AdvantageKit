@@ -46,9 +46,12 @@ dependencies {
 
 tasks.withType<Javadoc> {
     exclude("com/google/flatbuffers/**", "org/littletonrobotics/conduit/**")
-    title = "AdvantageKit API"
+    val pubVersion = (findProperty("publishingVersion") as? String) ?: "dev"
+    val apiTitle = if (pubVersion == "dev") "AdvantageKit API" else "AdvantageKit API ($pubVersion)"
+    title = apiTitle
     options {
         (this as StandardJavadocDocletOptions).apply {
+            windowTitle = apiTitle
             links("https://docs.oracle.com/en/java/javase/17/docs/api/", "https://github.wpilib.org/allwpilib/docs/release/java/")
             stylesheetFile = file("javadoc.css")
             addBooleanOption("Werror", true)
