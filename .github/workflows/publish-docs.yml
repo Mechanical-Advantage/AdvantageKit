@@ -23,7 +23,7 @@ jobs:
       versions: ${{ steps.versions.outputs.versions }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Read versions
         id: versions
         run: echo "versions=$(jq -c . docs/doc-versions.json)" >> "$GITHUB_OUTPUT"
@@ -38,12 +38,13 @@ jobs:
         include: ${{ fromJson(needs.prepare.outputs.versions) }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ matrix.branch }}
+          fetch-depth: 0
       - name: Setup Java
         if: matrix.java != ''
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: ${{ matrix.java }}
@@ -51,16 +52,22 @@ jobs:
         if: matrix.java != ''
         uses: gradle/actions/setup-gradle@v6
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20.x"
+          node-version: ${{ matrix.node }}
           cache: "npm"
           cache-dependency-path: docs/package-lock.json
       - name: Install Node.js dependencies
         run: cd docs && npm ci
       - name: Build Javadoc
         if: matrix.java != ''
-        run: ./gradlew :akit:javadoc
+        run: |
+          VERSION=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null | sed 's/^v//' || true)
+          if [ -n "$VERSION" ]; then
+            ./gradlew :akit:javadoc "-PpublishingVersion=$VERSION"
+          else
+            ./gradlew :akit:javadoc
+          fi
       - name: Build docs
         env:
           DOCS_BASE_URL: ${{ matrix.path }}
@@ -69,7 +76,7 @@ jobs:
           DOCS_VERSIONS: ${{ needs.prepare.outputs.versions }}
         run: cd docs && npm run build -- --out-dir "../site${DOCS_BASE_URL}"
       - name: Upload version artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docs-${{ matrix.label }}
           path: ./site
@@ -84,9 +91,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Download version artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: ./site
           merge-multiple: true
@@ -103,12 +110,12 @@ jobs:
           } > sitemap.xml
           mv sitemap.xml site/sitemap.xml
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "./site"
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   algolia-crawl:
     name: Algolia Crawl
