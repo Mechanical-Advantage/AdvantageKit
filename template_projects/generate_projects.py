@@ -70,6 +70,8 @@ PROJECTS = [
         "vendordeps": [
             "CommandsV2",
             "photonlib",
+            "CameraServer",
+            "AprilTag"
         ],
         "commands_v3": True,
     },
