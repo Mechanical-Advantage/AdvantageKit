@@ -2,15 +2,35 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 import { themes as prismThemes } from "prism-react-renderer";
 
+type DocsVersion = {
+  label: string;
+  branch: string;
+  path: string;
+  java?: string;
+  node?: string;
+};
+
+const siteUrl = "https://docs.advantagekit.org";
+const docsBaseUrl = process.env.DOCS_BASE_URL || "/";
+const docsVersion = process.env.DOCS_VERSION;
+const docsBranch = process.env.DOCS_BRANCH || "main";
+const docsVersions: DocsVersion[] = process.env.DOCS_VERSIONS
+  ? JSON.parse(process.env.DOCS_VERSIONS)
+  : [];
+const defaultVersion = docsVersions.find((v) => v.path === "/");
+
 const config: Config = {
   title: "AdvantageKit",
   favicon: "img/favicon.ico",
 
   // Set the production url of your site here
-  url: "https://docs.advantagekit.org",
+  url: siteUrl,
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: "/",
+  baseUrl: docsBaseUrl,
+  customFields: {
+    docsVersion
+  },
 
   onBrokenLinks: "throw",
   markdown: {
@@ -45,7 +65,7 @@ const config: Config = {
           routeBasePath: "/",
           sidebarPath: "./sidebars.ts",
           sidebarCollapsed: true,
-          editUrl: "https://github.com/Mechanical-Advantage/AdvantageKit/tree/main/docs/",
+          editUrl: `https://github.com/Mechanical-Advantage/AdvantageKit/tree/${docsBranch}/docs/`,
           editLocalizedFiles: true
         },
         theme: {
@@ -155,6 +175,17 @@ const config: Config = {
 
   themeConfig: {
     image: "img/social.png",
+    ...(docsVersion && docsBaseUrl !== "/"
+      ? {
+          announcementBar: {
+            id: `version-banner-${docsVersion}`,
+            content: `You are viewing documentation for AdvantageKit ${docsVersion}. <a href="${siteUrl}${defaultVersion?.path ?? "/"}">View the latest version${defaultVersion ? ` (${defaultVersion.label})` : ""} →</a>`,
+            backgroundColor: "#fbc30c",
+            textColor: "#1c1e21",
+            isCloseable: false
+          }
+        }
+      : {}),
     navbar: {
       title: "AdvantageKit Documentation",
       logo: {
@@ -162,6 +193,22 @@ const config: Config = {
         src: "img/logo.png"
       },
       items: [
+        ...(docsVersion && docsVersions.length > 0
+          ? [
+              {
+                type: "dropdown" as const,
+                label: docsVersion,
+                position: "left" as const,
+                items: docsVersions.map((v) => ({
+                  html: v.label,
+                  href: `${siteUrl}${v.path}`,
+                  target: "_self",
+                  className:
+                    v.label === docsVersion ? "dropdown__link--active" : undefined
+                }))
+              }
+            ]
+          : []),
         {
           href: "pathname:///javadoc",
           label: "API Docs",
@@ -207,7 +254,18 @@ const config: Config = {
     algolia: {
       appId: "7JW2R5AY94",
       apiKey: "34dce56eab484e7f5d69f9a71f44f3eb",
-      indexName: "advantagekit"
+      indexName: "advantagekit",
+      ...(docsVersion
+        ? {
+            contextualSearch: false,
+            searchParameters: {
+              facetFilters: [
+                "language:en",
+                `docusaurus_tag:docs-default-${docsVersion}`
+              ]
+            }
+          }
+        : {})
     }
   } satisfies Preset.ThemeConfig
 };

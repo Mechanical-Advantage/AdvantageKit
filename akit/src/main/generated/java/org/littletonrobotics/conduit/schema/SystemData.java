@@ -26,105 +26,123 @@ public final class SystemData extends Struct {
 
   public double batteryVoltage() { return bb.getDouble(bb_pos + 0); }
   public void mutateBatteryVoltage(double battery_voltage) { bb.putDouble(bb_pos + 0, battery_voltage); }
-  public boolean watchdogActive() { return 0!=bb.get(bb_pos + 8); }
-  public void mutateWatchdogActive(boolean watchdog_active) { bb.put(bb_pos + 8, (byte)(watchdog_active ? 1 : 0)); }
-  public long ioFrequency() { return bb.getLong(bb_pos + 16); }
-  public void mutateIoFrequency(long io_frequency) { bb.putLong(bb_pos + 16, io_frequency); }
-  public long ioRxFrequency() { return bb.getLong(bb_pos + 24); }
-  public void mutateIoRxFrequency(long io_rx_frequency) { bb.putLong(bb_pos + 24, io_rx_frequency); }
-  public long teamNumber() { return bb.getLong(bb_pos + 32); }
-  public void mutateTeamNumber(long team_number) { bb.putLong(bb_pos + 32, team_number); }
-  public long epochTime() { return bb.getLong(bb_pos + 40); }
-  public void mutateEpochTime(long epoch_time) { bb.putLong(bb_pos + 40, epoch_time); }
-  public boolean epochTimeValid() { return 0!=bb.get(bb_pos + 48); }
-  public void mutateEpochTimeValid(boolean epoch_time_valid) { bb.put(bb_pos + 48, (byte)(epoch_time_valid ? 1 : 0)); }
-  public boolean faultBrownout() { return 0!=bb.get(bb_pos + 49); }
-  public void mutateFaultBrownout(boolean fault_brownout) { bb.put(bb_pos + 49, (byte)(fault_brownout ? 1 : 0)); }
-  public boolean faultCanbusDown() { return 0!=bb.get(bb_pos + 50); }
-  public void mutateFaultCanbusDown(boolean fault_canbus_down) { bb.put(bb_pos + 50, (byte)(fault_canbus_down ? 1 : 0)); }
-  public boolean faultCanbusUnavail() { return 0!=bb.get(bb_pos + 51); }
-  public void mutateFaultCanbusUnavail(boolean fault_canbus_unavail) { bb.put(bb_pos + 51, (byte)(fault_canbus_unavail ? 1 : 0)); }
-  public boolean faultDisplay() { return 0!=bb.get(bb_pos + 52); }
-  public void mutateFaultDisplay(boolean fault_display) { bb.put(bb_pos + 52, (byte)(fault_display ? 1 : 0)); }
-  public boolean faultImu() { return 0!=bb.get(bb_pos + 53); }
-  public void mutateFaultImu(boolean fault_imu) { bb.put(bb_pos + 53, (byte)(fault_imu ? 1 : 0)); }
-  public boolean faultIo() { return 0!=bb.get(bb_pos + 54); }
-  public void mutateFaultIo(boolean fault_io) { bb.put(bb_pos + 54, (byte)(fault_io ? 1 : 0)); }
-  public boolean faultRsl() { return 0!=bb.get(bb_pos + 55); }
-  public void mutateFaultRsl(boolean fault_rsl) { bb.put(bb_pos + 55, (byte)(fault_rsl ? 1 : 0)); }
-  public boolean faultUsb() { return 0!=bb.get(bb_pos + 56); }
-  public void mutateFaultUsb(boolean fault_usb) { bb.put(bb_pos + 56, (byte)(fault_usb ? 1 : 0)); }
-  public long faultCountBrownout() { return bb.getLong(bb_pos + 64); }
-  public void mutateFaultCountBrownout(long fault_count_brownout) { bb.putLong(bb_pos + 64, fault_count_brownout); }
-  public long faultCountCanbusDown() { return bb.getLong(bb_pos + 72); }
-  public void mutateFaultCountCanbusDown(long fault_count_canbus_down) { bb.putLong(bb_pos + 72, fault_count_canbus_down); }
-  public long faultCountCanbusUnavail() { return bb.getLong(bb_pos + 80); }
-  public void mutateFaultCountCanbusUnavail(long fault_count_canbus_unavail) { bb.putLong(bb_pos + 80, fault_count_canbus_unavail); }
-  public long faultCountDisplay() { return bb.getLong(bb_pos + 88); }
-  public void mutateFaultCountDisplay(long fault_count_display) { bb.putLong(bb_pos + 88, fault_count_display); }
-  public long faultCountImu() { return bb.getLong(bb_pos + 96); }
-  public void mutateFaultCountImu(long fault_count_imu) { bb.putLong(bb_pos + 96, fault_count_imu); }
-  public long faultCountIo() { return bb.getLong(bb_pos + 104); }
-  public void mutateFaultCountIo(long fault_count_io) { bb.putLong(bb_pos + 104, fault_count_io); }
-  public long faultCountRsl() { return bb.getLong(bb_pos + 112); }
-  public void mutateFaultCountRsl(long fault_count_rsl) { bb.putLong(bb_pos + 112, fault_count_rsl); }
-  public long faultCountUsb() { return bb.getLong(bb_pos + 120); }
-  public void mutateFaultCountUsb(long fault_count_usb) { bb.putLong(bb_pos + 120, fault_count_usb); }
+  public boolean systemActive() { return 0!=bb.get(bb_pos + 8); }
+  public void mutateSystemActive(boolean system_active) { bb.put(bb_pos + 8, (byte)(system_active ? 1 : 0)); }
+  public long teamNumber() { return bb.getLong(bb_pos + 16); }
+  public void mutateTeamNumber(long team_number) { bb.putLong(bb_pos + 16, team_number); }
+  public long epochTime() { return bb.getLong(bb_pos + 24); }
+  public void mutateEpochTime(long epoch_time) { bb.putLong(bb_pos + 24, epoch_time); }
+  public boolean epochTimeValid() { return 0!=bb.get(bb_pos + 32); }
+  public void mutateEpochTimeValid(boolean epoch_time_valid) { bb.put(bb_pos + 32, (byte)(epoch_time_valid ? 1 : 0)); }
+  public int serialNumber(int j) { return bb.get(bb_pos + 33 + j * 1); }
+  public void mutateSerialNumber(int j, int serial_number) { bb.put(bb_pos + 33 + j * 1, (byte) serial_number); }
+  public int runtimeType() { return bb.getInt(bb_pos + 68); }
+  public void mutateRuntimeType(int runtime_type) { bb.putInt(bb_pos + 68, runtime_type); }
+  public int commsDisableCount() { return bb.getInt(bb_pos + 72); }
+  public void mutateCommsDisableCount(int comms_disable_count) { bb.putInt(bb_pos + 72, comms_disable_count); }
+  public long dsIpAddress() { return (long)bb.getInt(bb_pos + 76) & 0xFFFFFFFFL; }
+  public void mutateDsIpAddress(long ds_ip_address) { bb.putInt(bb_pos + 76, (int) ds_ip_address); }
+  public boolean faultBrownout() { return 0!=bb.get(bb_pos + 80); }
+  public void mutateFaultBrownout(boolean fault_brownout) { bb.put(bb_pos + 80, (byte)(fault_brownout ? 1 : 0)); }
+  public boolean faultCanbusDown() { return 0!=bb.get(bb_pos + 81); }
+  public void mutateFaultCanbusDown(boolean fault_canbus_down) { bb.put(bb_pos + 81, (byte)(fault_canbus_down ? 1 : 0)); }
+  public boolean faultCanbusUnavail() { return 0!=bb.get(bb_pos + 82); }
+  public void mutateFaultCanbusUnavail(boolean fault_canbus_unavail) { bb.put(bb_pos + 82, (byte)(fault_canbus_unavail ? 1 : 0)); }
+  public boolean faultDisplay() { return 0!=bb.get(bb_pos + 83); }
+  public void mutateFaultDisplay(boolean fault_display) { bb.put(bb_pos + 83, (byte)(fault_display ? 1 : 0)); }
+  public boolean faultImu() { return 0!=bb.get(bb_pos + 84); }
+  public void mutateFaultImu(boolean fault_imu) { bb.put(bb_pos + 84, (byte)(fault_imu ? 1 : 0)); }
+  public boolean faultIo() { return 0!=bb.get(bb_pos + 85); }
+  public void mutateFaultIo(boolean fault_io) { bb.put(bb_pos + 85, (byte)(fault_io ? 1 : 0)); }
+  public boolean faultRsl() { return 0!=bb.get(bb_pos + 86); }
+  public void mutateFaultRsl(boolean fault_rsl) { bb.put(bb_pos + 86, (byte)(fault_rsl ? 1 : 0)); }
+  public boolean faultUsb() { return 0!=bb.get(bb_pos + 87); }
+  public void mutateFaultUsb(boolean fault_usb) { bb.put(bb_pos + 87, (byte)(fault_usb ? 1 : 0)); }
+  public boolean faultUndervoltage() { return 0!=bb.get(bb_pos + 88); }
+  public void mutateFaultUndervoltage(boolean fault_undervoltage) { bb.put(bb_pos + 88, (byte)(fault_undervoltage ? 1 : 0)); }
+  public boolean faultUndervoltageSticky() { return 0!=bb.get(bb_pos + 89); }
+  public void mutateFaultUndervoltageSticky(boolean fault_undervoltage_sticky) { bb.put(bb_pos + 89, (byte)(fault_undervoltage_sticky ? 1 : 0)); }
+  public boolean faultEmmc() { return 0!=bb.get(bb_pos + 90); }
+  public void mutateFaultEmmc(boolean fault_emmc) { bb.put(bb_pos + 90, (byte)(fault_emmc ? 1 : 0)); }
+  public long faultCountBrownout() { return bb.getLong(bb_pos + 96); }
+  public void mutateFaultCountBrownout(long fault_count_brownout) { bb.putLong(bb_pos + 96, fault_count_brownout); }
+  public long faultCountCanbusDown() { return bb.getLong(bb_pos + 104); }
+  public void mutateFaultCountCanbusDown(long fault_count_canbus_down) { bb.putLong(bb_pos + 104, fault_count_canbus_down); }
+  public long faultCountCanbusUnavail() { return bb.getLong(bb_pos + 112); }
+  public void mutateFaultCountCanbusUnavail(long fault_count_canbus_unavail) { bb.putLong(bb_pos + 112, fault_count_canbus_unavail); }
+  public long faultCountDisplay() { return bb.getLong(bb_pos + 120); }
+  public void mutateFaultCountDisplay(long fault_count_display) { bb.putLong(bb_pos + 120, fault_count_display); }
+  public long faultCountImu() { return bb.getLong(bb_pos + 128); }
+  public void mutateFaultCountImu(long fault_count_imu) { bb.putLong(bb_pos + 128, fault_count_imu); }
+  public long faultCountIo() { return bb.getLong(bb_pos + 136); }
+  public void mutateFaultCountIo(long fault_count_io) { bb.putLong(bb_pos + 136, fault_count_io); }
+  public long faultCountRsl() { return bb.getLong(bb_pos + 144); }
+  public void mutateFaultCountRsl(long fault_count_rsl) { bb.putLong(bb_pos + 144, fault_count_rsl); }
+  public long faultCountUsb() { return bb.getLong(bb_pos + 152); }
+  public void mutateFaultCountUsb(long fault_count_usb) { bb.putLong(bb_pos + 152, fault_count_usb); }
   public org.littletonrobotics.conduit.schema.NetworkStatus networkEthernet() { return networkEthernet(new org.littletonrobotics.conduit.schema.NetworkStatus()); }
-  public org.littletonrobotics.conduit.schema.NetworkStatus networkEthernet(org.littletonrobotics.conduit.schema.NetworkStatus obj) { return obj.__assign(bb_pos + 128, bb); }
+  public org.littletonrobotics.conduit.schema.NetworkStatus networkEthernet(org.littletonrobotics.conduit.schema.NetworkStatus obj) { return obj.__assign(bb_pos + 160, bb); }
   public org.littletonrobotics.conduit.schema.NetworkStatus networkWifi() { return networkWifi(new org.littletonrobotics.conduit.schema.NetworkStatus()); }
-  public org.littletonrobotics.conduit.schema.NetworkStatus networkWifi(org.littletonrobotics.conduit.schema.NetworkStatus obj) { return obj.__assign(bb_pos + 208, bb); }
+  public org.littletonrobotics.conduit.schema.NetworkStatus networkWifi(org.littletonrobotics.conduit.schema.NetworkStatus obj) { return obj.__assign(bb_pos + 240, bb); }
   public org.littletonrobotics.conduit.schema.NetworkStatus networkUsbTether() { return networkUsbTether(new org.littletonrobotics.conduit.schema.NetworkStatus()); }
-  public org.littletonrobotics.conduit.schema.NetworkStatus networkUsbTether(org.littletonrobotics.conduit.schema.NetworkStatus obj) { return obj.__assign(bb_pos + 288, bb); }
+  public org.littletonrobotics.conduit.schema.NetworkStatus networkUsbTether(org.littletonrobotics.conduit.schema.NetworkStatus obj) { return obj.__assign(bb_pos + 320, bb); }
   public org.littletonrobotics.conduit.schema.NetworkStatus networkCan(int j) { return networkCan(new org.littletonrobotics.conduit.schema.NetworkStatus(), j); }
-  public org.littletonrobotics.conduit.schema.NetworkStatus networkCan(org.littletonrobotics.conduit.schema.NetworkStatus obj, int j) { return obj.__assign(bb_pos + 368 + j * 80, bb); }
+  public org.littletonrobotics.conduit.schema.NetworkStatus networkCan(org.littletonrobotics.conduit.schema.NetworkStatus obj, int j) { return obj.__assign(bb_pos + 400 + j * 80, bb); }
   public org.littletonrobotics.conduit.schema.CANInfo networkCanInfo(int j) { return networkCanInfo(new org.littletonrobotics.conduit.schema.CANInfo(), j); }
-  public org.littletonrobotics.conduit.schema.CANInfo networkCanInfo(org.littletonrobotics.conduit.schema.CANInfo obj, int j) { return obj.__assign(bb_pos + 768 + j * 32, bb); }
-  public double cpuPercent() { return bb.getDouble(bb_pos + 928); }
-  public void mutateCpuPercent(double cpu_percent) { bb.putDouble(bb_pos + 928, cpu_percent); }
-  public double cpuTemp() { return bb.getDouble(bb_pos + 936); }
-  public void mutateCpuTemp(double cpu_temp) { bb.putDouble(bb_pos + 936, cpu_temp); }
-  public double current3v3() { return bb.getDouble(bb_pos + 944); }
-  public void mutateCurrent3v3(double current_3v3) { bb.putDouble(bb_pos + 944, current_3v3); }
-  public int osHash(int j) { return bb.get(bb_pos + 952 + j * 1); }
-  public void mutateOsHash(int j, int os_hash) { bb.put(bb_pos + 952 + j * 1, (byte) os_hash); }
-  public int osSlot(int j) { return bb.get(bb_pos + 1017 + j * 1); }
-  public void mutateOsSlot(int j, int os_slot) { bb.put(bb_pos + 1017 + j * 1, (byte) os_slot); }
-  public int osVersion(int j) { return bb.get(bb_pos + 1082 + j * 1); }
-  public void mutateOsVersion(int j, int os_version) { bb.put(bb_pos + 1082 + j * 1, (byte) os_version); }
-  public long memoryUsageBytes() { return bb.getLong(bb_pos + 1152); }
-  public void mutateMemoryUsageBytes(long memory_usage_bytes) { bb.putLong(bb_pos + 1152, memory_usage_bytes); }
-  public long memoryTotalBytes() { return bb.getLong(bb_pos + 1160); }
-  public void mutateMemoryTotalBytes(long memory_total_bytes) { bb.putLong(bb_pos + 1160, memory_total_bytes); }
-  public double memoryPercent() { return bb.getDouble(bb_pos + 1168); }
-  public void mutateMemoryPercent(double memory_percent) { bb.putDouble(bb_pos + 1168, memory_percent); }
-  public long storageUsageBytes() { return bb.getLong(bb_pos + 1176); }
-  public void mutateStorageUsageBytes(long storage_usage_bytes) { bb.putLong(bb_pos + 1176, storage_usage_bytes); }
-  public long storageTotalBytes() { return bb.getLong(bb_pos + 1184); }
-  public void mutateStorageTotalBytes(long storage_total_bytes) { bb.putLong(bb_pos + 1184, storage_total_bytes); }
-  public double storagePercent() { return bb.getDouble(bb_pos + 1192); }
-  public void mutateStoragePercent(double storage_percent) { bb.putDouble(bb_pos + 1192, storage_percent); }
+  public org.littletonrobotics.conduit.schema.CANInfo networkCanInfo(org.littletonrobotics.conduit.schema.CANInfo obj, int j) { return obj.__assign(bb_pos + 800 + j * 56, bb); }
+  public double cpuPercent() { return bb.getDouble(bb_pos + 1080); }
+  public void mutateCpuPercent(double cpu_percent) { bb.putDouble(bb_pos + 1080, cpu_percent); }
+  public double cpuTemp() { return bb.getDouble(bb_pos + 1088); }
+  public void mutateCpuTemp(double cpu_temp) { bb.putDouble(bb_pos + 1088, cpu_temp); }
+  public double current3v3() { return bb.getDouble(bb_pos + 1096); }
+  public void mutateCurrent3v3(double current_3v3) { bb.putDouble(bb_pos + 1096, current_3v3); }
+  public int osHash(int j) { return bb.get(bb_pos + 1104 + j * 1); }
+  public void mutateOsHash(int j, int os_hash) { bb.put(bb_pos + 1104 + j * 1, (byte) os_hash); }
+  public int osSlot(int j) { return bb.get(bb_pos + 1169 + j * 1); }
+  public void mutateOsSlot(int j, int os_slot) { bb.put(bb_pos + 1169 + j * 1, (byte) os_slot); }
+  public int osVersion(int j) { return bb.get(bb_pos + 1234 + j * 1); }
+  public void mutateOsVersion(int j, int os_version) { bb.put(bb_pos + 1234 + j * 1, (byte) os_version); }
+  public long memoryUsageBytes() { return bb.getLong(bb_pos + 1304); }
+  public void mutateMemoryUsageBytes(long memory_usage_bytes) { bb.putLong(bb_pos + 1304, memory_usage_bytes); }
+  public long memoryTotalBytes() { return bb.getLong(bb_pos + 1312); }
+  public void mutateMemoryTotalBytes(long memory_total_bytes) { bb.putLong(bb_pos + 1312, memory_total_bytes); }
+  public double memoryPercent() { return bb.getDouble(bb_pos + 1320); }
+  public void mutateMemoryPercent(double memory_percent) { bb.putDouble(bb_pos + 1320, memory_percent); }
+  public long storageUsageBytes() { return bb.getLong(bb_pos + 1328); }
+  public void mutateStorageUsageBytes(long storage_usage_bytes) { bb.putLong(bb_pos + 1328, storage_usage_bytes); }
+  public long storageTotalBytes() { return bb.getLong(bb_pos + 1336); }
+  public void mutateStorageTotalBytes(long storage_total_bytes) { bb.putLong(bb_pos + 1336, storage_total_bytes); }
+  public double storagePercent() { return bb.getDouble(bb_pos + 1344); }
+  public void mutateStoragePercent(double storage_percent) { bb.putDouble(bb_pos + 1344, storage_percent); }
+  public int emmcStatus(int j) { return bb.get(bb_pos + 1352 + j * 1); }
+  public void mutateEmmcStatus(int j, int emmc_status) { bb.put(bb_pos + 1352 + j * 1, (byte) emmc_status); }
+  public int emmcLifetimeA() { return bb.getInt(bb_pos + 1384); }
+  public void mutateEmmcLifetimeA(int emmc_lifetime_a) { bb.putInt(bb_pos + 1384, emmc_lifetime_a); }
+  public int emmcLifetimeB() { return bb.getInt(bb_pos + 1388); }
+  public void mutateEmmcLifetimeB(int emmc_lifetime_b) { bb.putInt(bb_pos + 1388, emmc_lifetime_b); }
+  public int emmcPreEol() { return bb.getInt(bb_pos + 1392); }
+  public void mutateEmmcPreEol(int emmc_pre_eol) { bb.putInt(bb_pos + 1392, emmc_pre_eol); }
   public org.littletonrobotics.conduit.schema.Vector3 imuAccelRaw() { return imuAccelRaw(new org.littletonrobotics.conduit.schema.Vector3()); }
-  public org.littletonrobotics.conduit.schema.Vector3 imuAccelRaw(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1200, bb); }
+  public org.littletonrobotics.conduit.schema.Vector3 imuAccelRaw(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1400, bb); }
   public org.littletonrobotics.conduit.schema.Vector3 imuGyroRates() { return imuGyroRates(new org.littletonrobotics.conduit.schema.Vector3()); }
-  public org.littletonrobotics.conduit.schema.Vector3 imuGyroRates(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1224, bb); }
+  public org.littletonrobotics.conduit.schema.Vector3 imuGyroRates(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1424, bb); }
   public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerFlat() { return imuGyroEulerFlat(new org.littletonrobotics.conduit.schema.Vector3()); }
-  public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerFlat(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1248, bb); }
+  public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerFlat(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1448, bb); }
   public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerLandscape() { return imuGyroEulerLandscape(new org.littletonrobotics.conduit.schema.Vector3()); }
-  public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerLandscape(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1272, bb); }
+  public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerLandscape(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1472, bb); }
   public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerPortrait() { return imuGyroEulerPortrait(new org.littletonrobotics.conduit.schema.Vector3()); }
-  public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerPortrait(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1296, bb); }
+  public org.littletonrobotics.conduit.schema.Vector3 imuGyroEulerPortrait(org.littletonrobotics.conduit.schema.Vector3 obj) { return obj.__assign(bb_pos + 1496, bb); }
   public org.littletonrobotics.conduit.schema.Vector4 imuGyroQuaternion() { return imuGyroQuaternion(new org.littletonrobotics.conduit.schema.Vector4()); }
-  public org.littletonrobotics.conduit.schema.Vector4 imuGyroQuaternion(org.littletonrobotics.conduit.schema.Vector4 obj) { return obj.__assign(bb_pos + 1320, bb); }
-  public double imuGyroYawFlat() { return bb.getDouble(bb_pos + 1352); }
-  public void mutateImuGyroYawFlat(double imu_gyro_yaw_flat) { bb.putDouble(bb_pos + 1352, imu_gyro_yaw_flat); }
-  public double imuGyroYawLandscape() { return bb.getDouble(bb_pos + 1360); }
-  public void mutateImuGyroYawLandscape(double imu_gyro_yaw_landscape) { bb.putDouble(bb_pos + 1360, imu_gyro_yaw_landscape); }
-  public double imuGyroYawPortrait() { return bb.getDouble(bb_pos + 1368); }
-  public void mutateImuGyroYawPortrait(double imu_gyro_yaw_portrait) { bb.putDouble(bb_pos + 1368, imu_gyro_yaw_portrait); }
+  public org.littletonrobotics.conduit.schema.Vector4 imuGyroQuaternion(org.littletonrobotics.conduit.schema.Vector4 obj) { return obj.__assign(bb_pos + 1520, bb); }
+  public double imuGyroYawFlat() { return bb.getDouble(bb_pos + 1552); }
+  public void mutateImuGyroYawFlat(double imu_gyro_yaw_flat) { bb.putDouble(bb_pos + 1552, imu_gyro_yaw_flat); }
+  public double imuGyroYawLandscape() { return bb.getDouble(bb_pos + 1560); }
+  public void mutateImuGyroYawLandscape(double imu_gyro_yaw_landscape) { bb.putDouble(bb_pos + 1560, imu_gyro_yaw_landscape); }
+  public double imuGyroYawPortrait() { return bb.getDouble(bb_pos + 1568); }
+  public void mutateImuGyroYawPortrait(double imu_gyro_yaw_portrait) { bb.putDouble(bb_pos + 1568, imu_gyro_yaw_portrait); }
 
-  public static int createSystemData(FlatBufferBuilder builder, double batteryVoltage, boolean watchdogActive, long ioFrequency, long ioRxFrequency, long teamNumber, long epochTime, boolean epochTimeValid, boolean faultBrownout, boolean faultCanbusDown, boolean faultCanbusUnavail, boolean faultDisplay, boolean faultImu, boolean faultIo, boolean faultRsl, boolean faultUsb, long faultCountBrownout, long faultCountCanbusDown, long faultCountCanbusUnavail, long faultCountDisplay, long faultCountImu, long faultCountIo, long faultCountRsl, long faultCountUsb, long network_ethernet_rx_bandwidthKbps, long network_ethernet_rx_bytes, long network_ethernet_rx_dropped, long network_ethernet_rx_errors, long network_ethernet_rx_packets, long network_ethernet_tx_bandwidthKbps, long network_ethernet_tx_bytes, long network_ethernet_tx_dropped, long network_ethernet_tx_errors, long network_ethernet_tx_packets, long network_wifi_rx_bandwidthKbps, long network_wifi_rx_bytes, long network_wifi_rx_dropped, long network_wifi_rx_errors, long network_wifi_rx_packets, long network_wifi_tx_bandwidthKbps, long network_wifi_tx_bytes, long network_wifi_tx_dropped, long network_wifi_tx_errors, long network_wifi_tx_packets, long network_usb_tether_rx_bandwidthKbps, long network_usb_tether_rx_bytes, long network_usb_tether_rx_dropped, long network_usb_tether_rx_errors, long network_usb_tether_rx_packets, long network_usb_tether_tx_bandwidthKbps, long network_usb_tether_tx_bytes, long network_usb_tether_tx_dropped, long network_usb_tether_tx_errors, long network_usb_tether_tx_packets, long[] network_can_rx_bandwidthKbps, long[] network_can_rx_bytes, long[] network_can_rx_dropped, long[] network_can_rx_errors, long[] network_can_rx_packets, long[] network_can_tx_bandwidthKbps, long[] network_can_tx_bytes, long[] network_can_tx_dropped, long[] network_can_tx_errors, long[] network_can_tx_packets, double[] network_can_info_maxBandwidthMbps, boolean[] network_can_info_isFd, boolean[] network_can_info_isAvailable, boolean[] network_can_info_isUp, double[] network_can_info_utilizationPercent, double[] network_can_info_fps, double cpuPercent, double cpuTemp, double current3v3, int[] osHash, int[] osSlot, int[] osVersion, long memoryUsageBytes, long memoryTotalBytes, double memoryPercent, long storageUsageBytes, long storageTotalBytes, double storagePercent, double imu_accel_raw_x, double imu_accel_raw_y, double imu_accel_raw_z, double imu_gyro_rates_x, double imu_gyro_rates_y, double imu_gyro_rates_z, double imu_gyro_euler_flat_x, double imu_gyro_euler_flat_y, double imu_gyro_euler_flat_z, double imu_gyro_euler_landscape_x, double imu_gyro_euler_landscape_y, double imu_gyro_euler_landscape_z, double imu_gyro_euler_portrait_x, double imu_gyro_euler_portrait_y, double imu_gyro_euler_portrait_z, double imu_gyro_quaternion_w, double imu_gyro_quaternion_x, double imu_gyro_quaternion_y, double imu_gyro_quaternion_z, double imuGyroYawFlat, double imuGyroYawLandscape, double imuGyroYawPortrait) {
-    builder.prep(8, 1376);
+  public static int createSystemData(FlatBufferBuilder builder, double batteryVoltage, boolean systemActive, long teamNumber, long epochTime, boolean epochTimeValid, int[] serialNumber, int runtimeType, int commsDisableCount, long dsIpAddress, boolean faultBrownout, boolean faultCanbusDown, boolean faultCanbusUnavail, boolean faultDisplay, boolean faultImu, boolean faultIo, boolean faultRsl, boolean faultUsb, boolean faultUndervoltage, boolean faultUndervoltageSticky, boolean faultEmmc, long faultCountBrownout, long faultCountCanbusDown, long faultCountCanbusUnavail, long faultCountDisplay, long faultCountImu, long faultCountIo, long faultCountRsl, long faultCountUsb, long network_ethernet_rx_bandwidthKbps, long network_ethernet_rx_bytes, long network_ethernet_rx_dropped, long network_ethernet_rx_errors, long network_ethernet_rx_packets, long network_ethernet_tx_bandwidthKbps, long network_ethernet_tx_bytes, long network_ethernet_tx_dropped, long network_ethernet_tx_errors, long network_ethernet_tx_packets, long network_wifi_rx_bandwidthKbps, long network_wifi_rx_bytes, long network_wifi_rx_dropped, long network_wifi_rx_errors, long network_wifi_rx_packets, long network_wifi_tx_bandwidthKbps, long network_wifi_tx_bytes, long network_wifi_tx_dropped, long network_wifi_tx_errors, long network_wifi_tx_packets, long network_usb_tether_rx_bandwidthKbps, long network_usb_tether_rx_bytes, long network_usb_tether_rx_dropped, long network_usb_tether_rx_errors, long network_usb_tether_rx_packets, long network_usb_tether_tx_bandwidthKbps, long network_usb_tether_tx_bytes, long network_usb_tether_tx_dropped, long network_usb_tether_tx_errors, long network_usb_tether_tx_packets, long[] network_can_rx_bandwidthKbps, long[] network_can_rx_bytes, long[] network_can_rx_dropped, long[] network_can_rx_errors, long[] network_can_rx_packets, long[] network_can_tx_bandwidthKbps, long[] network_can_tx_bytes, long[] network_can_tx_dropped, long[] network_can_tx_errors, long[] network_can_tx_packets, double[] network_can_info_maxBandwidthMbps, boolean[] network_can_info_isFd, boolean[] network_can_info_isAvailable, boolean[] network_can_info_isUp, double[] network_can_info_utilizationPercent, double[] network_can_info_fps, int[] network_can_info_mode, int[][] network_can_info_owner, double cpuPercent, double cpuTemp, double current3v3, int[] osHash, int[] osSlot, int[] osVersion, long memoryUsageBytes, long memoryTotalBytes, double memoryPercent, long storageUsageBytes, long storageTotalBytes, double storagePercent, int[] emmcStatus, int emmcLifetimeA, int emmcLifetimeB, int emmcPreEol, double imu_accel_raw_x, double imu_accel_raw_y, double imu_accel_raw_z, double imu_gyro_rates_x, double imu_gyro_rates_y, double imu_gyro_rates_z, double imu_gyro_euler_flat_x, double imu_gyro_euler_flat_y, double imu_gyro_euler_flat_z, double imu_gyro_euler_landscape_x, double imu_gyro_euler_landscape_y, double imu_gyro_euler_landscape_z, double imu_gyro_euler_portrait_x, double imu_gyro_euler_portrait_y, double imu_gyro_euler_portrait_z, double imu_gyro_quaternion_w, double imu_gyro_quaternion_x, double imu_gyro_quaternion_y, double imu_gyro_quaternion_z, double imuGyroYawFlat, double imuGyroYawLandscape, double imuGyroYawPortrait) {
+    builder.prep(8, 1576);
     builder.putDouble(imuGyroYawPortrait);
     builder.putDouble(imuGyroYawLandscape);
     builder.putDouble(imuGyroYawFlat);
@@ -153,6 +171,13 @@ public final class SystemData extends Struct {
     builder.putDouble(imu_accel_raw_z);
     builder.putDouble(imu_accel_raw_y);
     builder.putDouble(imu_accel_raw_x);
+    builder.pad(4);
+    builder.putInt(emmcPreEol);
+    builder.putInt(emmcLifetimeB);
+    builder.putInt(emmcLifetimeA);
+    for (int _idx0 = 32; _idx0 > 0; _idx0--) {
+      builder.putByte((byte) emmcStatus[_idx0-1]);
+    }
     builder.putDouble(storagePercent);
     builder.putLong(storageTotalBytes);
     builder.putLong(storageUsageBytes);
@@ -173,7 +198,12 @@ public final class SystemData extends Struct {
     builder.putDouble(cpuTemp);
     builder.putDouble(cpuPercent);
     for (int _idx0 = 5; _idx0 > 0; _idx0--) {
-      builder.prep(8, 32);
+      builder.prep(8, 56);
+      builder.pad(4);
+      for (int _idx1 = 16; _idx1 > 0; _idx1--) {
+        builder.putByte((byte) network_can_info_owner[_idx0-1][_idx1-1]);
+      }
+      builder.putInt(network_can_info_mode[_idx0-1]);
       builder.putDouble(network_can_info_fps[_idx0-1]);
       builder.putDouble(network_can_info_utilizationPercent[_idx0-1]);
       builder.pad(5);
@@ -244,7 +274,10 @@ public final class SystemData extends Struct {
     builder.putLong(faultCountCanbusUnavail);
     builder.putLong(faultCountCanbusDown);
     builder.putLong(faultCountBrownout);
-    builder.pad(7);
+    builder.pad(5);
+    builder.putBoolean(faultEmmc);
+    builder.putBoolean(faultUndervoltageSticky);
+    builder.putBoolean(faultUndervoltage);
     builder.putBoolean(faultUsb);
     builder.putBoolean(faultRsl);
     builder.putBoolean(faultIo);
@@ -253,13 +286,18 @@ public final class SystemData extends Struct {
     builder.putBoolean(faultCanbusUnavail);
     builder.putBoolean(faultCanbusDown);
     builder.putBoolean(faultBrownout);
+    builder.putInt((int) dsIpAddress);
+    builder.putInt(commsDisableCount);
+    builder.putInt(runtimeType);
+    builder.pad(3);
+    for (int _idx0 = 32; _idx0 > 0; _idx0--) {
+      builder.putByte((byte) serialNumber[_idx0-1]);
+    }
     builder.putBoolean(epochTimeValid);
     builder.putLong(epochTime);
     builder.putLong(teamNumber);
-    builder.putLong(ioRxFrequency);
-    builder.putLong(ioFrequency);
     builder.pad(7);
-    builder.putBoolean(watchdogActive);
+    builder.putBoolean(systemActive);
     builder.putDouble(batteryVoltage);
     return builder.offset();
   }

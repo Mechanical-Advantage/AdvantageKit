@@ -51,6 +51,10 @@ Inspect these fields under `RealOutputs/Logger/DataReceivers/` to monitor backgr
 
 </div>
 
+:::info
+`WPILOGWriter` compresses and writes binary data to storage at an interval of 250 ms, resulting in periodic spikes of >5 ms in `Logger/DataReceivers/WPILOGWriterMS`. This is normal behavior as long as `QueuedCycles` remains relatively small.
+:::
+
 AdvantageKit also publishes [Driver Station alerts](#driver-station-alerts) if `QueuedCycles` climbs too high or overflows. If `QueuedCycles` is climbing consistently, take the steps below:
 
 1. **Check which receiver is slow:** Compare `WPILOGWriterMS` vs. `NT4PublisherMS`.
@@ -65,12 +69,12 @@ AdvantageKit automatically monitors its own logging pipeline and publishes diagn
 
 <div className="narrow-col-1-sm">
 
-| Alert                       | Message                                                                                                                                                                  | Trigger Condition                                                                                                                                                                  |
-| :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **WPILOG Failure**          | "Failed to start WPILOG logging, no data will be saved."                                                                                                                 | `WPILOGWriter` failed to open or start writing the log file (for example, missing/unmounted USB drive after timeout or general I/O error). No data is being saved to disk.         |
-| **Receiver Queue Warning**  | "Log data receivers are falling behind. If logging with compression, consider lowering the preset or disabling compression."                                             | The log receiver queue has been partially full for a sustained period, indicating that data receivers are falling behind. Remains active for at least 30 seconds once triggered.   |
-| **Receiver Queue Overflow** | "Log data receivers are not keeping up, some AdvantageKit data will be lost. If logging with compression, consider lowering the preset or disabling compression."        | The log receiver queue reached full capacity and AdvantageKit had to drop log cycles to avoid blocking the main robot loop. Remains active for at least 30 seconds once triggered. |
-| **Console Capture Failure** | "Failed to capture console data to AdvantageKit log."                                                                                                                    | Systemcore console capture failed to start or encountered an error, so console output is not being saved to the AdvantageKit log.                                                  |
+| Alert                       | Message                                                                                                                                                           | Trigger Condition                                                                                                                                                                  |
+| :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **WPILOG Failure**          | "Failed to start WPILOG logging, no data will be saved."                                                                                                          | `WPILOGWriter` failed to open or start writing the log file (for example, missing/unmounted USB drive after timeout or general I/O error). No data is being saved to disk.         |
+| **Receiver Queue Warning**  | "Log data receivers are falling behind. If logging with compression, consider lowering the preset or disabling compression."                                      | The log receiver queue has been partially full for a sustained period, indicating that data receivers are falling behind. Remains active for at least 30 seconds once triggered.   |
+| **Receiver Queue Overflow** | "Log data receivers are not keeping up, some AdvantageKit data will be lost. If logging with compression, consider lowering the preset or disabling compression." | The log receiver queue reached full capacity and AdvantageKit had to drop log cycles to avoid blocking the main robot loop. Remains active for at least 30 seconds once triggered. |
+| **Console Capture Failure** | "Failed to capture console data to AdvantageKit log."                                                                                                             | Systemcore console capture failed to start or encountered an error, so console output is not being saved to the AdvantageKit log.                                                  |
 
 </div>
 

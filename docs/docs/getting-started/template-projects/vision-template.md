@@ -4,6 +4,10 @@ sidebar_position: 4
 
 # Vision Template {#vision-template}
 
+:::danger
+The 2027 version of this template project is not yet available. It will be published as soon as the necessary vendor libraries are released.
+:::
+
 The vision template project provides a starting point for creating a high-performance vision or pose estimation system compatible with AdvantageKit's deterministic log replay. It includes support for the following features:
 
 - Integration with Limelight (including Systemcore USB cameras) and PhotonVision

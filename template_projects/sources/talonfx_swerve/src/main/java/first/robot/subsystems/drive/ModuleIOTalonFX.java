@@ -134,8 +134,14 @@ public class ModuleIOTalonFX implements ModuleIO {
     turnConfig.MotionMagic.MotionMagicCruiseVelocity = 100.0 / constants.SteerMotorGearRatio;
     turnConfig.MotionMagic.MotionMagicAcceleration =
         turnConfig.MotionMagic.MotionMagicCruiseVelocity / 0.100;
-    turnConfig.MotionMagic.MotionMagicExpo_kV = 0.12 * constants.SteerMotorGearRatio;
-    turnConfig.MotionMagic.MotionMagicExpo_kA = 0.1;
+    turnConfig.MotionMagic.MotionMagicExpo_kV =
+        constants.SteerMotionMagicExpo_kV > 0.0
+            ? constants.SteerMotionMagicExpo_kV
+            : 0.124 * constants.SteerMotorGearRatio;
+    turnConfig.MotionMagic.MotionMagicExpo_kA =
+        constants.SteerMotionMagicExpo_kA > 0.0
+            ? constants.SteerMotionMagicExpo_kA
+            : 1.2 / constants.SteerMotorGearRatio;
     turnConfig.ClosedLoopGeneral.ContinuousWrap = true;
     turnConfig.MotorOutput.Inverted =
         constants.SteerMotorInverted

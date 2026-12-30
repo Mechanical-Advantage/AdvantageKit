@@ -47,6 +47,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: akit/build/vendordep/AdvantageKit.json
+          fail_on_unmatched_files: true
       - name: "Upload local repo"
         uses: actions/upload-artifact@v7
         with:
@@ -252,6 +253,7 @@ jobs:
         if: github.event_name == 'release'
         with:
           files: maven_offline.zip
+          fail_on_unmatched_files: true
 
   build-templates:
     name: "Build Template Projects"

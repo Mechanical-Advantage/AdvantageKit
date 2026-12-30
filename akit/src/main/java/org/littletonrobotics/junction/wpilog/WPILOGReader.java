@@ -10,10 +10,15 @@ package org.littletonrobotics.junction.wpilog;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.lang.foreign.Arena;
 import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.Map;
 import org.littletonrobotics.junction.LogDataReceiver;
+import org.littletonrobotics.junction.LogMetadataUtil;
 import org.littletonrobotics.junction.LogReplaySource;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.LogTable.LogValue;
@@ -30,6 +35,7 @@ public class WPILOGReader implements LogReplaySource {
   private final String filename;
   private boolean isValid;
 
+  private Arena arena;
   private DataLogReader reader;
   private DataLogIterator iterator;
 
@@ -78,7 +84,16 @@ public class WPILOGReader implements LogReplaySource {
 
       } else {
         // Uncompressed log file, read directly from disk
-        reader = new DataLogReader(filename);
+        arena = Arena.ofShared();
+        try (FileChannel channel = FileChannel.open(Path.of(filename), StandardOpenOption.READ)) {
+          ByteBuffer buffer =
+              channel.map(FileChannel.MapMode.READ_ONLY, 0, channel.size(), arena).asByteBuffer();
+          reader = new DataLogReader(buffer);
+        } catch (IOException e) {
+          arena.close();
+          arena = null;
+          throw e;
+        }
       }
     } catch (IOException e) {
       DriverStationErrors.reportError("[AdvantageKit] Failed to open replay log file.", true);
@@ -106,16 +121,20 @@ public class WPILOGReader implements LogReplaySource {
     entryUnits = new HashMap<>();
   }
 
-  private String parseUnit(String metadata) {
-    if (metadata == null || !metadata.contains("\"unit\":\"")) {
-      return null;
+  private void applyMetadata(LogTable table, String entryName, Map<String, Object> parsedMetadata) {
+    if (entryName == null || entryName.equals(LogDataReceiver.timestampKey)) {
+      return;
     }
-    int startIndex = metadata.indexOf("\"unit\":\"") + 8;
-    int endIndex = metadata.indexOf("\"", startIndex);
-    if (endIndex != -1) {
-      return metadata.substring(startIndex, endIndex);
+    String tableKey = entryName.startsWith("/") ? entryName.substring(1) : entryName;
+    if (tableKey.startsWith("ReplayOutputs")) {
+      return;
     }
-    return null;
+    for (Map.Entry<String, Object> prop : parsedMetadata.entrySet()) {
+      if ("source".equals(prop.getKey())) {
+        continue;
+      }
+      table.setMetadata(tableKey, prop.getKey(), prop.getValue());
+    }
   }
 
   public boolean updateTable(LogTable table) {
@@ -125,7 +144,7 @@ public class WPILOGReader implements LogReplaySource {
 
     // Update timestamp (except the first cycle b/c it isn't known yet)
     if (timestamp != null) {
-      table.setTimestamp(timestamp);
+      table.setTimestampNanos(timestamp);
     }
 
     // Iterate over log
@@ -150,8 +169,11 @@ public class WPILOGReader implements LogReplaySource {
             entryCustomTypes.put(record.getStartData().entry, typeStr);
           }
 
-          // Parse and store the unit from the start record
-          String unit = parseUnit(record.getStartData().metadata);
+          // Parse and store metadata from the start record
+          Map<String, Object> parsedMetadata =
+              LogMetadataUtil.fromJson(record.getStartData().metadata);
+          Object unitObj = parsedMetadata.get("unit");
+          String unit = unitObj instanceof String ? (String) unitObj : null;
           if (unit != null) {
             entryUnits.put(record.getStartData().entry, unit);
           }
@@ -162,15 +184,21 @@ public class WPILOGReader implements LogReplaySource {
               throw new RuntimeException(
                   "[AdvantageKit] The replay log uses an incompatible timestamp unit. Logs must be recorded and replayed on the same version of AdvantageKit.");
             }
+          } else {
+            applyMetadata(table, record.getStartData().name, parsedMetadata);
           }
         } else if (record.isSetMetadata()) {
           // Handle metadata updates dynamically
-          String unit = parseUnit(record.getSetMetadataData().metadata);
+          Map<String, Object> parsedMetadata =
+              LogMetadataUtil.fromJson(record.getSetMetadataData().metadata);
+          Object unitObj = parsedMetadata.get("unit");
+          String unit = unitObj instanceof String ? (String) unitObj : null;
           if (unit != null) {
             entryUnits.put(record.getSetMetadataData().entry, unit);
           } else {
             entryUnits.remove(record.getSetMetadataData().entry);
           }
+          applyMetadata(table, entryIDs.get(record.getSetMetadataData().entry), parsedMetadata);
         }
       } else {
         String entry = entryIDs.get(record.getEntry());
@@ -179,7 +207,7 @@ public class WPILOGReader implements LogReplaySource {
             boolean firstTimestamp = timestamp == null;
             timestamp = record.getInteger();
             if (firstTimestamp) {
-              table.setTimestamp(timestamp);
+              table.setTimestampNanos(timestamp);
             } else {
               break; // End of cycle
             }
@@ -243,5 +271,16 @@ public class WPILOGReader implements LogReplaySource {
 
     // Continue if there is more data
     return iterator.hasNext() && !readError;
+  }
+
+  @Override
+  public void end() {
+    isValid = false;
+    iterator = null;
+    reader = null;
+    if (arena != null) {
+      arena.close();
+      arena = null;
+    }
   }
 }

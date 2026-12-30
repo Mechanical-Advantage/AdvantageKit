@@ -8,6 +8,7 @@
 package org.littletonrobotics.conduit;
 
 import java.nio.ByteBuffer;
+import org.wpilib.hardware.power.PowerDistribution;
 
 /** ConduitJni */
 class ConduitJni {
@@ -24,5 +25,5 @@ class ConduitJni {
 
   public static native void start();
 
-  public static native void configurePowerDistribution(int busID, int moduleID, int moduleType);
+  public static native void configurePowerDistribution(PowerDistribution powerDistribution);
 }

@@ -36,9 +36,18 @@ public final class CANInfo extends Struct {
   public void mutateUtilizationPercent(double utilization_percent) { bb.putDouble(bb_pos + 16, utilization_percent); }
   public double fps() { return bb.getDouble(bb_pos + 24); }
   public void mutateFps(double fps) { bb.putDouble(bb_pos + 24, fps); }
+  public int mode() { return bb.getInt(bb_pos + 32); }
+  public void mutateMode(int mode) { bb.putInt(bb_pos + 32, mode); }
+  public int owner(int j) { return bb.get(bb_pos + 36 + j * 1); }
+  public void mutateOwner(int j, int owner) { bb.put(bb_pos + 36 + j * 1, (byte) owner); }
 
-  public static int createCANInfo(FlatBufferBuilder builder, double maxBandwidthMbps, boolean isFd, boolean isAvailable, boolean isUp, double utilizationPercent, double fps) {
-    builder.prep(8, 32);
+  public static int createCANInfo(FlatBufferBuilder builder, double maxBandwidthMbps, boolean isFd, boolean isAvailable, boolean isUp, double utilizationPercent, double fps, int mode, int[] owner) {
+    builder.prep(8, 56);
+    builder.pad(4);
+    for (int _idx0 = 16; _idx0 > 0; _idx0--) {
+      builder.putByte((byte) owner[_idx0-1]);
+    }
+    builder.putInt(mode);
     builder.putDouble(fps);
     builder.putDouble(utilizationPercent);
     builder.pad(5);

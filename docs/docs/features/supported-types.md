@@ -45,7 +45,7 @@ Record logging can take an extended period (>100ms) the first time that a value 
 
 ### Units {#units}
 
-AdvantageKit includes extensive support for unit-safe logging, including compatibility with AdvantageScope's [unit visualization](https://docs.advantagescope.org/tab-reference/line-graph/units) and the WPILib [units library](https://docs.wpilib.org/en/latest/docs/software/basic-programming/java-units.html). See the sections below for more information:
+AdvantageKit includes extensive support for unit-safe logging, including compatibility with AdvantageScope's [unit visualization](https://docs.advantagescope.org/tab-reference/line-graph/units) and the WPILib [units library](https://docs.wpilib.org/en/stable/docs/software/basic-programming/java-units.html). See the sections below for more information:
 
 - Input logging ([link](/features/recording-inputs/annotation-logging#units))
 - Output logging ([link](/features/recording-outputs/#units))
@@ -61,7 +61,7 @@ In WPILib, measure implementations (like `Angle`, `Distance`, etc.) are defined 
 
 ### Suppliers (Output Only) {#suppliers-output-only}
 
-Primitive suppliers (`BooleanSupplier`, `IntSupplier`, `LongSupplier`, and `DoubleSupplier`) can be used in place of their single values for output logging, including annotation logging with `@AutoLogOutput`. One application of this feature is logging [`Trigger`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.command2/org/wpilib/command2/button/Trigger.html) values, which extend from `BooleanSupplier`.
+Primitive suppliers (`BooleanSupplier`, `IntSupplier`, `LongSupplier`, and `DoubleSupplier`) can be used in place of their single values for output logging, including annotation logging with `@AutoLogOutput`. One application of this feature is logging [`Trigger`](https://github.wpilib.org/allwpilib/docs/release/java/wpilib.command2/org/wpilib/command2/button/Trigger.html) values, which extend from `BooleanSupplier`.
 
 ### Mechanisms (Output Only) {#mechanisms-output-only}
 

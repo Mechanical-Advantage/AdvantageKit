@@ -25,4 +25,31 @@ spotless {
         trimTrailingWhitespace()
         endWithNewline()
     }
+    groovyGradle {
+        target("sources/**/*.gradle", "template/**/*.gradle")
+        greclipse()
+        leadingTabsToSpaces(4)
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+    json {
+        target(
+            fileTree(".") {
+                include("sources/**/*.json", "template/**/*.json", "vendordeps/**/*.json")
+                exclude("template/.wpilib/**")
+            }
+        )
+        gson().indentWithSpaces(2)
+    }
+    format("misc") {
+        target(
+            "sources/**/*.md",
+            "sources/**/.gitignore",
+            "template/**/*.md",
+            "template/**/.gitignore",
+        )
+        trimTrailingWhitespace()
+        leadingTabsToSpaces(2)
+        endWithNewline()
+    }
 }

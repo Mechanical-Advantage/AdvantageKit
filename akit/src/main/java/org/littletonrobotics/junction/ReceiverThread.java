@@ -9,8 +9,10 @@ package org.littletonrobotics.junction;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import org.wpilib.system.Timer;
 
@@ -18,6 +20,7 @@ class ReceiverThread extends Thread {
   private final BlockingQueue<LogTable> queue;
   private List<LogDataReceiver> dataReceivers = new ArrayList<>();
   private List<String> dataReceiverNames = new ArrayList<>();
+  private Set<String> loggedReceiverMetadata = new HashSet<>();
   private Map<String, Double> traceTimes = new HashMap<>();
   private Map<String, Double> traceTimesLocal = new HashMap<>();
   private volatile boolean isStarted = false;
@@ -50,7 +53,16 @@ class ReceiverThread extends Thread {
   public synchronized void logOutputs() {
     Logger.recordOutput("Logger/DataReceivers/QueuedCycles", queue.size());
     traceTimes.forEach((receiverName, value) -> {
-      Logger.recordOutput("Logger/DataReceivers/" + receiverName + "MS", value);
+      String key = "Logger/DataReceivers/" + receiverName + "MS";
+      if (loggedReceiverMetadata.add(receiverName)) {
+        Logger.setOutputMetadata(
+            key,
+            "detail",
+            "Time spent processing the latest cycle in the "
+                + receiverName
+                + " log data receiver, in milliseconds.");
+      }
+      Logger.recordOutput(key, value);
     });
   }
 

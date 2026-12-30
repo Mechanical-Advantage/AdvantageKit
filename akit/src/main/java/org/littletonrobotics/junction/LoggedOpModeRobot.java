@@ -739,13 +739,13 @@ public abstract class LoggedOpModeRobot extends RobotBase {
 
   /**
    * Return the system clock time in nanoseconds for the start of the current loop cycle. This is
-   * the same as Timer.getTimestamp() and Logger.getTimestamp(), but is stable through a loop. It is
-   * updated at the beginning of every loop cycle.
+   * the same as Timer.getTimestamp() and Logger.getTimestampNanos(), but is stable through a loop.
+   * It is updated at the beginning of every loop cycle.
    *
    * @return Robot running time in nanoseconds, as of the start of the current loop cycle.
    */
   public long getLoopStartTime() {
-    return Logger.getTimestamp();
+    return Logger.getTimestampNanos();
   }
 
   /** Main robot loop function. Handles disabled mode logic and opmode management. */

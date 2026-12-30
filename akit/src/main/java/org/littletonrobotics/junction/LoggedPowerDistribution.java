@@ -8,69 +8,75 @@
 package org.littletonrobotics.junction;
 
 import org.littletonrobotics.conduit.ConduitApi;
-import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.power.PowerDistribution;
 
 /** Manages logging power distribution data. */
-public class LoggedPowerDistribution {
-  private static LoggedPowerDistribution instance;
+class LoggedPowerDistribution {
+  private static PowerDistribution powerDistribution = null;
+  private static boolean configured = false;
 
-  private CANPort bus;
-  private int moduleID;
-  private int moduleType;
+  private LoggedPowerDistribution() {}
 
-  private LoggedPowerDistribution(
-      CANPort bus, int moduleID, PowerDistribution.ModuleType moduleType) {
-    this.bus = bus;
-    this.moduleID = moduleID;
-    this.moduleType = moduleType.value;
-    ConduitApi.getInstance().configurePowerDistribution(bus.value, moduleID, this.moduleType);
+  static void setPowerDistribution(PowerDistribution powerDistribution) {
+    LoggedPowerDistribution.powerDistribution = powerDistribution;
+    configured = false;
   }
 
-  /**
-   * Returns the singleton instance of the power distribution logger, configuring it for the default
-   * module type and ID.
-   *
-   * @return The singleton LoggedPowerDistribution instance.
-   */
-  public static LoggedPowerDistribution getInstance() {
-    return instance;
+  static boolean isEnabled() {
+    return powerDistribution != null;
   }
 
-  /**
-   * Returns the singleton instance of the power distribution logger, configuring it for the
-   * specified module type and ID.
-   *
-   * @param bus The CAN bus of the power distribution module.
-   * @param moduleID The CAN ID of the power distribution module.
-   * @param moduleType The type of the power distribution module.
-   * @return The singleton LoggedPowerDistribution instance.
-   */
-  public static LoggedPowerDistribution getInstance(
-      CANPort bus, int moduleID, PowerDistribution.ModuleType moduleType) {
-    if (instance == null) {
-      instance = new LoggedPowerDistribution(bus, moduleID, moduleType);
-    } else if (instance.bus != bus
-        || instance.moduleID != moduleID
-        || instance.moduleType != moduleType.value) {
-      instance = new LoggedPowerDistribution(bus, moduleID, moduleType);
+  static void start() {
+    if (isEnabled() && !configured) {
+      ConduitApi.getInstance().configurePowerDistribution(powerDistribution);
+      configured = true;
+    }
+  }
+
+  static void saveToLog(LogTable table) {
+    if (table.getMetadata("Temperature") == null) {
+      table.setMetadata(
+          "Temperature", "detail", "Internal temperature of the power distribution board.");
+      table.setMetadata(
+          "Voltage", "detail", "Input bus voltage measured by the power distribution board.");
+      table.setMetadata("ChannelCurrent", "unit", "amps");
+      table.setMetadata(
+          "ChannelCurrent", "detail", "Output current drawn on each power distribution channel.");
+      table.setMetadata(
+          "TotalCurrent", "detail", "Total combined output current across all channels.");
+      table.setMetadata(
+          "TotalPower",
+          "detail",
+          "Total instantaneous power delivered by the power distribution board.");
+      table.setMetadata(
+          "TotalEnergy",
+          "detail",
+          "Cumulative energy delivered by the power distribution board since reset.");
+      table.setMetadata(
+          "ChannelCount",
+          "detail",
+          "Number of output channels on the configured power distribution board.");
+      table.setMetadata(
+          "Faults",
+          "detail",
+          "Bitmask of currently active faults on the power distribution board.");
+      table.setMetadata(
+          "StickyFaults",
+          "detail",
+          "Bitmask of latched (sticky) faults on the power distribution board since last cleared.");
     }
 
-    return instance;
-  }
-
-  void saveToLog(LogTable table) {
     ConduitApi conduit = ConduitApi.getInstance();
-    table.put("Temperature", conduit.getPDPTemperature());
-    table.put("Voltage", conduit.getPDPVoltage());
+    table.put("Temperature", conduit.getPDPTemperature(), "celsius");
+    table.put("Voltage", conduit.getPDPVoltage(), "volts");
     double[] currents = new double[24];
     for (int i = 0; i < 24; i++) {
       currents[i] = conduit.getPDPChannelCurrent(i);
     }
     table.put("ChannelCurrent", currents);
-    table.put("TotalCurrent", conduit.getPDPTotalCurrent());
-    table.put("TotalPower", conduit.getPDPTotalPower());
-    table.put("TotalEnergy", conduit.getPDPTotalEnergy());
+    table.put("TotalCurrent", conduit.getPDPTotalCurrent(), "amps");
+    table.put("TotalPower", conduit.getPDPTotalPower(), "watts");
+    table.put("TotalEnergy", conduit.getPDPTotalEnergy(), "joules");
 
     table.put("ChannelCount", conduit.getPDPChannelCount());
     table.put("Faults", conduit.getPDPFaults());

@@ -7,44 +7,51 @@
 
 #include "conduit/pdp_reader.h"
 
-#include <wpi/hal/CANAPI.h>
-#include <wpi/hal/DriverStation.h>
 #include <wpi/hal/HAL.h>
 #include <wpi/hal/PowerDistribution.h>
 
-#include <chrono>
 #include <cstdint>
-#include <cstring>
-#include <iostream>
-#include <mutex>
-#include <wpi/util/StackTrace.hpp>
-#include <wpi/util/jni_util.hpp>
-
-using namespace std::chrono_literals;
 
 #define MAX_CHANNEL_COUNT 24
 
-void PDPReader::configure(JNIEnv *env, jint bus, jint module, jint type,
+void PDPReader::configure(JNIEnv *env, jobject powerDistribution,
 		schema::PDPData *pdp_buf) {
+	if (powerDistribution == nullptr) {
+		pd_handle = HAL_INVALID_HANDLE;
+		pdp_buf->mutate_handle(HAL_INVALID_HANDLE);
+		return;
+	}
+
+	jclass pdClass = env->FindClass(
+			"org/wpilib/hardware/power/PowerDistribution");
+	if (pdClass == nullptr) {
+		env->ExceptionClear();
+		pd_handle = HAL_INVALID_HANDLE;
+		pdp_buf->mutate_handle(HAL_INVALID_HANDLE);
+		return;
+	}
+
+	jfieldID handleField = env->GetFieldID(pdClass, "m_handle", "I");
+	env->DeleteLocalRef(pdClass);
+	if (handleField == nullptr) {
+		env->ExceptionClear();
+		pd_handle = HAL_INVALID_HANDLE;
+		pdp_buf->mutate_handle(HAL_INVALID_HANDLE);
+		return;
+	}
+
+	pd_handle = static_cast<HAL_PowerDistributionHandle>(env->GetIntField(
+			powerDistribution, handleField));
+	if (pd_handle == HAL_INVALID_HANDLE) {
+		pdp_buf->mutate_handle(HAL_INVALID_HANDLE);
+		return;
+	}
+
 	int32_t status = 0;
-	auto stack = wpi::util::java::GetJavaStackTrace(env, "org.wpilib");
-	pd_handle = HAL_InitializePowerDistribution(bus, module,
-			static_cast<HAL_PowerDistributionType>(type), stack.c_str(),
-			&status);
 	int32_t pd_module_id = HAL_GetPowerDistributionModuleNumber(pd_handle,
 			&status);
 	pd_type = HAL_GetPowerDistributionType(pd_handle, &status);
-
 	runtime = HAL_GetRuntimeType();
-	if (runtime != HAL_RUNTIME_SIMULATION) {
-		if (pd_type == HAL_POWER_DISTRIBUTION_CTRE) {
-			pd_can_handle = HAL_InitializeCAN(bus, HAL_CAN_MAN_CTRE,
-					pd_module_id, HAL_CAN_DEV_POWER_DISTRIBUTION, &status);
-		} else if (pd_type == HAL_POWER_DISTRIBUTION_REV) {
-			pd_can_handle = HAL_InitializeCAN(bus, HAL_CAN_MAN_REV,
-					pd_module_id, HAL_CAN_DEV_POWER_DISTRIBUTION, &status);
-		}
-	}
 
 	pdp_buf->mutate_handle(pd_handle);
 	pdp_buf->mutate_type(pd_type);
@@ -60,7 +67,11 @@ void PDPReader::configure(JNIEnv *env, jint bus, jint module, jint type,
 }
 
 void PDPReader::read(schema::PDPData *pdp_buf) {
-	int32_t status;
+	if (pd_handle == HAL_INVALID_HANDLE) {
+		return;
+	}
+
+	int32_t status = 0;
 
 	HAL_PowerDistributionFaults faults;
 	uint32_t faults_bits = 0;

@@ -12,7 +12,7 @@ AdvantageKit is a logging, telemetry, and replay framework developed by Team 632
 **_AdvantageKit is not a general-purpose logging framework._** Before continuing, check the documentation for:
 
 - [AdvantageScope](https://docs.advantagescope.org), our robot telemetry application which _does not require AdvantageKit to use_.
-- [WPILib Telemetry API](https://docs.wpilib.org/en/latest/docs/software/telemetry/index.html), a simpler built-in telemetry and logging system included in WPILib (does not support log replay in simulation, but covers the needs of many teams).
+- [WPILib Telemetry API](https://docs.wpilib.org/en/stable/docs/software/telemetry/index.html), a simpler built-in telemetry and logging system included in WPILib (does not support log replay in simulation, but covers the needs of many teams).
 
 :::
 

@@ -7,41 +7,50 @@
 
 package first.robot.subsystems.drive;
 
+import static first.robot.subsystems.drive.DriveConstants.*;
+
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.Pigeon2Configuration;
-import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.configs.Pigeon3Configuration;
+import com.ctre.phoenix6.hardware.Pigeon3;
 import first.robot.Constants;
-import first.robot.generated.TunerConstants;
+import java.util.OptionalDouble;
 import java.util.Queue;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 
-/** IO implementation for Pigeon 2. */
-public class GyroIOPigeon2 implements GyroIO {
-  private final Pigeon2 pigeon =
-      new Pigeon2(TunerConstants.DrivetrainConstants.Pigeon2Id, TunerConstants.kCANBus);
+/** IO implementation for Pigeon 3. */
+public class GyroIOPigeon3 implements GyroIO {
+  private final Pigeon3 pigeon = new Pigeon3(gyroCanId, new CANBus(gyroCanBus));
+
   private final StatusSignal<Angle> yaw = pigeon.getYaw();
+  private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
   private final Queue<Double> yawPositionQueue;
   private final Queue<Double> yawTimestampQueue;
-  private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
 
-  public GyroIOPigeon2() {
-    if (TunerConstants.DrivetrainConstants.Pigeon2Configs != null) {
-      pigeon.getConfigurator().apply(TunerConstants.DrivetrainConstants.Pigeon2Configs);
-    } else {
-      pigeon.getConfigurator().apply(new Pigeon2Configuration());
-    }
-
+  public GyroIOPigeon3() {
+    pigeon.getConfigurator().apply(new Pigeon3Configuration());
     pigeon.getConfigurator().setYaw(0.0);
-    yaw.setUpdateFrequency(Drive.ODOMETRY_FREQUENCY);
+    yaw.setUpdateFrequency(odometryFrequency);
     yawVelocity.setUpdateFrequency(1.0 / Constants.loopPeriodSecs);
     pigeon.optimizeBusUtilization();
-    yawTimestampQueue = PhoenixOdometryThread.getInstance().makeTimestampQueue();
-    yawPositionQueue = PhoenixOdometryThread.getInstance().registerSignal(yaw.clone());
+
+    yawTimestampQueue = SparkOdometryThread.getInstance().makeTimestampQueue();
+    var yawClone = yaw.clone(); // Status signals are not thread-safe
+    yawPositionQueue =
+        SparkOdometryThread.getInstance()
+            .registerSignal(() -> {
+              yawClone.refresh();
+              if (yawClone.getStatus().isOK()) {
+                return OptionalDouble.of(yawClone.getValueAsDouble());
+              } else {
+                return OptionalDouble.empty();
+              }
+            });
   }
 
   @Override

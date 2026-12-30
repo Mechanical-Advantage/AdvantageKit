@@ -38,6 +38,17 @@ class RadioLogger {
       start();
     }
 
+    if (table.getMetadata("Connected") == null) {
+      table.setMetadata(
+          "Connected",
+          "detail",
+          "Whether the VH-109 robot radio responded to the most recent HTTP status poll (~every 5 seconds).");
+      table.setMetadata(
+          "Status",
+          "detail",
+          "Raw JSON status payload returned by the VH-109 robot radio (connection state, link quality, bandwidth, etc.).");
+    }
+
     synchronized (lock) {
       table.put("Connected", isConnected);
       table.put("Status", new LogValue(statusJson, "json"));

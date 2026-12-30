@@ -1,36 +1,84 @@
 {
-  "Alerts": {"visible": true},
+  "Alerts": {
+    "visible": true
+  },
   "HALProvider": {
-    "Other Devices": {"window": {"visible": false}},
-    "Systemcore": {
-      "3.3V Rail": {"open": true},
-      "CAN Bus Modes": {"open": true},
-      "Systemcore Input": {"open": true}
+    "Other Devices": {
+      "window": {
+        "visible": false
+      }
     },
-    "Timing": {"window": {"visible": false}}
+    "Systemcore": {
+      "3.3V Rail": {
+        "open": true
+      },
+      "CAN Bus Modes": {
+        "open": true
+      },
+      "Systemcore Input": {
+        "open": true
+      }
+    },
+    "Timing": {
+      "window": {
+        "visible": false
+      }
+    }
   },
-  "NTProvider": {"types": {
-    "\/AdvantageKit\/RealOutputs\/AlertGroups\/AdvantageKit": "Alerts",
-    "\/AdvantageKit\/RealOutputs\/Alerts": "Alerts",
-    "\/DriverStation": "DriverStation"
-  }},
+  "NTProvider": {
+    "types": {
+      "/AdvantageKit/RealOutputs/AlertGroups/AdvantageKit": "Alerts",
+      "/AdvantageKit/RealOutputs/Alerts": "Alerts",
+      "/DriverStation": "DriverStation"
+    }
+  },
   "NetworkTables": {
-    "Retained Values": {"open": false},
-    "transitory": {"AdvantageKit": {"RealOutputs": {
-      "LoggedRobot": {"open": true},
-      "open": true
-    }}}
+    "Retained Values": {
+      "open": false
+    },
+    "transitory": {
+      "AdvantageKit": {
+        "RealOutputs": {
+          "LoggedRobot": {
+            "open": true
+          },
+          "open": true
+        }
+      }
+    }
   },
-  "Plot": {"Plot \u003c0\u003e": {
-    "plots": [{
-      "axis": [{"autoFit": true}],
-      "backgroundColor": [0.16, 0.17, 0.19, 1],
-      "height": 334,
-      "series": [{
-        "color": [0.25882354, 0.8078432, 0.89019614, 1],
-        "id": "NT:\/AdvantageKit\/RealOutputs\/LoggedRobot\/FullCycleMS"
-      }]
-    }],
-    "window": {"visible": false}
-  }}
+  "Plot": {
+    "Plot <0>": {
+      "plots": [
+        {
+          "axis": [
+            {
+              "autoFit": true
+            }
+          ],
+          "backgroundColor": [
+            0.16,
+            0.17,
+            0.19,
+            1
+          ],
+          "height": 334,
+          "series": [
+            {
+              "color": [
+                0.25882354,
+                0.8078432,
+                0.89019614,
+                1
+              ],
+              "id": "NT:/AdvantageKit/RealOutputs/LoggedRobot/FullCycleMS"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "visible": false
+      }
+    }
+  }
 }

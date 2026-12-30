@@ -7,6 +7,10 @@ import TabItem from '@theme/TabItem';
 
 # Spark Swerve Template {#spark-swerve-template}
 
+:::danger
+The 2027 version of this template project is not yet available. It will be published as soon as the necessary vendor libraries are released.
+:::
+
 AdvantageKit includes two swerve project templates with built-in support for advanced features:
 
 - [High-frequency odometry](/theory/high-frequency-odometry.md)
@@ -19,7 +23,7 @@ AdvantageKit includes two swerve project templates with built-in support for adv
 - Step-by-step setup and tuning instructions with a prebuilt AdvantageScope layout
 - **Deterministic replay** with a **guarantee of accuracy**
 
-By default, the Spark version of the swerve template is configured for robots with **MAXSwerve modules, four NEO Vortex drive motors, four NEO 550 turn motors, four duty cycle absolute encoders, and the Systemcore onboard IMU** (with included implementations for a Pigeon 2, NavX 3, or Canandgyro). See the [TalonFX(S) Swerve Template](talonfx-swerve-template.md) for swerve robots using Talon FX.
+By default, the Spark version of the swerve template is configured for robots with **MAXSwerve modules, four NEO Vortex drive motors, four NEO 550 turn motors, four duty cycle absolute encoders, and the Systemcore onboard IMU** (with included implementations for a Pigeon 2, Pigeon 3, NavX 3, or Canandgyro). See the [TalonFX(S) Swerve Template](talonfx-swerve-template.md) for swerve robots using Talon FX.
 
 :::info
 The AdvantageKit swerve templates are **open-source** and **fully customizable**:
@@ -52,7 +56,7 @@ The swerve project folder includes a predefined AdvantageScope layout with tabs 
 
 8. Update the value of `maxSpeedMetersPerSec` to the theoretical max speed of the robot. This value can be further refined as described in the "Tuning" section below.
 
-9. By default, the project uses the Systemcore onboard IMU (`GyroIOSystemcore`). Verify that the `MountOrientation` in `GyroIOSystemcore.java` matches how the Systemcore is mounted on your robot. **If using an external gyro (Pigeon 2, NavX 3, or Canandgyro), set `gyroCanBus` and `gyroCanId` in `DriveConstants.java` and see the [customization](#customization) section below.**
+9. By default, the project uses the Systemcore onboard IMU (`GyroIOSystemcore`). Verify that the `MountOrientation` in `GyroIOSystemcore.java` matches how the Systemcore is mounted on your robot. **If using an external gyro (Pigeon 2, Pigeon 3, NavX 3, or Canandgyro), set `gyroCanBus` and `gyroCanId` in `DriveConstants.java` and see the [customization](#customization) section below.**
 
 10. For each module, set the values of `...CanBus`, `...DriveCanId`, and `...TurnCanId` to the correct CAN bus and CAN IDs of the drive Spark Flex and turn Spark Max (as configured in the REV Hardware Client).
 
@@ -205,9 +209,9 @@ When switching between motor types, the `driveGearbox` and `turnGearbox` constan
 
 ### Custom Gyro Implementations {#custom-gyro-implementations}
 
-The project defaults to the Systemcore onboard IMU (`GyroIOSystemcore`), and includes ready-to-use implementations for the Pigeon 2 (`GyroIOPigeon2`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
+The project defaults to the Systemcore onboard IMU (`GyroIOSystemcore`), and includes ready-to-use implementations for the Pigeon 2 (`GyroIOPigeon2`), Pigeon 3 (`GyroIOPigeon3`), NavX 3 (`GyroIONavX`), and Boron Canandgyro (`GyroIORedux`). It can also be integrated with any other gyro.
 
-To change the gyro implementation, switch `new GyroIOSystemcore()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOPigeon2()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update `gyroCanBus` and `gyroCanId` in `DriveConstants.java`. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
+To change the gyro implementation, switch `new GyroIOSystemcore()` in the `RobotContainer` constructor to another implementation (such as `new GyroIOPigeon2()`, `new GyroIOPigeon3()`, `new GyroIONavX()`, or `new GyroIORedux()`) and update `gyroCanBus` and `gyroCanId` in `DriveConstants.java`. See the page on [IO interfaces](/features/recording-inputs/io-interfaces) for more details on how hardware abstraction works.
 
 The `SparkOdometryThread` class reads high-frequency gyro data for odometry alongside samples from drive encoders. This class supports both REV signals (`registerSparkSignal`) and generic signals (`registerSignal`). Note that the gyro should be configured to publish signals at the same frequency as odometry. Call `registerSignal` with a `Supplier<OptionalDouble>` (returning `OptionalDouble.empty()` when a sample is unavailable) to create a queue, as shown in `GyroIOSystemcore` and `GyroIONavX`:
 
@@ -218,7 +222,7 @@ Queue<Double> yawPositionQueue =
 ```
 
 :::info
-Reference the full `GyroIOPigeon2`, `GyroIONavX`, or `GyroIORedux` implementations for examples of creating a timestamp queue, handling signal validity, and updating the odometry inputs for a CAN gyro.
+Reference the full `GyroIOPigeon2`, `GyroIOPigeon3`, `GyroIONavX`, or `GyroIORedux` implementations for examples of creating a timestamp queue, handling signal validity, and updating the odometry inputs for a CAN gyro.
 :::
 
 ### Custom Module Implementations {#custom-module-implementations}
@@ -278,7 +282,7 @@ double setpoint = MathUtil.inputModulus(rotation.getRotations(), 0.0, 1.0) * tur
 
 ### Vision Integration {#vision-integration}
 
-The `Drive` subsystem uses WPILib's [`SwerveDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.math/org/wpilib/math/estimator/SwerveDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
+The `Drive` subsystem uses WPILib's [`SwerveDrivePoseEstimator`](https://github.wpilib.org/allwpilib/docs/release/java/wpilib.math/org/wpilib/math/estimator/SwerveDrivePoseEstimator.html) class for odometry updates. The subsystem exposes the `addVisionMeasurement` method to enable vision systems to publish samples.
 
 :::tip
 This project is compatible with AdvantageKit's [vision template project](./vision-template.md), which provides a starting point for implementing a pose estimation algorithm based on Limelight or PhotonVision.
@@ -356,4 +360,4 @@ To switch this template to `LoggedOpModeRobot`:
    - Move any autonomous, characterization, or SysId routines you want to keep into your own `OpMode` classes.
    - Move any teleop button bindings or default commands into one or more `OpMode` classes.
 
-4. Create your `OpMode` classes, as described in the [WPILib docs](https://docs.wpilib.org/en/latest/docs/software/basic-programming/opmodes.html).
+4. Create your `OpMode` classes, as described in the [WPILib docs](https://docs.wpilib.org/en/stable/docs/software/basic-programming/opmodes.html).

@@ -796,6 +796,9 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CANInfo FLATBUFFERS_FINAL_CLASS {
   int8_t padding0__;  int32_t padding1__;
   double utilization_percent_;
   double fps_;
+  int32_t mode_;
+  uint8_t owner_[16];
+  int32_t padding2__;
 
  public:
   static const ::flatbuffers::TypeTable *MiniReflectTypeTable() {
@@ -809,11 +812,15 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CANInfo FLATBUFFERS_FINAL_CLASS {
         padding0__(0),
         padding1__(0),
         utilization_percent_(0),
-        fps_(0) {
+        fps_(0),
+        mode_(0),
+        owner_(),
+        padding2__(0) {
     (void)padding0__;
     (void)padding1__;
+    (void)padding2__;
   }
-  CANInfo(double _max_bandwidth_mbps, bool _is_fd, bool _is_available, bool _is_up, double _utilization_percent, double _fps)
+  CANInfo(double _max_bandwidth_mbps, bool _is_fd, bool _is_available, bool _is_up, double _utilization_percent, double _fps, int32_t _mode)
       : max_bandwidth_mbps_(::flatbuffers::EndianScalar(_max_bandwidth_mbps)),
         is_fd_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_is_fd))),
         is_available_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_is_available))),
@@ -821,9 +828,29 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CANInfo FLATBUFFERS_FINAL_CLASS {
         padding0__(0),
         padding1__(0),
         utilization_percent_(::flatbuffers::EndianScalar(_utilization_percent)),
-        fps_(::flatbuffers::EndianScalar(_fps)) {
+        fps_(::flatbuffers::EndianScalar(_fps)),
+        mode_(::flatbuffers::EndianScalar(_mode)),
+        owner_(),
+        padding2__(0) {
     (void)padding0__;
     (void)padding1__;
+    (void)padding2__;
+  }
+  CANInfo(double _max_bandwidth_mbps, bool _is_fd, bool _is_available, bool _is_up, double _utilization_percent, double _fps, int32_t _mode, ::flatbuffers::span<const uint8_t, 16> _owner)
+      : max_bandwidth_mbps_(::flatbuffers::EndianScalar(_max_bandwidth_mbps)),
+        is_fd_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_is_fd))),
+        is_available_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_is_available))),
+        is_up_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_is_up))),
+        padding0__(0),
+        padding1__(0),
+        utilization_percent_(::flatbuffers::EndianScalar(_utilization_percent)),
+        fps_(::flatbuffers::EndianScalar(_fps)),
+        mode_(::flatbuffers::EndianScalar(_mode)),
+        padding2__(0) {
+    (void)padding0__;
+    (void)padding1__;
+    ::flatbuffers::CastToArray(owner_).CopyFromSpan(_owner);
+    (void)padding2__;
   }
   double max_bandwidth_mbps() const {
     return ::flatbuffers::EndianScalar(max_bandwidth_mbps_);
@@ -861,8 +888,20 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CANInfo FLATBUFFERS_FINAL_CLASS {
   void mutate_fps(double _fps) {
     ::flatbuffers::WriteScalar(&fps_, _fps);
   }
+  int32_t mode() const {
+    return ::flatbuffers::EndianScalar(mode_);
+  }
+  void mutate_mode(int32_t _mode) {
+    ::flatbuffers::WriteScalar(&mode_, _mode);
+  }
+  const ::flatbuffers::Array<uint8_t, 16> *owner() const {
+    return &::flatbuffers::CastToArray(owner_);
+  }
+  ::flatbuffers::Array<uint8_t, 16> *mutable_owner() {
+    return &::flatbuffers::CastToArray(owner_);
+  }
 };
-FLATBUFFERS_STRUCT_END(CANInfo, 32);
+FLATBUFFERS_STRUCT_END(CANInfo, 56);
 
 inline bool operator==(const CANInfo &lhs, const CANInfo &rhs) {
   return
@@ -871,7 +910,9 @@ inline bool operator==(const CANInfo &lhs, const CANInfo &rhs) {
       (lhs.is_available() == rhs.is_available()) &&
       (lhs.is_up() == rhs.is_up()) &&
       (lhs.utilization_percent() == rhs.utilization_percent()) &&
-      (lhs.fps() == rhs.fps());
+      (lhs.fps() == rhs.fps()) &&
+      (lhs.mode() == rhs.mode()) &&
+      (*lhs.owner() == *rhs.owner());
 }
 
 inline bool operator!=(const CANInfo &lhs, const CANInfo &rhs) {
@@ -998,13 +1039,16 @@ inline bool operator!=(const Vector4 &lhs, const Vector4 &rhs) {
 FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
  private:
   double battery_voltage_;
-  uint8_t watchdog_active_;
+  uint8_t system_active_;
   int8_t padding0__;  int16_t padding1__;  int32_t padding2__;
-  int64_t io_frequency_;
-  int64_t io_rx_frequency_;
   int64_t team_number_;
   int64_t epoch_time_;
   uint8_t epoch_time_valid_;
+  uint8_t serial_number_[32];
+  int8_t padding3__;  int16_t padding4__;
+  int32_t runtime_type_;
+  int32_t comms_disable_count_;
+  uint32_t ds_ip_address_;
   uint8_t fault_brownout_;
   uint8_t fault_canbus_down_;
   uint8_t fault_canbus_unavail_;
@@ -1013,7 +1057,10 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
   uint8_t fault_io_;
   uint8_t fault_rsl_;
   uint8_t fault_usb_;
-  int8_t padding3__;  int16_t padding4__;  int32_t padding5__;
+  uint8_t fault_undervoltage_;
+  uint8_t fault_undervoltage_sticky_;
+  uint8_t fault_emmc_;
+  int8_t padding5__;  int32_t padding6__;
   int64_t fault_count_brownout_;
   int64_t fault_count_canbus_down_;
   int64_t fault_count_canbus_unavail_;
@@ -1033,13 +1080,18 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
   uint8_t os_hash_[65];
   uint8_t os_slot_[65];
   uint8_t os_version_[65];
-  int8_t padding6__;  int32_t padding7__;
+  int8_t padding7__;  int32_t padding8__;
   int64_t memory_usage_bytes_;
   int64_t memory_total_bytes_;
   double memory_percent_;
   int64_t storage_usage_bytes_;
   int64_t storage_total_bytes_;
   double storage_percent_;
+  uint8_t emmc_status_[32];
+  int32_t emmc_lifetime_a_;
+  int32_t emmc_lifetime_b_;
+  int32_t emmc_pre_eol_;
+  int32_t padding9__;
   org::littletonrobotics::conduit::schema::Vector3 imu_accel_raw_;
   org::littletonrobotics::conduit::schema::Vector3 imu_gyro_rates_;
   org::littletonrobotics::conduit::schema::Vector3 imu_gyro_euler_flat_;
@@ -1056,15 +1108,19 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
   }
   SystemData()
       : battery_voltage_(0),
-        watchdog_active_(0),
+        system_active_(0),
         padding0__(0),
         padding1__(0),
         padding2__(0),
-        io_frequency_(0),
-        io_rx_frequency_(0),
         team_number_(0),
         epoch_time_(0),
         epoch_time_valid_(0),
+        serial_number_(),
+        padding3__(0),
+        padding4__(0),
+        runtime_type_(0),
+        comms_disable_count_(0),
+        ds_ip_address_(0),
         fault_brownout_(0),
         fault_canbus_down_(0),
         fault_canbus_unavail_(0),
@@ -1073,9 +1129,11 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
         fault_io_(0),
         fault_rsl_(0),
         fault_usb_(0),
-        padding3__(0),
-        padding4__(0),
+        fault_undervoltage_(0),
+        fault_undervoltage_sticky_(0),
+        fault_emmc_(0),
         padding5__(0),
+        padding6__(0),
         fault_count_brownout_(0),
         fault_count_canbus_down_(0),
         fault_count_canbus_unavail_(0),
@@ -1095,14 +1153,19 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
         os_hash_(),
         os_slot_(),
         os_version_(),
-        padding6__(0),
         padding7__(0),
+        padding8__(0),
         memory_usage_bytes_(0),
         memory_total_bytes_(0),
         memory_percent_(0),
         storage_usage_bytes_(0),
         storage_total_bytes_(0),
         storage_percent_(0),
+        emmc_status_(),
+        emmc_lifetime_a_(0),
+        emmc_lifetime_b_(0),
+        emmc_pre_eol_(0),
+        padding9__(0),
         imu_accel_raw_(),
         imu_gyro_rates_(),
         imu_gyro_euler_flat_(),
@@ -1120,18 +1183,24 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
     (void)padding5__;
     (void)padding6__;
     (void)padding7__;
+    (void)padding8__;
+    (void)padding9__;
   }
-  SystemData(double _battery_voltage, bool _watchdog_active, int64_t _io_frequency, int64_t _io_rx_frequency, int64_t _team_number, int64_t _epoch_time, bool _epoch_time_valid, bool _fault_brownout, bool _fault_canbus_down, bool _fault_canbus_unavail, bool _fault_display, bool _fault_imu, bool _fault_io, bool _fault_rsl, bool _fault_usb, int64_t _fault_count_brownout, int64_t _fault_count_canbus_down, int64_t _fault_count_canbus_unavail, int64_t _fault_count_display, int64_t _fault_count_imu, int64_t _fault_count_io, int64_t _fault_count_rsl, int64_t _fault_count_usb, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_ethernet, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_wifi, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_usb_tether, double _cpu_percent, double _cpu_temp, double _current_3v3, int64_t _memory_usage_bytes, int64_t _memory_total_bytes, double _memory_percent, int64_t _storage_usage_bytes, int64_t _storage_total_bytes, double _storage_percent, const org::littletonrobotics::conduit::schema::Vector3 &_imu_accel_raw, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_rates, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_flat, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_landscape, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_portrait, const org::littletonrobotics::conduit::schema::Vector4 &_imu_gyro_quaternion, double _imu_gyro_yaw_flat, double _imu_gyro_yaw_landscape, double _imu_gyro_yaw_portrait)
+  SystemData(double _battery_voltage, bool _system_active, int64_t _team_number, int64_t _epoch_time, bool _epoch_time_valid, int32_t _runtime_type, int32_t _comms_disable_count, uint32_t _ds_ip_address, bool _fault_brownout, bool _fault_canbus_down, bool _fault_canbus_unavail, bool _fault_display, bool _fault_imu, bool _fault_io, bool _fault_rsl, bool _fault_usb, bool _fault_undervoltage, bool _fault_undervoltage_sticky, bool _fault_emmc, int64_t _fault_count_brownout, int64_t _fault_count_canbus_down, int64_t _fault_count_canbus_unavail, int64_t _fault_count_display, int64_t _fault_count_imu, int64_t _fault_count_io, int64_t _fault_count_rsl, int64_t _fault_count_usb, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_ethernet, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_wifi, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_usb_tether, double _cpu_percent, double _cpu_temp, double _current_3v3, int64_t _memory_usage_bytes, int64_t _memory_total_bytes, double _memory_percent, int64_t _storage_usage_bytes, int64_t _storage_total_bytes, double _storage_percent, int32_t _emmc_lifetime_a, int32_t _emmc_lifetime_b, int32_t _emmc_pre_eol, const org::littletonrobotics::conduit::schema::Vector3 &_imu_accel_raw, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_rates, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_flat, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_landscape, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_portrait, const org::littletonrobotics::conduit::schema::Vector4 &_imu_gyro_quaternion, double _imu_gyro_yaw_flat, double _imu_gyro_yaw_landscape, double _imu_gyro_yaw_portrait)
       : battery_voltage_(::flatbuffers::EndianScalar(_battery_voltage)),
-        watchdog_active_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_watchdog_active))),
+        system_active_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_system_active))),
         padding0__(0),
         padding1__(0),
         padding2__(0),
-        io_frequency_(::flatbuffers::EndianScalar(_io_frequency)),
-        io_rx_frequency_(::flatbuffers::EndianScalar(_io_rx_frequency)),
         team_number_(::flatbuffers::EndianScalar(_team_number)),
         epoch_time_(::flatbuffers::EndianScalar(_epoch_time)),
         epoch_time_valid_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_epoch_time_valid))),
+        serial_number_(),
+        padding3__(0),
+        padding4__(0),
+        runtime_type_(::flatbuffers::EndianScalar(_runtime_type)),
+        comms_disable_count_(::flatbuffers::EndianScalar(_comms_disable_count)),
+        ds_ip_address_(::flatbuffers::EndianScalar(_ds_ip_address)),
         fault_brownout_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_brownout))),
         fault_canbus_down_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_canbus_down))),
         fault_canbus_unavail_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_canbus_unavail))),
@@ -1140,9 +1209,11 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
         fault_io_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_io))),
         fault_rsl_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_rsl))),
         fault_usb_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_usb))),
-        padding3__(0),
-        padding4__(0),
+        fault_undervoltage_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_undervoltage))),
+        fault_undervoltage_sticky_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_undervoltage_sticky))),
+        fault_emmc_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_emmc))),
         padding5__(0),
+        padding6__(0),
         fault_count_brownout_(::flatbuffers::EndianScalar(_fault_count_brownout)),
         fault_count_canbus_down_(::flatbuffers::EndianScalar(_fault_count_canbus_down)),
         fault_count_canbus_unavail_(::flatbuffers::EndianScalar(_fault_count_canbus_unavail)),
@@ -1162,14 +1233,19 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
         os_hash_(),
         os_slot_(),
         os_version_(),
-        padding6__(0),
         padding7__(0),
+        padding8__(0),
         memory_usage_bytes_(::flatbuffers::EndianScalar(_memory_usage_bytes)),
         memory_total_bytes_(::flatbuffers::EndianScalar(_memory_total_bytes)),
         memory_percent_(::flatbuffers::EndianScalar(_memory_percent)),
         storage_usage_bytes_(::flatbuffers::EndianScalar(_storage_usage_bytes)),
         storage_total_bytes_(::flatbuffers::EndianScalar(_storage_total_bytes)),
         storage_percent_(::flatbuffers::EndianScalar(_storage_percent)),
+        emmc_status_(),
+        emmc_lifetime_a_(::flatbuffers::EndianScalar(_emmc_lifetime_a)),
+        emmc_lifetime_b_(::flatbuffers::EndianScalar(_emmc_lifetime_b)),
+        emmc_pre_eol_(::flatbuffers::EndianScalar(_emmc_pre_eol)),
+        padding9__(0),
         imu_accel_raw_(_imu_accel_raw),
         imu_gyro_rates_(_imu_gyro_rates),
         imu_gyro_euler_flat_(_imu_gyro_euler_flat),
@@ -1187,18 +1263,23 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
     (void)padding5__;
     (void)padding6__;
     (void)padding7__;
+    (void)padding8__;
+    (void)padding9__;
   }
-  SystemData(double _battery_voltage, bool _watchdog_active, int64_t _io_frequency, int64_t _io_rx_frequency, int64_t _team_number, int64_t _epoch_time, bool _epoch_time_valid, bool _fault_brownout, bool _fault_canbus_down, bool _fault_canbus_unavail, bool _fault_display, bool _fault_imu, bool _fault_io, bool _fault_rsl, bool _fault_usb, int64_t _fault_count_brownout, int64_t _fault_count_canbus_down, int64_t _fault_count_canbus_unavail, int64_t _fault_count_display, int64_t _fault_count_imu, int64_t _fault_count_io, int64_t _fault_count_rsl, int64_t _fault_count_usb, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_ethernet, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_wifi, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_usb_tether, ::flatbuffers::span<const org::littletonrobotics::conduit::schema::NetworkStatus, 5> _network_can, ::flatbuffers::span<const org::littletonrobotics::conduit::schema::CANInfo, 5> _network_can_info, double _cpu_percent, double _cpu_temp, double _current_3v3, ::flatbuffers::span<const uint8_t, 65> _os_hash, ::flatbuffers::span<const uint8_t, 65> _os_slot, ::flatbuffers::span<const uint8_t, 65> _os_version, int64_t _memory_usage_bytes, int64_t _memory_total_bytes, double _memory_percent, int64_t _storage_usage_bytes, int64_t _storage_total_bytes, double _storage_percent, const org::littletonrobotics::conduit::schema::Vector3 &_imu_accel_raw, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_rates, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_flat, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_landscape, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_portrait, const org::littletonrobotics::conduit::schema::Vector4 &_imu_gyro_quaternion, double _imu_gyro_yaw_flat, double _imu_gyro_yaw_landscape, double _imu_gyro_yaw_portrait)
+  SystemData(double _battery_voltage, bool _system_active, int64_t _team_number, int64_t _epoch_time, bool _epoch_time_valid, ::flatbuffers::span<const uint8_t, 32> _serial_number, int32_t _runtime_type, int32_t _comms_disable_count, uint32_t _ds_ip_address, bool _fault_brownout, bool _fault_canbus_down, bool _fault_canbus_unavail, bool _fault_display, bool _fault_imu, bool _fault_io, bool _fault_rsl, bool _fault_usb, bool _fault_undervoltage, bool _fault_undervoltage_sticky, bool _fault_emmc, int64_t _fault_count_brownout, int64_t _fault_count_canbus_down, int64_t _fault_count_canbus_unavail, int64_t _fault_count_display, int64_t _fault_count_imu, int64_t _fault_count_io, int64_t _fault_count_rsl, int64_t _fault_count_usb, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_ethernet, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_wifi, const org::littletonrobotics::conduit::schema::NetworkStatus &_network_usb_tether, ::flatbuffers::span<const org::littletonrobotics::conduit::schema::NetworkStatus, 5> _network_can, ::flatbuffers::span<const org::littletonrobotics::conduit::schema::CANInfo, 5> _network_can_info, double _cpu_percent, double _cpu_temp, double _current_3v3, ::flatbuffers::span<const uint8_t, 65> _os_hash, ::flatbuffers::span<const uint8_t, 65> _os_slot, ::flatbuffers::span<const uint8_t, 65> _os_version, int64_t _memory_usage_bytes, int64_t _memory_total_bytes, double _memory_percent, int64_t _storage_usage_bytes, int64_t _storage_total_bytes, double _storage_percent, ::flatbuffers::span<const uint8_t, 32> _emmc_status, int32_t _emmc_lifetime_a, int32_t _emmc_lifetime_b, int32_t _emmc_pre_eol, const org::littletonrobotics::conduit::schema::Vector3 &_imu_accel_raw, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_rates, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_flat, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_landscape, const org::littletonrobotics::conduit::schema::Vector3 &_imu_gyro_euler_portrait, const org::littletonrobotics::conduit::schema::Vector4 &_imu_gyro_quaternion, double _imu_gyro_yaw_flat, double _imu_gyro_yaw_landscape, double _imu_gyro_yaw_portrait)
       : battery_voltage_(::flatbuffers::EndianScalar(_battery_voltage)),
-        watchdog_active_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_watchdog_active))),
+        system_active_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_system_active))),
         padding0__(0),
         padding1__(0),
         padding2__(0),
-        io_frequency_(::flatbuffers::EndianScalar(_io_frequency)),
-        io_rx_frequency_(::flatbuffers::EndianScalar(_io_rx_frequency)),
         team_number_(::flatbuffers::EndianScalar(_team_number)),
         epoch_time_(::flatbuffers::EndianScalar(_epoch_time)),
         epoch_time_valid_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_epoch_time_valid))),
+        padding3__(0),
+        padding4__(0),
+        runtime_type_(::flatbuffers::EndianScalar(_runtime_type)),
+        comms_disable_count_(::flatbuffers::EndianScalar(_comms_disable_count)),
+        ds_ip_address_(::flatbuffers::EndianScalar(_ds_ip_address)),
         fault_brownout_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_brownout))),
         fault_canbus_down_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_canbus_down))),
         fault_canbus_unavail_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_canbus_unavail))),
@@ -1207,9 +1288,11 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
         fault_io_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_io))),
         fault_rsl_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_rsl))),
         fault_usb_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_usb))),
-        padding3__(0),
-        padding4__(0),
+        fault_undervoltage_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_undervoltage))),
+        fault_undervoltage_sticky_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_undervoltage_sticky))),
+        fault_emmc_(::flatbuffers::EndianScalar(static_cast<uint8_t>(_fault_emmc))),
         padding5__(0),
+        padding6__(0),
         fault_count_brownout_(::flatbuffers::EndianScalar(_fault_count_brownout)),
         fault_count_canbus_down_(::flatbuffers::EndianScalar(_fault_count_canbus_down)),
         fault_count_canbus_unavail_(::flatbuffers::EndianScalar(_fault_count_canbus_unavail)),
@@ -1224,14 +1307,18 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
         cpu_percent_(::flatbuffers::EndianScalar(_cpu_percent)),
         cpu_temp_(::flatbuffers::EndianScalar(_cpu_temp)),
         current_3v3_(::flatbuffers::EndianScalar(_current_3v3)),
-        padding6__(0),
         padding7__(0),
+        padding8__(0),
         memory_usage_bytes_(::flatbuffers::EndianScalar(_memory_usage_bytes)),
         memory_total_bytes_(::flatbuffers::EndianScalar(_memory_total_bytes)),
         memory_percent_(::flatbuffers::EndianScalar(_memory_percent)),
         storage_usage_bytes_(::flatbuffers::EndianScalar(_storage_usage_bytes)),
         storage_total_bytes_(::flatbuffers::EndianScalar(_storage_total_bytes)),
         storage_percent_(::flatbuffers::EndianScalar(_storage_percent)),
+        emmc_lifetime_a_(::flatbuffers::EndianScalar(_emmc_lifetime_a)),
+        emmc_lifetime_b_(::flatbuffers::EndianScalar(_emmc_lifetime_b)),
+        emmc_pre_eol_(::flatbuffers::EndianScalar(_emmc_pre_eol)),
+        padding9__(0),
         imu_accel_raw_(_imu_accel_raw),
         imu_gyro_rates_(_imu_gyro_rates),
         imu_gyro_euler_flat_(_imu_gyro_euler_flat),
@@ -1244,16 +1331,20 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
     (void)padding0__;
     (void)padding1__;
     (void)padding2__;
+    ::flatbuffers::CastToArray(serial_number_).CopyFromSpan(_serial_number);
     (void)padding3__;
     (void)padding4__;
     (void)padding5__;
+    (void)padding6__;
     ::flatbuffers::CastToArray(network_can_).CopyFromSpan(_network_can);
     ::flatbuffers::CastToArray(network_can_info_).CopyFromSpan(_network_can_info);
     ::flatbuffers::CastToArray(os_hash_).CopyFromSpan(_os_hash);
     ::flatbuffers::CastToArray(os_slot_).CopyFromSpan(_os_slot);
     ::flatbuffers::CastToArray(os_version_).CopyFromSpan(_os_version);
-    (void)padding6__;
     (void)padding7__;
+    (void)padding8__;
+    ::flatbuffers::CastToArray(emmc_status_).CopyFromSpan(_emmc_status);
+    (void)padding9__;
   }
   double battery_voltage() const {
     return ::flatbuffers::EndianScalar(battery_voltage_);
@@ -1261,23 +1352,11 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
   void mutate_battery_voltage(double _battery_voltage) {
     ::flatbuffers::WriteScalar(&battery_voltage_, _battery_voltage);
   }
-  bool watchdog_active() const {
-    return ::flatbuffers::EndianScalar(watchdog_active_) != 0;
+  bool system_active() const {
+    return ::flatbuffers::EndianScalar(system_active_) != 0;
   }
-  void mutate_watchdog_active(bool _watchdog_active) {
-    ::flatbuffers::WriteScalar(&watchdog_active_, static_cast<uint8_t>(_watchdog_active));
-  }
-  int64_t io_frequency() const {
-    return ::flatbuffers::EndianScalar(io_frequency_);
-  }
-  void mutate_io_frequency(int64_t _io_frequency) {
-    ::flatbuffers::WriteScalar(&io_frequency_, _io_frequency);
-  }
-  int64_t io_rx_frequency() const {
-    return ::flatbuffers::EndianScalar(io_rx_frequency_);
-  }
-  void mutate_io_rx_frequency(int64_t _io_rx_frequency) {
-    ::flatbuffers::WriteScalar(&io_rx_frequency_, _io_rx_frequency);
+  void mutate_system_active(bool _system_active) {
+    ::flatbuffers::WriteScalar(&system_active_, static_cast<uint8_t>(_system_active));
   }
   int64_t team_number() const {
     return ::flatbuffers::EndianScalar(team_number_);
@@ -1296,6 +1375,30 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
   }
   void mutate_epoch_time_valid(bool _epoch_time_valid) {
     ::flatbuffers::WriteScalar(&epoch_time_valid_, static_cast<uint8_t>(_epoch_time_valid));
+  }
+  const ::flatbuffers::Array<uint8_t, 32> *serial_number() const {
+    return &::flatbuffers::CastToArray(serial_number_);
+  }
+  ::flatbuffers::Array<uint8_t, 32> *mutable_serial_number() {
+    return &::flatbuffers::CastToArray(serial_number_);
+  }
+  int32_t runtime_type() const {
+    return ::flatbuffers::EndianScalar(runtime_type_);
+  }
+  void mutate_runtime_type(int32_t _runtime_type) {
+    ::flatbuffers::WriteScalar(&runtime_type_, _runtime_type);
+  }
+  int32_t comms_disable_count() const {
+    return ::flatbuffers::EndianScalar(comms_disable_count_);
+  }
+  void mutate_comms_disable_count(int32_t _comms_disable_count) {
+    ::flatbuffers::WriteScalar(&comms_disable_count_, _comms_disable_count);
+  }
+  uint32_t ds_ip_address() const {
+    return ::flatbuffers::EndianScalar(ds_ip_address_);
+  }
+  void mutate_ds_ip_address(uint32_t _ds_ip_address) {
+    ::flatbuffers::WriteScalar(&ds_ip_address_, _ds_ip_address);
   }
   bool fault_brownout() const {
     return ::flatbuffers::EndianScalar(fault_brownout_) != 0;
@@ -1344,6 +1447,24 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
   }
   void mutate_fault_usb(bool _fault_usb) {
     ::flatbuffers::WriteScalar(&fault_usb_, static_cast<uint8_t>(_fault_usb));
+  }
+  bool fault_undervoltage() const {
+    return ::flatbuffers::EndianScalar(fault_undervoltage_) != 0;
+  }
+  void mutate_fault_undervoltage(bool _fault_undervoltage) {
+    ::flatbuffers::WriteScalar(&fault_undervoltage_, static_cast<uint8_t>(_fault_undervoltage));
+  }
+  bool fault_undervoltage_sticky() const {
+    return ::flatbuffers::EndianScalar(fault_undervoltage_sticky_) != 0;
+  }
+  void mutate_fault_undervoltage_sticky(bool _fault_undervoltage_sticky) {
+    ::flatbuffers::WriteScalar(&fault_undervoltage_sticky_, static_cast<uint8_t>(_fault_undervoltage_sticky));
+  }
+  bool fault_emmc() const {
+    return ::flatbuffers::EndianScalar(fault_emmc_) != 0;
+  }
+  void mutate_fault_emmc(bool _fault_emmc) {
+    ::flatbuffers::WriteScalar(&fault_emmc_, static_cast<uint8_t>(_fault_emmc));
   }
   int64_t fault_count_brownout() const {
     return ::flatbuffers::EndianScalar(fault_count_brownout_);
@@ -1495,6 +1616,30 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
   void mutate_storage_percent(double _storage_percent) {
     ::flatbuffers::WriteScalar(&storage_percent_, _storage_percent);
   }
+  const ::flatbuffers::Array<uint8_t, 32> *emmc_status() const {
+    return &::flatbuffers::CastToArray(emmc_status_);
+  }
+  ::flatbuffers::Array<uint8_t, 32> *mutable_emmc_status() {
+    return &::flatbuffers::CastToArray(emmc_status_);
+  }
+  int32_t emmc_lifetime_a() const {
+    return ::flatbuffers::EndianScalar(emmc_lifetime_a_);
+  }
+  void mutate_emmc_lifetime_a(int32_t _emmc_lifetime_a) {
+    ::flatbuffers::WriteScalar(&emmc_lifetime_a_, _emmc_lifetime_a);
+  }
+  int32_t emmc_lifetime_b() const {
+    return ::flatbuffers::EndianScalar(emmc_lifetime_b_);
+  }
+  void mutate_emmc_lifetime_b(int32_t _emmc_lifetime_b) {
+    ::flatbuffers::WriteScalar(&emmc_lifetime_b_, _emmc_lifetime_b);
+  }
+  int32_t emmc_pre_eol() const {
+    return ::flatbuffers::EndianScalar(emmc_pre_eol_);
+  }
+  void mutate_emmc_pre_eol(int32_t _emmc_pre_eol) {
+    ::flatbuffers::WriteScalar(&emmc_pre_eol_, _emmc_pre_eol);
+  }
   const org::littletonrobotics::conduit::schema::Vector3 &imu_accel_raw() const {
     return imu_accel_raw_;
   }
@@ -1550,17 +1695,19 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) SystemData FLATBUFFERS_FINAL_CLASS {
     ::flatbuffers::WriteScalar(&imu_gyro_yaw_portrait_, _imu_gyro_yaw_portrait);
   }
 };
-FLATBUFFERS_STRUCT_END(SystemData, 1376);
+FLATBUFFERS_STRUCT_END(SystemData, 1576);
 
 inline bool operator==(const SystemData &lhs, const SystemData &rhs) {
   return
       (lhs.battery_voltage() == rhs.battery_voltage()) &&
-      (lhs.watchdog_active() == rhs.watchdog_active()) &&
-      (lhs.io_frequency() == rhs.io_frequency()) &&
-      (lhs.io_rx_frequency() == rhs.io_rx_frequency()) &&
+      (lhs.system_active() == rhs.system_active()) &&
       (lhs.team_number() == rhs.team_number()) &&
       (lhs.epoch_time() == rhs.epoch_time()) &&
       (lhs.epoch_time_valid() == rhs.epoch_time_valid()) &&
+      (*lhs.serial_number() == *rhs.serial_number()) &&
+      (lhs.runtime_type() == rhs.runtime_type()) &&
+      (lhs.comms_disable_count() == rhs.comms_disable_count()) &&
+      (lhs.ds_ip_address() == rhs.ds_ip_address()) &&
       (lhs.fault_brownout() == rhs.fault_brownout()) &&
       (lhs.fault_canbus_down() == rhs.fault_canbus_down()) &&
       (lhs.fault_canbus_unavail() == rhs.fault_canbus_unavail()) &&
@@ -1569,6 +1716,9 @@ inline bool operator==(const SystemData &lhs, const SystemData &rhs) {
       (lhs.fault_io() == rhs.fault_io()) &&
       (lhs.fault_rsl() == rhs.fault_rsl()) &&
       (lhs.fault_usb() == rhs.fault_usb()) &&
+      (lhs.fault_undervoltage() == rhs.fault_undervoltage()) &&
+      (lhs.fault_undervoltage_sticky() == rhs.fault_undervoltage_sticky()) &&
+      (lhs.fault_emmc() == rhs.fault_emmc()) &&
       (lhs.fault_count_brownout() == rhs.fault_count_brownout()) &&
       (lhs.fault_count_canbus_down() == rhs.fault_count_canbus_down()) &&
       (lhs.fault_count_canbus_unavail() == rhs.fault_count_canbus_unavail()) &&
@@ -1594,6 +1744,10 @@ inline bool operator==(const SystemData &lhs, const SystemData &rhs) {
       (lhs.storage_usage_bytes() == rhs.storage_usage_bytes()) &&
       (lhs.storage_total_bytes() == rhs.storage_total_bytes()) &&
       (lhs.storage_percent() == rhs.storage_percent()) &&
+      (*lhs.emmc_status() == *rhs.emmc_status()) &&
+      (lhs.emmc_lifetime_a() == rhs.emmc_lifetime_a()) &&
+      (lhs.emmc_lifetime_b() == rhs.emmc_lifetime_b()) &&
+      (lhs.emmc_pre_eol() == rhs.emmc_pre_eol()) &&
       (lhs.imu_accel_raw() == rhs.imu_accel_raw()) &&
       (lhs.imu_gyro_rates() == rhs.imu_gyro_rates()) &&
       (lhs.imu_gyro_euler_flat() == rhs.imu_gyro_euler_flat()) &&
@@ -1685,7 +1839,7 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(8) CoreInputs FLATBUFFERS_FINAL_CLASS {
     ::flatbuffers::WriteScalar(&alerts_buffer_size_, _alerts_buffer_size);
   }
 };
-FLATBUFFERS_STRUCT_END(CoreInputs, 4360);
+FLATBUFFERS_STRUCT_END(CoreInputs, 4560);
 
 inline bool operator==(const CoreInputs &lhs, const CoreInputs &rhs) {
   return
@@ -1902,19 +2056,24 @@ inline const ::flatbuffers::TypeTable *CANInfoTypeTable() {
     { ::flatbuffers::ET_BOOL, 0, -1 },
     { ::flatbuffers::ET_BOOL, 0, -1 },
     { ::flatbuffers::ET_DOUBLE, 0, -1 },
-    { ::flatbuffers::ET_DOUBLE, 0, -1 }
+    { ::flatbuffers::ET_DOUBLE, 0, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 },
+    { ::flatbuffers::ET_UCHAR, 1, -1 }
   };
-  static const int64_t values[] = { 0, 8, 9, 10, 16, 24, 32 };
+  static const int16_t array_sizes[] = { 16,  };
+  static const int64_t values[] = { 0, 8, 9, 10, 16, 24, 32, 36, 56 };
   static const char * const names[] = {
     "max_bandwidth_mbps",
     "is_fd",
     "is_available",
     "is_up",
     "utilization_percent",
-    "fps"
+    "fps",
+    "mode",
+    "owner"
   };
   static const ::flatbuffers::TypeTable tt = {
-    ::flatbuffers::ST_STRUCT, 6, type_codes, nullptr, nullptr, values, names
+    ::flatbuffers::ST_STRUCT, 8, type_codes, nullptr, array_sizes, values, names
   };
   return &tt;
 }
@@ -1963,8 +2122,13 @@ inline const ::flatbuffers::TypeTable *SystemDataTypeTable() {
     { ::flatbuffers::ET_BOOL, 0, -1 },
     { ::flatbuffers::ET_LONG, 0, -1 },
     { ::flatbuffers::ET_LONG, 0, -1 },
-    { ::flatbuffers::ET_LONG, 0, -1 },
-    { ::flatbuffers::ET_LONG, 0, -1 },
+    { ::flatbuffers::ET_BOOL, 0, -1 },
+    { ::flatbuffers::ET_UCHAR, 1, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 },
+    { ::flatbuffers::ET_UINT, 0, -1 },
+    { ::flatbuffers::ET_BOOL, 0, -1 },
+    { ::flatbuffers::ET_BOOL, 0, -1 },
     { ::flatbuffers::ET_BOOL, 0, -1 },
     { ::flatbuffers::ET_BOOL, 0, -1 },
     { ::flatbuffers::ET_BOOL, 0, -1 },
@@ -1999,6 +2163,10 @@ inline const ::flatbuffers::TypeTable *SystemDataTypeTable() {
     { ::flatbuffers::ET_LONG, 0, -1 },
     { ::flatbuffers::ET_LONG, 0, -1 },
     { ::flatbuffers::ET_DOUBLE, 0, -1 },
+    { ::flatbuffers::ET_UCHAR, 1, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 },
+    { ::flatbuffers::ET_INT, 0, -1 },
     { ::flatbuffers::ET_SEQUENCE, 0, 2 },
     { ::flatbuffers::ET_SEQUENCE, 0, 2 },
     { ::flatbuffers::ET_SEQUENCE, 0, 2 },
@@ -2015,16 +2183,18 @@ inline const ::flatbuffers::TypeTable *SystemDataTypeTable() {
     org::littletonrobotics::conduit::schema::Vector3TypeTable,
     org::littletonrobotics::conduit::schema::Vector4TypeTable
   };
-  static const int16_t array_sizes[] = { 5, 5, 65, 65, 65,  };
-  static const int64_t values[] = { 0, 8, 16, 24, 32, 40, 48, 49, 50, 51, 52, 53, 54, 55, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 208, 288, 368, 768, 928, 936, 944, 952, 1017, 1082, 1152, 1160, 1168, 1176, 1184, 1192, 1200, 1224, 1248, 1272, 1296, 1320, 1352, 1360, 1368, 1376 };
+  static const int16_t array_sizes[] = { 32, 5, 5, 65, 65, 65, 32,  };
+  static const int64_t values[] = { 0, 8, 16, 24, 32, 33, 68, 72, 76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 96, 104, 112, 120, 128, 136, 144, 152, 160, 240, 320, 400, 800, 1080, 1088, 1096, 1104, 1169, 1234, 1304, 1312, 1320, 1328, 1336, 1344, 1352, 1384, 1388, 1392, 1400, 1424, 1448, 1472, 1496, 1520, 1552, 1560, 1568, 1576 };
   static const char * const names[] = {
     "battery_voltage",
-    "watchdog_active",
-    "io_frequency",
-    "io_rx_frequency",
+    "system_active",
     "team_number",
     "epoch_time",
     "epoch_time_valid",
+    "serial_number",
+    "runtime_type",
+    "comms_disable_count",
+    "ds_ip_address",
     "fault_brownout",
     "fault_canbus_down",
     "fault_canbus_unavail",
@@ -2033,6 +2203,9 @@ inline const ::flatbuffers::TypeTable *SystemDataTypeTable() {
     "fault_io",
     "fault_rsl",
     "fault_usb",
+    "fault_undervoltage",
+    "fault_undervoltage_sticky",
+    "fault_emmc",
     "fault_count_brownout",
     "fault_count_canbus_down",
     "fault_count_canbus_unavail",
@@ -2058,6 +2231,10 @@ inline const ::flatbuffers::TypeTable *SystemDataTypeTable() {
     "storage_usage_bytes",
     "storage_total_bytes",
     "storage_percent",
+    "emmc_status",
+    "emmc_lifetime_a",
+    "emmc_lifetime_b",
+    "emmc_pre_eol",
     "imu_accel_raw",
     "imu_gyro_rates",
     "imu_gyro_euler_flat",
@@ -2069,7 +2246,7 @@ inline const ::flatbuffers::TypeTable *SystemDataTypeTable() {
     "imu_gyro_yaw_portrait"
   };
   static const ::flatbuffers::TypeTable tt = {
-    ::flatbuffers::ST_STRUCT, 49, type_codes, type_refs, array_sizes, values, names
+    ::flatbuffers::ST_STRUCT, 58, type_codes, type_refs, array_sizes, values, names
   };
   return &tt;
 }
@@ -2089,7 +2266,7 @@ inline const ::flatbuffers::TypeTable *CoreInputsTypeTable() {
     org::littletonrobotics::conduit::schema::PDPDataTypeTable,
     org::littletonrobotics::conduit::schema::SystemDataTypeTable
   };
-  static const int64_t values[] = { 0, 8, 2712, 2968, 4344, 4352, 4356, 4360 };
+  static const int64_t values[] = { 0, 8, 2712, 2968, 4544, 4552, 4556, 4560 };
   static const char * const names[] = {
     "timestamp",
     "ds",

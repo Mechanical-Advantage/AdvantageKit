@@ -18,6 +18,7 @@ import org.littletonrobotics.conduit.schema.NetworkStatus;
 import org.littletonrobotics.conduit.schema.PDPData;
 import org.littletonrobotics.conduit.schema.SystemData;
 import org.littletonrobotics.conduit.schema.Vector3;
+import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.math.geometry.Quaternion;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
@@ -33,6 +34,9 @@ public class ConduitApi {
   private static final byte[] osHashBytes = new byte[65];
   private static final byte[] osSlotBytes = new byte[65];
   private static final byte[] osVersionBytes = new byte[65];
+  private static final byte[] serialNumberBytes = new byte[32];
+  private static final byte[] canOwnerBytes = new byte[16];
+  private static final byte[] emmcStatusBytes = new byte[32];
 
   private static ConduitApi instance = null;
 
@@ -206,8 +210,8 @@ public class ConduitApi {
     return joysticks[joystickId].touchpads(touchpadId).fingers(fingerId).y();
   }
 
-  public void configurePowerDistribution(int busID, int moduleID, int type) {
-    ConduitJni.configurePowerDistribution(busID, moduleID, type);
+  public void configurePowerDistribution(PowerDistribution powerDistribution) {
+    ConduitJni.configurePowerDistribution(powerDistribution);
   }
 
   public int getPDPChannelCount() {
@@ -262,16 +266,8 @@ public class ConduitApi {
     return sys.batteryVoltage();
   }
 
-  public boolean getWatchdogActive() {
-    return sys.watchdogActive();
-  }
-
-  public long getIOFrequency() {
-    return sys.ioFrequency();
-  }
-
-  public long getIORXFrequency() {
-    return sys.ioRxFrequency();
+  public boolean getSystemActive() {
+    return sys.systemActive();
   }
 
   public long getTeamNumber() {
@@ -284,6 +280,37 @@ public class ConduitApi {
 
   public boolean getEpochTimeValid() {
     return sys.epochTimeValid();
+  }
+
+  public String getSerialNumber() {
+    int i;
+    for (i = 0; i < serialNumberBytes.length; i++) {
+      serialNumberBytes[i] = (byte) sys.serialNumber(i);
+      if (serialNumberBytes[i] == 0) break;
+    }
+    return new String(serialNumberBytes, 0, i, utf8Charset);
+  }
+
+  public int getRuntimeType() {
+    return sys.runtimeType();
+  }
+
+  public int getCommsDisableCount() {
+    return sys.commsDisableCount();
+  }
+
+  public String getDriverStationIP() {
+    long ip = sys.dsIpAddress();
+    if (ip == 0) {
+      return "";
+    }
+    return ((ip >> 24) & 0xFF)
+        + "."
+        + ((ip >> 16) & 0xFF)
+        + "."
+        + ((ip >> 8) & 0xFF)
+        + "."
+        + (ip & 0xFF);
   }
 
   public boolean getFaultBrownout() {
@@ -316,6 +343,18 @@ public class ConduitApi {
 
   public boolean getFaultUSB() {
     return sys.faultUsb();
+  }
+
+  public boolean getFaultUndervoltage() {
+    return sys.faultUndervoltage();
+  }
+
+  public boolean getFaultUndervoltageSticky() {
+    return sys.faultUndervoltageSticky();
+  }
+
+  public boolean getFaultEMMC() {
+    return sys.faultEmmc();
   }
 
   public long getFaultCountBrownout() {
@@ -368,6 +407,16 @@ public class ConduitApi {
 
   public CANInfo getNetworkCANInfo(int bus) {
     return sys.networkCanInfo(bus);
+  }
+
+  public String getNetworkCANOwner(int bus) {
+    CANInfo info = sys.networkCanInfo(bus);
+    int i;
+    for (i = 0; i < canOwnerBytes.length; i++) {
+      canOwnerBytes[i] = (byte) info.owner(i);
+      if (canOwnerBytes[i] == 0) break;
+    }
+    return new String(canOwnerBytes, 0, i, utf8Charset);
   }
 
   public double getCPUPercent() {
@@ -431,6 +480,27 @@ public class ConduitApi {
 
   public double getStoragePercent() {
     return sys.storagePercent();
+  }
+
+  public String getEMMCStatus() {
+    int i;
+    for (i = 0; i < emmcStatusBytes.length; i++) {
+      emmcStatusBytes[i] = (byte) sys.emmcStatus(i);
+      if (emmcStatusBytes[i] == 0) break;
+    }
+    return new String(emmcStatusBytes, 0, i, utf8Charset);
+  }
+
+  public int getEMMCLifetimeA() {
+    return sys.emmcLifetimeA();
+  }
+
+  public int getEMMCLifetimeB() {
+    return sys.emmcLifetimeB();
+  }
+
+  public int getEMMCPreEOL() {
+    return sys.emmcPreEol();
   }
 
   public Vector3 getIMUAccelRaw() {
