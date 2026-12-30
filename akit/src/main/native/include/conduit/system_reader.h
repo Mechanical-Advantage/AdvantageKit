@@ -30,7 +30,9 @@ private:
 
 	void update_network_status(
 			org::littletonrobotics::conduit::schema::NetworkStatus &status,
-			std::vector<double> values);
+			const std::vector<double> &values);
+
+	bool has_system_server_ = false;
 
 	wpi::nt::IntegerSubscriber ds_ip_sub;
 

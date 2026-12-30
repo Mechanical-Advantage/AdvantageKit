@@ -29,8 +29,14 @@
 using namespace std::chrono_literals;
 
 void SystemReader::start() {
-	const auto inst = wpi::nt::NetworkTableInstance {
-			HAL_GetSystemServerHandle() };
+	const auto system_server_handle = HAL_GetSystemServerHandle();
+	if (system_server_handle == 0) {
+		has_system_server_ = false;
+		return;
+	}
+	has_system_server_ = true;
+
+	const auto inst = wpi::nt::NetworkTableInstance { system_server_handle };
 	const auto sys_table = inst.GetTable("sys");
 	const auto diagnostics_table = inst.GetTable("diagnostics");
 	const auto canbus_table = inst.GetTable("canbus");
@@ -108,7 +114,10 @@ void SystemReader::start() {
 
 void SystemReader::update_network_status(
 		org::littletonrobotics::conduit::schema::NetworkStatus &status,
-		std::vector<double> values) {
+		const std::vector<double> &values) {
+	if (values.size() < 10) {
+		return;
+	}
 	status.mutable_rx().mutate_bytes(values[0]);
 	status.mutable_tx().mutate_bytes(values[1]);
 	status.mutable_rx().mutate_packets(values[2]);
@@ -145,134 +154,146 @@ void SystemReader::read(schema::SystemData *system_buf) {
 
 	system_buf->mutate_runtime_type(static_cast<int32_t>(HAL_GetRuntimeType()));
 	system_buf->mutate_comms_disable_count(HAL_GetCommsDisableCount(&status));
-	system_buf->mutate_ds_ip_address(static_cast<uint32_t>(ds_ip_sub.Get()));
-
-	const auto faults_data = faults_data_sub.Get();
 	system_buf->mutate_fault_brownout(HAL_GetBrownedOut(&status));
-	system_buf->mutate_fault_canbus_down(fault_canbus_down_sub.Get() != 0);
-	system_buf->mutate_fault_canbus_unavail(
-			fault_canbus_unavail_sub.Get() != 0);
-	system_buf->mutate_fault_display(faults_data.display);
-	system_buf->mutate_fault_imu(faults_data.imu);
-	system_buf->mutate_fault_io(faults_data.io);
-	system_buf->mutate_fault_rsl(faults_data.rsl);
-	system_buf->mutate_fault_usb(faults_data.usb);
-	system_buf->mutate_fault_undervoltage(fault_undervoltage_sub.Get() != 0);
-	system_buf->mutate_fault_undervoltage_sticky(
-			fault_undervoltage_sticky_sub.Get() != 0);
-	system_buf->mutate_fault_emmc(fault_emmc_sub.Get() != 0);
-
 	system_buf->mutate_fault_count_brownout(HAL_GetBrownoutCount(&status));
-	system_buf->mutate_fault_count_canbus_down(
-			fault_count_canbus_down_sub.Get());
-	system_buf->mutate_fault_count_canbus_unavail(
-			fault_count_canbus_unavail_sub.Get());
-	system_buf->mutate_fault_count_display(faults_data.displayCount);
-	system_buf->mutate_fault_count_imu(faults_data.imuCount);
-	system_buf->mutate_fault_count_io(faults_data.ioCount);
-	system_buf->mutate_fault_count_rsl(faults_data.rslCount);
-	system_buf->mutate_fault_count_usb(faults_data.usbCount);
 
-	update_network_status(system_buf->mutable_network_ethernet(),
-			network_ethernet_sub.Get());
-	update_network_status(system_buf->mutable_network_wifi(),
-			network_wifi_sub.Get());
-	auto usb0_status = network_usb0_sub.Get();
-	auto usb1_status = network_usb1_sub.Get();
-	auto usb_status = std::vector<double>(10, 0.0);
-	for (size_t i = 0; i < std::min(usb0_status.size(), usb1_status.size());
-			i++) {
-		usb_status[i] = usb0_status[i] + usb1_status[i];
-	}
-	update_network_status(system_buf->mutable_network_usb_tether(), usb_status);
-	for (int i = 0; i < NUM_CAN_BUSES; i++) {
-		update_network_status(system_buf->mutable_network_can()->data()[i],
-				network_can_subs[i].Get());
-	}
-	auto can_info = network_can_info_sub.Get();
-	auto can_util = network_can_util_sub.Get();
-	auto can_fps = network_can_fps_sub.Get();
 	for (size_t i = 0; i < NUM_CAN_BUSES; i++) {
 		auto &can_info_buf = system_buf->mutable_network_can_info()->data()[i];
-		if (i < can_info.size()) {
-			const auto &entry = can_info[i];
-			can_info_buf.mutate_max_bandwidth_mbps(
-					entry.fd ? entry.dataMbps : entry.nominalMbps);
-			can_info_buf.mutate_is_fd(entry.fd);
-			can_info_buf.mutate_is_available(entry.avail);
-			can_info_buf.mutate_is_up(entry.up);
-		} else {
-			can_info_buf.mutate_max_bandwidth_mbps(0.0);
-			can_info_buf.mutate_is_fd(false);
-			can_info_buf.mutate_is_available(false);
-			can_info_buf.mutate_is_up(false);
-		}
-		if (i < can_util.size()) {
-			can_info_buf.mutate_utilization_percent(can_util[i]);
-		} else {
-			can_info_buf.mutate_utilization_percent(0.0);
-		}
-		if (i < can_fps.size()) {
-			can_info_buf.mutate_fps(can_fps[i]);
-		} else {
-			can_info_buf.mutate_fps(0.0);
-		}
 		can_info_buf.mutate_mode(
 				static_cast<int32_t>(HAL_CAN_GetBusMode(static_cast<int32_t>(i),
 						&status)));
-		auto can_owner = network_can_owner_subs[i].Get();
-		std::memset(can_info_buf.mutable_owner()->Data(), 0,
-				can_info_buf.owner()->size());
-		std::memcpy(can_info_buf.mutable_owner()->Data(), can_owner.data(),
-				std::min < size_t
-						> (can_info_buf.owner()->size() - 1, can_owner.size()));
 	}
 
 	system_buf->mutate_cpu_percent(HAL_GetCPUUtilization(&status));
 	system_buf->mutate_cpu_temp(HAL_GetCPUTemp(&status));
 	system_buf->mutate_current_3v3(HAL_GetUserCurrent3V3(&status));
 
-	auto os_hash = os_hash_sub.Get();
-	std::memset(system_buf->mutable_os_hash()->Data(), 0,
-			system_buf->os_hash()->size());
-	std::memcpy(system_buf->mutable_os_hash()->Data(), os_hash.data(),
-			std::min < size_t
-					> (system_buf->os_hash()->size() - 1, os_hash.size()));
+	if (has_system_server_) {
+		system_buf->mutate_ds_ip_address(
+				static_cast<uint32_t>(ds_ip_sub.Get()));
 
-	auto os_slot = os_slot_sub.Get();
-	std::memset(system_buf->mutable_os_slot()->Data(), 0,
-			system_buf->os_slot()->size());
-	std::memcpy(system_buf->mutable_os_slot()->Data(), os_slot.data(),
-			std::min < size_t
-					> (system_buf->os_slot()->size() - 1, os_slot.size()));
+		const auto faults_data = faults_data_sub.Get();
+		system_buf->mutate_fault_canbus_down(fault_canbus_down_sub.Get() != 0);
+		system_buf->mutate_fault_canbus_unavail(
+				fault_canbus_unavail_sub.Get() != 0);
+		system_buf->mutate_fault_display(faults_data.display);
+		system_buf->mutate_fault_imu(faults_data.imu);
+		system_buf->mutate_fault_io(faults_data.io);
+		system_buf->mutate_fault_rsl(faults_data.rsl);
+		system_buf->mutate_fault_usb(faults_data.usb);
+		system_buf->mutate_fault_undervoltage(
+				fault_undervoltage_sub.Get() != 0);
+		system_buf->mutate_fault_undervoltage_sticky(
+				fault_undervoltage_sticky_sub.Get() != 0);
+		system_buf->mutate_fault_emmc(fault_emmc_sub.Get() != 0);
 
-	auto os_version = os_version_sub.Get();
-	std::memset(system_buf->mutable_os_version()->Data(), 0,
-			system_buf->os_version()->size());
-	std::memcpy(system_buf->mutable_os_version()->Data(), os_version.data(),
-			std::min < size_t
-					> (system_buf->os_version()->size() - 1, os_version.size()));
+		system_buf->mutate_fault_count_canbus_down(
+				fault_count_canbus_down_sub.Get());
+		system_buf->mutate_fault_count_canbus_unavail(
+				fault_count_canbus_unavail_sub.Get());
+		system_buf->mutate_fault_count_display(faults_data.displayCount);
+		system_buf->mutate_fault_count_imu(faults_data.imuCount);
+		system_buf->mutate_fault_count_io(faults_data.ioCount);
+		system_buf->mutate_fault_count_rsl(faults_data.rslCount);
+		system_buf->mutate_fault_count_usb(faults_data.usbCount);
 
-	system_buf->mutate_memory_usage_bytes(memory_usage_bytes_sub.Get());
-	system_buf->mutate_memory_total_bytes(memory_total_bytes_sub.Get());
-	system_buf->mutate_memory_percent(memory_percent_sub.Get());
+		update_network_status(system_buf->mutable_network_ethernet(),
+				network_ethernet_sub.Get());
+		update_network_status(system_buf->mutable_network_wifi(),
+				network_wifi_sub.Get());
+		auto usb0_status = network_usb0_sub.Get();
+		auto usb1_status = network_usb1_sub.Get();
+		auto usb_status = std::vector<double>(10, 0.0);
+		for (size_t i = 0; i < std::min(usb0_status.size(), usb1_status.size());
+				i++) {
+			usb_status[i] = usb0_status[i] + usb1_status[i];
+		}
+		update_network_status(system_buf->mutable_network_usb_tether(),
+				usb_status);
+		for (int i = 0; i < NUM_CAN_BUSES; i++) {
+			update_network_status(system_buf->mutable_network_can()->data()[i],
+					network_can_subs[i].Get());
+		}
+		auto can_info = network_can_info_sub.Get();
+		auto can_util = network_can_util_sub.Get();
+		auto can_fps = network_can_fps_sub.Get();
+		for (size_t i = 0; i < NUM_CAN_BUSES; i++) {
+			auto &can_info_buf =
+					system_buf->mutable_network_can_info()->data()[i];
+			if (i < can_info.size()) {
+				const auto &entry = can_info[i];
+				can_info_buf.mutate_max_bandwidth_mbps(
+						entry.fd ? entry.dataMbps : entry.nominalMbps);
+				can_info_buf.mutate_is_fd(entry.fd);
+				can_info_buf.mutate_is_available(entry.avail);
+				can_info_buf.mutate_is_up(entry.up);
+			} else {
+				can_info_buf.mutate_max_bandwidth_mbps(0.0);
+				can_info_buf.mutate_is_fd(false);
+				can_info_buf.mutate_is_available(false);
+				can_info_buf.mutate_is_up(false);
+			}
+			if (i < can_util.size()) {
+				can_info_buf.mutate_utilization_percent(can_util[i]);
+			} else {
+				can_info_buf.mutate_utilization_percent(0.0);
+			}
+			if (i < can_fps.size()) {
+				can_info_buf.mutate_fps(can_fps[i]);
+			} else {
+				can_info_buf.mutate_fps(0.0);
+			}
+			auto can_owner = network_can_owner_subs[i].Get();
+			std::memset(can_info_buf.mutable_owner()->Data(), 0,
+					can_info_buf.owner()->size());
+			std::memcpy(can_info_buf.mutable_owner()->Data(), can_owner.data(),
+					std::min < size_t
+							> (can_info_buf.owner()->size() - 1, can_owner.size()));
+		}
 
-	system_buf->mutate_storage_usage_bytes(storage_usage_bytes_sub.Get());
-	system_buf->mutate_storage_total_bytes(storage_total_bytes_sub.Get());
-	system_buf->mutate_storage_percent(storage_percent_sub.Get());
+		auto os_hash = os_hash_sub.Get();
+		std::memset(system_buf->mutable_os_hash()->Data(), 0,
+				system_buf->os_hash()->size());
+		std::memcpy(system_buf->mutable_os_hash()->Data(), os_hash.data(),
+				std::min < size_t
+						> (system_buf->os_hash()->size() - 1, os_hash.size()));
 
-	auto emmc_status = emmc_status_sub.Get();
-	std::memset(system_buf->mutable_emmc_status()->Data(), 0,
-			system_buf->emmc_status()->size());
-	std::memcpy(system_buf->mutable_emmc_status()->Data(), emmc_status.data(),
-			std::min < size_t
-					> (system_buf->emmc_status()->size() - 1, emmc_status.size()));
-	system_buf->mutate_emmc_lifetime_a(
-			static_cast<int32_t>(emmc_lifetime_a_sub.Get()));
-	system_buf->mutate_emmc_lifetime_b(
-			static_cast<int32_t>(emmc_lifetime_b_sub.Get()));
-	system_buf->mutate_emmc_pre_eol(
-			static_cast<int32_t>(emmc_pre_eol_sub.Get()));
+		auto os_slot = os_slot_sub.Get();
+		std::memset(system_buf->mutable_os_slot()->Data(), 0,
+				system_buf->os_slot()->size());
+		std::memcpy(system_buf->mutable_os_slot()->Data(), os_slot.data(),
+				std::min < size_t
+						> (system_buf->os_slot()->size() - 1, os_slot.size()));
+
+		auto os_version = os_version_sub.Get();
+		std::memset(system_buf->mutable_os_version()->Data(), 0,
+				system_buf->os_version()->size());
+		std::memcpy(system_buf->mutable_os_version()->Data(), os_version.data(),
+				std::min < size_t
+						> (system_buf->os_version()->size() - 1, os_version.size()));
+
+		system_buf->mutate_memory_usage_bytes(memory_usage_bytes_sub.Get());
+		system_buf->mutate_memory_total_bytes(memory_total_bytes_sub.Get());
+		system_buf->mutate_memory_percent(memory_percent_sub.Get());
+
+		system_buf->mutate_storage_usage_bytes(storage_usage_bytes_sub.Get());
+		system_buf->mutate_storage_total_bytes(storage_total_bytes_sub.Get());
+		system_buf->mutate_storage_percent(storage_percent_sub.Get());
+
+		auto emmc_status = emmc_status_sub.Get();
+		std::memset(system_buf->mutable_emmc_status()->Data(), 0,
+				system_buf->emmc_status()->size());
+		std::memcpy(system_buf->mutable_emmc_status()->Data(),
+				emmc_status.data(),
+				std::min < size_t
+						> (system_buf->emmc_status()->size() - 1, emmc_status.size()));
+		system_buf->mutate_emmc_lifetime_a(
+				static_cast<int32_t>(emmc_lifetime_a_sub.Get()));
+		system_buf->mutate_emmc_lifetime_b(
+				static_cast<int32_t>(emmc_lifetime_b_sub.Get()));
+		system_buf->mutate_emmc_pre_eol(
+				static_cast<int32_t>(emmc_pre_eol_sub.Get()));
+	}
 
 	HAL_Acceleration3d accel;
 	HAL_GetIMUAcceleration(&accel, &status);
