@@ -36,6 +36,11 @@ model {
             } else if (it.targetPlatform.operatingSystem.linux) {
                 it.cppCompiler.args "-Wno-maybe-uninitialized"
             }
+            if (it.targetPlatform.name == nativeUtils.wpi.platforms.systemcore) {
+                if (it instanceof SharedLibraryBinarySpec || it instanceof NativeExecutableBinarySpec) {
+                    it.linker.args "-lsystemd"
+                }
+            }
         }
     }
 }

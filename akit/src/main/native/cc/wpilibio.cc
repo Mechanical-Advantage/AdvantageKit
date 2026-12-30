@@ -17,6 +17,7 @@
 #include <iostream>
 
 #include "conduit/alert_reader.h"
+#include "conduit/console_reader.h"
 #include "conduit/ds_reader.h"
 #include "conduit/pdp_reader.h"
 #include "conduit/system_reader.h"
@@ -43,6 +44,11 @@ SystemReader sys_reader;
 AlertReader& get_alert_reader() {
 	static auto *alert_reader = new AlertReader();
 	return *alert_reader;
+}
+
+ConsoleReader& get_console_reader() {
+	static auto *console_reader = new ConsoleReader();
+	return *console_reader;
 }
 
 void start() {
@@ -74,6 +80,26 @@ void* get_alert_buffer() {
 
 size_t get_alert_buffer_capacity() {
 	return get_alert_reader().get_buffer_capacity();
+}
+
+bool start_console_capture() {
+	return get_console_reader().start();
+}
+
+void stop_console_capture() {
+	get_console_reader().stop();
+}
+
+int64_t capture_console() {
+	return get_console_reader().capture();
+}
+
+void* get_console_buffer() {
+	return get_console_reader().get_buffer();
+}
+
+size_t get_console_buffer_capacity() {
+	return get_console_reader().get_buffer_capacity();
 }
 
 void configurePDP(JNIEnv *env, jobject powerDistribution) {

@@ -32,6 +32,13 @@ void capture_data();
 void* get_alert_buffer();
 size_t get_alert_buffer_capacity();
 
+// Console capture via libsystemd sd-journal
+bool start_console_capture();
+void stop_console_capture();
+int64_t capture_console();
+void* get_console_buffer();
+size_t get_console_buffer_capacity();
+
 void configurePDP(JNIEnv *env, jobject powerDistribution);
 
 }  // namespace wpilibio

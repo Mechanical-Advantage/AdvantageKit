@@ -46,3 +46,33 @@ Java_org_littletonrobotics_conduit_ConduitJni_configurePowerDistribution(
 		JNIEnv* env, jclass clazz, jobject powerDistribution) {
 	akit::conduit::wpilibio::configurePDP(env, powerDistribution);
 }
+
+JNIEXPORT jboolean JNICALL
+Java_org_littletonrobotics_conduit_ConduitJni_startConsoleCapture(
+		JNIEnv* env, jclass clazz) {
+	return akit::conduit::wpilibio::start_console_capture() ? JNI_TRUE
+	: JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL
+Java_org_littletonrobotics_conduit_ConduitJni_stopConsoleCapture(
+		JNIEnv* env, jclass clazz) {
+	akit::conduit::wpilibio::stop_console_capture();
+}
+
+JNIEXPORT jlong JNICALL
+Java_org_littletonrobotics_conduit_ConduitJni_captureConsole(
+		JNIEnv* env, jclass clazz) {
+	return static_cast<jlong>(akit::conduit::wpilibio::capture_console());
+}
+
+JNIEXPORT jobject JNICALL
+Java_org_littletonrobotics_conduit_ConduitJni_getConsoleBuffer(
+		JNIEnv* env, jclass clazz) {
+	void* buf = akit::conduit::wpilibio::get_console_buffer();
+	size_t cap = akit::conduit::wpilibio::get_console_buffer_capacity();
+	if (buf == nullptr || cap == 0) {
+		return nullptr;
+	}
+	return env->NewDirectByteBuffer(buf, static_cast<jlong>(cap));
+}

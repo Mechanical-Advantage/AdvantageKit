@@ -26,4 +26,12 @@ class ConduitJni {
   public static native void start();
 
   public static native void configurePowerDistribution(PowerDistribution powerDistribution);
+
+  public static native boolean startConsoleCapture();
+
+  public static native void stopConsoleCapture();
+
+  public static native long captureConsole();
+
+  public static native ByteBuffer getConsoleBuffer();
 }

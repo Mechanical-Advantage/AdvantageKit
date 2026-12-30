@@ -56,6 +56,8 @@ public class ConduitApi {
   private final Joystick[] joysticks = new Joystick[NUM_JOYSTICKS];
   private ByteBuffer alertBuffer = null;
   private int lastAlertBufferVersion = 0;
+  private ByteBuffer consoleBuffer = null;
+  private int lastConsoleBufferVersion = 0;
 
   private ConduitApi() {
     ConduitJni.start();
@@ -565,6 +567,33 @@ public class ConduitApi {
       lastAlertBufferVersion = version;
     }
     return alertBuffer;
+  }
+
+  public boolean startConsoleCapture() {
+    consoleBuffer = null;
+    lastConsoleBufferVersion = 0;
+    return ConduitJni.startConsoleCapture();
+  }
+
+  public void stopConsoleCapture() {
+    ConduitJni.stopConsoleCapture();
+    consoleBuffer = null;
+    lastConsoleBufferVersion = 0;
+  }
+
+  public long captureConsole() {
+    return ConduitJni.captureConsole();
+  }
+
+  public ByteBuffer getConsoleBuffer(int version) {
+    if (version <= 0) {
+      return null;
+    }
+    if (consoleBuffer == null || version != lastConsoleBufferVersion) {
+      consoleBuffer = ConduitJni.getConsoleBuffer();
+      lastConsoleBufferVersion = version;
+    }
+    return consoleBuffer;
   }
 
   private static int availableToCount(long available) {

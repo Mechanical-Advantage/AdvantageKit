@@ -7,16 +7,13 @@
 
 package org.littletonrobotics.junction;
 
-import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.PrintStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.BlockingQueue;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import org.littletonrobotics.conduit.ConduitApi;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.util.Alert;
 import org.wpilib.util.Alert.Level;
@@ -99,17 +96,8 @@ public interface ConsoleSource extends AutoCloseable {
    * including lines logged before this class was instantiated.
    */
   class Systemcore implements ConsoleSource {
-    private static final String[] command =
-        new String[] {
-          "/bin/bash",
-          "-c",
-          "journalctl -f -u robot.service -n all -o cat _SYSTEMD_INVOCATION_ID=$(systemctl show -p InvocationID --value robot.service)"
-        };
-    private final Thread thread;
-    private final BlockingQueue<String> queue = new ArrayBlockingQueue<>(100);
-    private final List<String> lines = new ArrayList<>();
-
     private boolean failedFault = false;
+    private byte[] scratchBytes = new byte[256];
     private static final Alert failedAlert =
         new Alert(
             "AdvantageKit",
@@ -119,16 +107,47 @@ public interface ConsoleSource extends AutoCloseable {
 
     /** Creates a new Systemcore console source. */
     public Systemcore() {
-      thread = new Thread(this::run, "AdvantageKit_SystemcoreConsoleSource");
-      thread.setDaemon(true);
-      thread.start();
+      if (!ConduitApi.getInstance().startConsoleCapture()) {
+        DriverStationErrors.reportError(
+            "[AdvantageKit] Failed to start console capture, disabling.", true);
+        failedFault = true;
+        failedAlert.set(true);
+      }
     }
 
     @Override
     public String getNewData() {
-      lines.clear();
-      queue.drainTo(lines);
-      return String.join("\n", lines);
+      if (failedFault) {
+        return "";
+      }
+
+      ConduitApi conduit = ConduitApi.getInstance();
+      long status = conduit.captureConsole();
+      if (status < 0) {
+        DriverStationErrors.reportError(
+            "[AdvantageKit] Failed to read from console capture, disabling.", true);
+        failedFault = true;
+        failedAlert.set(true);
+        return "";
+      }
+
+      int size = (int) status;
+      if (size <= 0) {
+        return "";
+      }
+
+      int version = (int) (status >>> 32);
+      ByteBuffer buffer = conduit.getConsoleBuffer(version);
+      if (buffer == null) {
+        return "";
+      }
+
+      if (size > scratchBytes.length) {
+        scratchBytes = new byte[size];
+      }
+      buffer.position(0);
+      buffer.get(scratchBytes, 0, size);
+      return new String(scratchBytes, 0, size, StandardCharsets.UTF_8);
     }
 
     @Override
@@ -138,42 +157,7 @@ public interface ConsoleSource extends AutoCloseable {
 
     @Override
     public void close() throws Exception {
-      thread.interrupt();
-    }
-
-    private void run() {
-      Process process;
-      try {
-        process = Runtime.getRuntime().exec(command);
-      } catch (IOException e) {
-        DriverStationErrors.reportError(
-            "[AdvantageKit] Failed to launch console capture process, disabling.", true);
-        failedFault = true;
-        failedAlert.set(true);
-        return;
-      }
-
-      try (BufferedReader reader =
-          new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-        String line;
-        while ((line = reader.readLine()) != null) {
-          try {
-            queue.put(line);
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            break;
-          }
-        }
-      } catch (IOException e) {
-        if (!thread.isInterrupted()) {
-          DriverStationErrors.reportError(
-              "[AdvantageKit] Failed to read from console capture process, disabling.", true);
-          failedFault = true;
-          failedAlert.set(true);
-        }
-      } finally {
-        process.destroy();
-      }
+      ConduitApi.getInstance().stopConsoleCapture();
     }
   }
 }
