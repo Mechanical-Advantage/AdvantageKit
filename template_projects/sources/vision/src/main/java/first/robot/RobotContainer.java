@@ -48,11 +48,13 @@ public class RobotContainer {
         vision =
             new Vision(
                 drive::addVisionMeasurement,
+                drive::getPose,
                 new VisionIOLimelight(camera0Name, robotToCamera0, drive::getRotation),
                 new VisionIOLimelight(camera1Name, robotToCamera1, drive::getRotation));
         // vision =
         //     new Vision(
         //         drive::addVisionMeasurement,
+        //         drive::getPose,
         //         new VisionIOPhotonVision(camera0Name, robotToCamera0),
         //         new VisionIOPhotonVision(camera1Name, robotToCamera1));
         break;
@@ -62,6 +64,7 @@ public class RobotContainer {
         vision =
             new Vision(
                 drive::addVisionMeasurement,
+                drive::getPose,
                 new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, drive::getPose),
                 new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, drive::getPose));
         break;
@@ -69,7 +72,12 @@ public class RobotContainer {
       default:
         // Replayed robot, disable IO implementations
         // (Use same number of dummy implementations as the real robot)
-        vision = new Vision(drive::addVisionMeasurement, new VisionIOBlank(), new VisionIOBlank());
+        vision =
+            new Vision(
+                drive::addVisionMeasurement,
+                drive::getPose,
+                new VisionIOBlank(),
+                new VisionIOBlank());
         break;
     }
 

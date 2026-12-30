@@ -59,12 +59,15 @@ This template uses the **Center/Red (Systemcore)** coordinate system (origin at 
 
 The vision subsystem logs a large set of outputs that can be used for debugging and tuning. Each camera logs the following fields:
 
-- `TagPoses`: A list of 3D poses representing the set of visible tags. We recommend visualizing this field using the "Vision Target" object on the 3D field tab in AdvantageScope.
+- `CameraPose`: A 3D field-relative pose representing the position and orientation of the camera. We recommend visualizing this field using the "Camera" object on the 3D field tab in AdvantageScope (see the [Fixed Camera documentation](https://docs.advantagescope.org/tab-reference/3d-field/#fixed-camera)), which allows viewing the field from the camera's perspective and attaching camera-specific `TagPoses` as child "Vision Target" objects.
+- `TagPoses`: A list of 3D poses representing the set of visible tags. We recommend visualizing this field using the "Vision Target" object on the 3D field tab in AdvantageScope (either globally or nested under the corresponding camera's `CameraPose` object).
 - `RobotPoses`: A list of 3D poses representing the raw pose estimates from the last cycle. We recommend visualizing this field using the "Ghost" object on the 3D field tab in AdvantageScope.
 - `RobotPosesAccepted`: A subset of the `RobotPoses` list with the set of estimates that passed all stages of filtering.
 - `RobotPosesRejected`: A subset of the `RobotPoses` list with the set of estimates that were removed during filtering.
 
-The `Summary` table includes identical fields which include samples from every camera.
+The `Summary` table includes combined `TagPoses`, `RobotPoses`, `RobotPosesAccepted`, and `RobotPosesRejected` fields with samples from every camera.
+
+![Vision Cameras and Targets in AdvantageScope 3D Field](img/vision-cameras.jpg)
 
 ### Limelight IMU {#limelight-imu}
 

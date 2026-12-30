@@ -12,6 +12,7 @@ import static first.robot.subsystems.vision.VisionConstants.*;
 import first.robot.subsystems.vision.VisionIO.PoseObservationType;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.SubsystemBase; // COMMANDS_V2
 import org.wpilib.math.geometry.Pose2d;
@@ -35,12 +36,14 @@ public class Vision extends SubsystemBase {
   // public class Vision implements Mechanism {
   // COMMANDS_END
   private final VisionConsumer consumer;
+  private final Supplier<Pose2d> poseSupplier;
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
   private final Alert[] disconnectedAlerts;
 
-  public Vision(VisionConsumer consumer, VisionIO... io) {
+  public Vision(VisionConsumer consumer, Supplier<Pose2d> poseSupplier, VisionIO... io) {
     this.consumer = consumer;
+    this.poseSupplier = poseSupplier;
     this.io = io;
 
     // Usage reporting for vision template
@@ -85,6 +88,7 @@ public class Vision extends SubsystemBase {
     }
 
     // Initialize logging values
+    Pose3d robotPose = new Pose3d(poseSupplier.get());
     List<Pose3d> allTagPoses = new LinkedList<>();
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
@@ -158,6 +162,11 @@ public class Vision extends SubsystemBase {
       }
 
       // Log camera metadata
+      if (cameraIndex < robotToCameras.length) {
+        Logger.recordOutput(
+            "Vision/Camera" + Integer.toString(cameraIndex) + "/CameraPose",
+            robotPose.transformBy(robotToCameras[cameraIndex]));
+      }
       Logger.recordOutput(
           "Vision/Camera" + Integer.toString(cameraIndex) + "/TagPoses",
           tagPoses.toArray(new Pose3d[0]));
