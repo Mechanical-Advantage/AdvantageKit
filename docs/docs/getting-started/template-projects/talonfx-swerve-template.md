@@ -88,6 +88,10 @@ The project is configured to save log files when running on a real robot. **A FA
 
 8. Update the value of `kCANBus` based on the CAN bus used by the drive devices. Use `new CANBus(CANPort.CAN_S2)` (or another `CANPort`) for native Systemcore CAN buses, or `new CANBus("<name>")` for a CANivore. Check the [`CANBus`](https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/CANBus.html) API documentation for details on possible values.
 
+:::info
+Native Systemcore CAN ports run as CAN 2.0 by default with Phoenix 6 devices. See [Systemcore CTRE CAN FD](#systemcore-ctre-can-fd) below to use CTRE's experimental CAN FD mode on `CAN_S2`.
+:::
+
 9. Set the value of `kPigeonId` to the correct CAN ID of the Pigeon 2 or Pigeon 3 (as configured using Tuner X), and update `DrivetrainConstants` (`PigeonType` and `pigeonConfigs`) if using a Pigeon 2 instead of a Pigeon 3. **If using the Systemcore onboard IMU, a NavX 3, or a Canandgyro instead of a Pigeon, see the [customization](#customization) section below.**
 
 10. For each module, set the values of `k...DriveMotorId`, `k...SteerMotorId`, and `k...EncoderId` to the correct CAN IDs of the drive TalonFX(S), turn TalonFX(S), and CANcoder/CANdi (as configured in Tuner X).
@@ -256,6 +260,17 @@ The project includes a built-in configuration for [PathPlanner](https://pathplan
 
 By default, the project runs at **200Hz**. This value is stored as `ODOMETRY_FREQUENCY` at the top of `Drive.java` and can be freely customized. The project configures all devices to minimize CAN bus utilization, but we recommend placing the drive on its own dedicated CAN bus for redundancy and reduced utilization, and monitoring utilization carefully when increasing frequency.
 
+### Systemcore CTRE CAN FD {#systemcore-ctre-can-fd}
+
+Phoenix 6 devices support native Systemcore CAN 2.0 buses and CTRE's custom CAN FD mode. To use CAN FD features on the native `CAN_S2` port without a CANivore, follow CTRE's [Experimental Systemcore CTRE FD Support](https://v6.docs.ctr-electronics.com/en/latest/docs/installation/installation-frc.html#experimental-native-systemcore-can-fd-support) instructions to install the `ctre-canfd` package and call `CANBus.setSystemcoreCANSpeed(CANPort.CAN_S2, CANSpeed.CANFD_CTRE)`.
+
+In the template project, call `CANBus.setSystemcoreCANSpeed(...)` in `Robot.java` **before** `new RobotContainer()` (so it runs before any Phoenix devices are constructed):
+
+```java
+CANBus.setSystemcoreCANSpeed(CANPort.CAN_S2, CANSpeed.CANFD_CTRE);
+robotContainer = new RobotContainer();
+```
+
 ### Splitting Across Multiple CAN Buses {#splitting-across-multiple-can-buses}
 
 On Systemcore, the swerve drive can be split across multiple native CAN 2.0 buses (for example, placing two modules on `CAN_S1` and two modules on `CAN_S2`).
@@ -269,8 +284,6 @@ Because `TunerConstants` only defines a single `kCANBus`, splitting the drive ac
 1. Add a `CANBus` parameter to the `ModuleIOTalonFX` (or `ModuleIOTalonFXS`) constructor and pass it to the `TalonFX`/`TalonFXS` and `CANcoder`/`CANdi` constructors instead of `TunerConstants.kCANBus`. Pass the appropriate `new CANBus(CANPort.CAN_S...)` for each module in `RobotContainer`.
 
 2. If using a Pigeon 2 or Pigeon 3, update `GyroIOPigeon` to use the `CANBus` where the Pigeon is connected.
-
-3. If you mix devices across a CANivore (CAN FD) and a native Systemcore bus (CAN 2.0), set `isCANFD = false` in `PhoenixOdometryThread.java` so the thread uses `refreshAll` instead of `waitForAll` (which requires all signals to be on a supported CAN FD bus).
 
 ### Custom Gyro Implementations {#custom-gyro-implementations}
 
