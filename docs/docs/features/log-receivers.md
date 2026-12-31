@@ -91,3 +91,9 @@ Logger.addDataReceiver(new RLOGServer());
 String logPath = LogFileUtil.findReplayLog();
 Logger.setReplaySource(new WPILOGReader(logPath));
 ```
+
+When robot code throws an exception, AdvantageKit closes the log before exiting, so **replay includes the cycle that crashed**. If the log was never closed (for example, because the robot lost power), `WPILOGReader` skips the last cycle because it may be incomplete.
+
+:::note
+`WPILOGReader` always skips the last cycle of `.wpilog` files from version 27.0.0-beta-1 or earlier, because those files don't show whether the log was closed. This doesn't affect `.wpilogxz` files.
+:::
