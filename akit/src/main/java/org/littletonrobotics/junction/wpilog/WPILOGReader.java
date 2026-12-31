@@ -74,6 +74,7 @@ public class WPILOGReader implements LogReplaySource {
             while ((read = xzInputStream.read(buffer)) != -1) {
               outputStream.write(buffer, 0, read);
             }
+            isClosed = true; // XZ files only have an end marker if the log was closed
           } catch (IOException e) {
             // Ignore errors if we have read some data (likely a truncated file)
             if (outputStream.size() == 0) {
