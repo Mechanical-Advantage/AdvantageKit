@@ -14,6 +14,12 @@ The following simple data types are currently supported:
 - Arrays: `boolean[], int[], long[], float[], double[], String[], byte[]`
 - 2D Arrays: `boolean[][], int[][], long[][], float[][], double[][], String[][], byte[][]`
 
+:::warning
+AdvantageKit **skips any array or [record](#records) that contains `null`** and logs all other fields normally. The log keeps the last valid value (if any), so AdvantageScope may show outdated data. In a 2D array, only the rows that contain `null` are skipped. To fix this, remove or replace `null` values before logging.
+
+The first time a field is skipped, AdvantageKit names it in a console warning and a [Driver Station alert](/workflows/performance-and-diagnostics#driver-station-alerts).
+:::
+
 ### Structured {#structured}
 
 Many WPILib classes can be serialized to binary data using [structs](https://github.com/wpilibsuite/allwpilib/blob/main/wpiutil/doc/struct.adoc) or [protobufs](https://protobuf.dev). Supported classes include `Translation2d`, `Pose3d`, and `SwerveModuleState`. These classes can be logged as single values, arrays, or 2D arrays just like any simple type, and used as input or output fields.

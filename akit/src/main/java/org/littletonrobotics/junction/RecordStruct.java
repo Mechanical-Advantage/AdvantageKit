@@ -30,6 +30,16 @@ class RecordStruct implements Struct {
   private final String schema;
   private final Struct<?>[] nestedStructs;
 
+  /** Thrown when a record can't be packed because one of its components is null. */
+  static class NullComponentException extends RuntimeException {
+    final String componentName;
+
+    NullComponentException(String componentName) {
+      super("Record component \"" + componentName + "\" is null");
+      this.componentName = componentName;
+    }
+  }
+
   private final List<BiConsumer<ByteBuffer, Object>> packFunctions = new ArrayList<>();
   private final List<Function<ByteBuffer, Object>> unpackFunctions = new ArrayList<>();
 
@@ -167,7 +177,9 @@ class RecordStruct implements Struct {
         schema.append(";");
         packFunctions.add((ByteBuffer bb, Object record) -> {
           try {
-            bb.putInt(((Enum) accessor.invoke(record)).ordinal());
+            Enum value = (Enum) accessor.invoke(record);
+            if (value == null) throw new NullComponentException(component.getName());
+            bb.putInt(value.ordinal());
           } catch (IllegalAccessException
               | IllegalArgumentException
               | InvocationTargetException e) {
@@ -212,7 +224,14 @@ class RecordStruct implements Struct {
           Struct rawStruct = struct;
           packFunctions.add((ByteBuffer bb, Object record) -> {
             try {
-              rawStruct.pack(bb, accessor.invoke(record));
+              Object value = accessor.invoke(record);
+              if (value == null) throw new NullComponentException(component.getName());
+              try {
+                rawStruct.pack(bb, value);
+              } catch (NullComponentException e) {
+                // Include the parent component in the name
+                throw new NullComponentException(component.getName() + "." + e.componentName);
+              }
             } catch (IllegalAccessException
                 | IllegalArgumentException
                 | InvocationTargetException e) {

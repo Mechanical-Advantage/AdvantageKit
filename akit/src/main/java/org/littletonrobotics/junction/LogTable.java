@@ -24,6 +24,8 @@ import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.units.Measure;
 import org.wpilib.units.Unit;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 import org.wpilib.util.WPISerializable;
 import org.wpilib.util.protobuf.Protobuf;
 import org.wpilib.util.protobuf.ProtobufBuffer;
@@ -47,6 +49,7 @@ public class LogTable {
   private final Set<String> registeredProtoSchemas;
   private final Map<String, String> structArrayTypeStrings;
   private final Map<String, Map<String, String>> fullKeyCache;
+  private final Map<String, Alert> nullValueAlerts;
   private Map<String, String> fullKeys;
 
   /** Timestamp wrapper to enable passing by reference to subtables. */
@@ -72,7 +75,8 @@ public class LogTable {
       Set<String> registeredStructSchemas,
       Set<String> registeredProtoSchemas,
       Map<String, String> structArrayTypeStrings,
-      Map<String, Map<String, String>> fullKeyCache) {
+      Map<String, Map<String, String>> fullKeyCache,
+      Map<String, Alert> nullValueAlerts) {
     this.prefix = prefix;
     this.depth = depth;
     this.timestamp = timestamp;
@@ -86,6 +90,7 @@ public class LogTable {
     this.registeredProtoSchemas = registeredProtoSchemas;
     this.structArrayTypeStrings = structArrayTypeStrings;
     this.fullKeyCache = fullKeyCache;
+    this.nullValueAlerts = nullValueAlerts;
   }
 
   /**
@@ -106,6 +111,7 @@ public class LogTable {
         new HashMap<>(),
         new HashSet<>(),
         new HashSet<>(),
+        new HashMap<>(),
         new HashMap<>(),
         new HashMap<>());
   }
@@ -130,7 +136,8 @@ public class LogTable {
         parent.registeredStructSchemas,
         parent.registeredProtoSchemas,
         parent.structArrayTypeStrings,
-        parent.fullKeyCache);
+        parent.fullKeyCache,
+        parent.nullValueAlerts);
   }
 
   /**
@@ -156,6 +163,7 @@ public class LogTable {
         new HashMap<>(),
         new HashSet<>(),
         new HashSet<>(),
+        new HashMap<>(),
         new HashMap<>(),
         new HashMap<>());
   }
@@ -311,6 +319,36 @@ public class LogTable {
       return false;
     }
     return true;
+  }
+
+  /** Checks whether an array contains a null element, which means that it can't be logged. */
+  private boolean hasNullElement(String key, Object[] value) {
+    for (int i = 0; i < value.length; i++) {
+      if (value[i] == null) {
+        reportNullValue(key, "the element at index " + i);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Reports a field that was skipped because it contains null. The alert stays active because data
+   * is missing from the log.
+   */
+  private void reportNullValue(String key, String nullLocation) {
+    String fullKey = fullKey(key);
+    if (nullValueAlerts.containsKey(fullKey)) return;
+    String message = "Skipped logging \"" + fullKey + "\" because " + nullLocation + " is null.";
+    DriverStationErrors.reportWarning(
+        "[AdvantageKit] "
+            + message
+            + " The log keeps the last valid value (if any) until the null is removed or replaced."
+            + " This warning appears once per field.",
+        true);
+    Alert alert = new Alert("AdvantageKit", "null-value-" + fullKey, message, Level.MEDIUM);
+    alert.set(true);
+    nullValueAlerts.put(fullKey, alert);
   }
 
   /**
@@ -588,13 +626,13 @@ public class LogTable {
 
   /**
    * Writes a new StringArray value to the table. Skipped if the key already exists as a different
-   * type.
+   * type or if any element is null.
    *
    * @param key The field name.
    * @param value The field value.
    */
   public void put(String key, String[] value) {
-    if (value == null || Arrays.asList(value).contains(null)) return;
+    if (value == null || hasNullElement(key, value)) return;
     String[] valueClone = new String[value.length];
     System.arraycopy(value, 0, valueClone, 0, value.length);
     put(key, new LogValue(valueClone, null));
@@ -629,14 +667,14 @@ public class LogTable {
 
   /**
    * Writes a new enum array value to the table. Skipped if the key already exists as a different
-   * type.
+   * type or if any element is null.
    *
    * @param <E> The enum type.
    * @param key The field name.
    * @param value The field value.
    */
   public <E extends Enum<E>> void put(String key, E[] value) {
-    if (value == null || Arrays.asList(value).contains(null)) return;
+    if (value == null || hasNullElement(key, value)) return;
     String[] stringValues = new String[value.length];
     for (int i = 0; i < value.length; i++) {
       stringValues[i] = value[i].name();
@@ -765,7 +803,13 @@ public class LogTable {
       structBuffers.put(struct.getTypeString(), StructBuffer.create(struct));
     }
     StructBuffer<T> buffer = (StructBuffer<T>) structBuffers.get(struct.getTypeString());
-    ByteBuffer bb = buffer.write(value);
+    ByteBuffer bb;
+    try {
+      bb = buffer.write(value);
+    } catch (RecordStruct.NullComponentException e) {
+      reportNullValue(key, "record component \"" + e.componentName + "\"");
+      return;
+    }
     byte[] array = new byte[bb.position()];
     bb.position(0);
     bb.get(array);
@@ -774,7 +818,7 @@ public class LogTable {
 
   /**
    * Writes a new struct array value to the table. Skipped if the key already exists as a different
-   * type.
+   * type or if any element is null.
    *
    * @param <T> The struct type.
    * @param key The field name.
@@ -783,13 +827,19 @@ public class LogTable {
    */
   @SuppressWarnings("unchecked")
   public <T> void put(String key, Struct<T> struct, T... value) {
-    if (value == null || Arrays.asList(value).contains(null)) return;
+    if (value == null || hasNullElement(key, value)) return;
     addStructSchema(struct);
     if (!structBuffers.containsKey(struct.getTypeString())) {
       structBuffers.put(struct.getTypeString(), StructBuffer.create(struct));
     }
     StructBuffer<T> buffer = (StructBuffer<T>) structBuffers.get(struct.getTypeString());
-    ByteBuffer bb = buffer.writeArray(value);
+    ByteBuffer bb;
+    try {
+      bb = buffer.writeArray(value);
+    } catch (RecordStruct.NullComponentException e) {
+      reportNullValue(key, "record component \"" + e.componentName + "\"");
+      return;
+    }
     byte[] array = new byte[bb.position()];
     bb.position(0);
     bb.get(array);
@@ -912,7 +962,7 @@ public class LogTable {
 
   /**
    * Writes a new auto serialized array value to the table. Skipped if the key already exists as a
-   * different type.
+   * different type or if any element is null.
    *
    * @param <T> The object type.
    * @param key The field name.
@@ -979,7 +1029,7 @@ public class LogTable {
 
   /**
    * Writes a new auto serialized record array value to the table. Skipped if the key already exists
-   * as a different type.
+   * as a different type or if any element is null.
    *
    * @param <R> The record type.
    * @param key The field name.
