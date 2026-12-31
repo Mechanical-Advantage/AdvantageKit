@@ -248,6 +248,9 @@ public class LogTableTest {
         alerts
             .get(1)
             .contains("\"/NullElements/Structs\" because the element at index 0 is null."));
+
+    // The Driver Station doesn't support slashes in alert IDs
+    assertTrue(Arrays.stream(AlertSim.getActive()).noneMatch(alert -> alert.id.contains("/")));
   }
 
   @Test

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.units.Measure;
@@ -49,6 +50,7 @@ public class LogTable {
   private final Set<String> registeredProtoSchemas;
   private final Map<String, String> structArrayTypeStrings;
   private final Map<String, Map<String, String>> fullKeyCache;
+  private static final AtomicInteger nextNullValueAlert = new AtomicInteger();
   private final Map<String, Alert> nullValueAlerts;
   private Map<String, String> fullKeys;
 
@@ -346,7 +348,11 @@ public class LogTable {
             + " The log keeps the last valid value (if any) until the null is removed or replaced."
             + " This warning appears once per field.",
         true);
-    Alert alert = new Alert("AdvantageKit", "null-value-" + fullKey, message, Level.MEDIUM);
+
+    // Number the alerts because the Driver Station ignores everything after the first slash in an
+    // alert ID, so IDs that contain field names would overwrite each other
+    String alertId = "null-value-" + nextNullValueAlert.getAndIncrement();
+    Alert alert = new Alert("AdvantageKit", alertId, message, Level.MEDIUM);
     alert.set(true);
     nullValueAlerts.put(fullKey, alert);
   }
