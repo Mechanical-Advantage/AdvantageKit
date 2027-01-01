@@ -82,6 +82,10 @@ public interface MyIO {
 
 In addition, `@AutoLog` and `LogTable.get` now safely handle `null` default values during replay. Check [Input Annotations](/features/recording-inputs/annotation-logging) for details.
 
+The annotation processor now also checks user code and throws an error on the usage of WPILib classes that were re-implemented by AdvantageKit (e.g. `TimedRobot`, which is replaced by `LoggedRobot`). This prevents you from accidentally using the wrong classes when writing robot code.
+
+If the usage of the original WPILib class was intended, this error can be suppressed using the `@SuppressWarnings("Akit.LoggedUsage")` annotation.
+
 ## 🪵 WPILOGXZ Compression {#wpilogxz-compression}
 
 `WPILOGWriter` now saves compressed **`.wpilogxz`** files by default, dramatically reducing log file sizes on disk and speeding up downloads. Both **AdvantageScope** and `WPILOGReader` open `.wpilogxz` files natively with no manual decompression step.
