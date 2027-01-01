@@ -148,10 +148,12 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
                   }
 
                   boolean isMeasure = false;
-                  if (measureType != null) {
+                  if (measureType != null && fieldElement.asType().getKind() != TypeKind.ERROR) {
                     try {
-                      isMeasure =
-                          util.isAssignable(util.erasure(fieldElement.asType()), measureType);
+                      TypeMirror erasedField = util.erasure(fieldElement.asType());
+                      if (erasedField.getKind() != TypeKind.ERROR) {
+                        isMeasure = util.isAssignable(erasedField, measureType);
+                      }
                     } catch (IllegalArgumentException e) {
                       // Ignore
                     }
