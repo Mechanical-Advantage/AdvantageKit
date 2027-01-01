@@ -148,10 +148,18 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
                   }
 
                   boolean isMeasure = false;
+                  boolean isMeasureArray = false;
                   if (measureType != null) {
                     try {
-                      isMeasure =
-                          util.isAssignable(util.erasure(fieldElement.asType()), measureType);
+                      TypeMirror type = fieldElement.asType();
+
+                      isMeasure = util.isAssignable(util.erasure(type), measureType);
+
+                      isMeasureArray =
+                          type.getKind() == TypeKind.ARRAY
+                              && util.isAssignable(
+                                  util.erasure(((ArrayType) type).getComponentType()), measureType);
+
                     } catch (IllegalArgumentException e) {
                       // Ignore
                     }
@@ -162,6 +170,10 @@ public class AutoLogAnnotationProcessor extends AbstractProcessor {
                     toLogBuilder.addCode("table.putMeasure($S, $L);\n", logName, simpleName);
                     fromLogBuilder.addCode(
                         "$L = table.getMeasure($S, $L);\n", simpleName, logName, simpleName);
+                  } else if (isMeasureArray) {
+                    toLogBuilder.addCode("table.putMeasures($S, $L);\n", logName, simpleName);
+                    fromLogBuilder.addCode(
+                        "$L = table.getMeasures($S, $L);\n", simpleName, logName, simpleName);
                   } else {
                     toLogBuilder.addCode("table.put($S, $L);\n", logName, simpleName);
 
