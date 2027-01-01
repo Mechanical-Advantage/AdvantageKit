@@ -345,6 +345,13 @@ public class WPILOGWriter implements LogDataReceiver {
     }
 
     try {
+      // Mark the log as closed so that replay includes the last cycle
+      Map<String, Object> timestampMetadata =
+          new LinkedHashMap<>(LogMetadataUtil.fromJson(timestampMetadataJson));
+      timestampMetadata.put(WPILOGConstants.completeProperty, true);
+      wpilogEncoder.setMetadata(
+          timestampID, LogMetadataUtil.toJson(timestampMetadata), lastTable.getTimestampNanos());
+
       wpilogEncoder.flush();
       if (fileOutputStream != null) {
         fileOutputStream.getFD().sync();

@@ -9,4 +9,7 @@ package org.littletonrobotics.junction.wpilog;
 
 class WPILOGConstants {
   public static final String extraHeader = "AdvantageKit";
+
+  /** Metadata property added to the timestamp field when the log is closed. */
+  public static final String completeProperty = "complete";
 }

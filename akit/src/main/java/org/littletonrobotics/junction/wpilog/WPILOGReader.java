@@ -40,6 +40,8 @@ public class WPILOGReader implements LogReplaySource {
   private DataLogIterator iterator;
 
   private Long timestamp;
+  private boolean isClosed;
+  private boolean isFinished;
   private Map<Integer, String> entryIDs;
   private Map<Integer, LoggableType> entryTypes;
   private Map<Integer, String> entryCustomTypes;
@@ -55,6 +57,9 @@ public class WPILOGReader implements LogReplaySource {
   }
 
   public void start() {
+    isClosed = false;
+    isFinished = false;
+
     // Open log file
     try {
       if (filename.endsWith(".wpilogxz")) {
@@ -69,6 +74,7 @@ public class WPILOGReader implements LogReplaySource {
             while ((read = xzInputStream.read(buffer)) != -1) {
               outputStream.write(buffer, 0, read);
             }
+            isClosed = true; // XZ files only have an end marker if the log was closed
           } catch (IOException e) {
             // Ignore errors if we have read some data (likely a truncated file)
             if (outputStream.size() == 0) {
@@ -138,7 +144,7 @@ public class WPILOGReader implements LogReplaySource {
   }
 
   public boolean updateTable(LogTable table) {
-    if (!isValid) {
+    if (!isValid || isFinished) {
       return false;
     }
 
@@ -198,7 +204,12 @@ public class WPILOGReader implements LogReplaySource {
           } else {
             entryUnits.remove(record.getSetMetadataData().entry);
           }
-          applyMetadata(table, entryIDs.get(record.getSetMetadataData().entry), parsedMetadata);
+          String name = entryIDs.get(record.getSetMetadataData().entry);
+          applyMetadata(table, name, parsedMetadata);
+          if (LogDataReceiver.timestampKey.equals(name)
+              && Boolean.TRUE.equals(parsedMetadata.get(WPILOGConstants.completeProperty))) {
+            isClosed = true;
+          }
         }
       } else {
         String entry = entryIDs.get(record.getEntry());
@@ -209,7 +220,8 @@ public class WPILOGReader implements LogReplaySource {
             if (firstTimestamp) {
               table.setTimestampNanos(timestamp);
             } else {
-              break; // End of cycle
+              // End of cycle, continue if there is another cycle to replay
+              return iterator.hasNext() || isClosed;
             }
 
           } else if (timestamp != null) {
@@ -269,8 +281,10 @@ public class WPILOGReader implements LogReplaySource {
       }
     }
 
-    // Continue if there is more data
-    return iterator.hasNext() && !readError;
+    // End of log. Skip the last cycle if the log was never closed (e.g. after a power loss)
+    // because it may be incomplete.
+    isFinished = true;
+    return isClosed && !readError && timestamp != null;
   }
 
   @Override
