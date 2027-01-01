@@ -13,9 +13,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Generate a blank no-op implementation of an IO interface (named {@code <InterfaceName>Blank}) All
- * methods on the annotated interface should return {@code void}, which is consistent with the
- * recommended data flow for log replay.
+ * Generate a blank no-op implementation of an IO interface or abstract class (named {@code
+ * <InterfaceName|AbstractClassName>Blank}) All unimplemented methods on the annotated interface
+ * should return {@code void}, which is consistent with the recommended data flow for log replay.
  */
 @Retention(RetentionPolicy.CLASS)
 @Target(ElementType.TYPE)

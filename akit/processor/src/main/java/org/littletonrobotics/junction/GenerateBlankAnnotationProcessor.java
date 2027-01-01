@@ -58,33 +58,35 @@ public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
     Types types = processingEnv.getTypeUtils();
 
     for (Element element : roundEnv.getElementsAnnotatedWith(annotation)) {
-      if (element.getKind() != ElementKind.INTERFACE) {
+      if (element.getKind() != ElementKind.INTERFACE
+          && !(element.getKind() == ElementKind.CLASS
+              && element.getModifiers().contains(Modifier.ABSTRACT))) {
         processingEnv
             .getMessager()
             .printMessage(
                 Diagnostic.Kind.ERROR,
-                "[AdvantageKit] @GenerateBlank can only be applied to interfaces",
+                "[AdvantageKit] @GenerateBlank can only be applied to interfaces or abstract classes",
                 element);
         continue;
       }
 
-      TypeElement interfaceElement = (TypeElement) element;
-      if (hasPrivateEnclosingOrSelf(interfaceElement)) {
+      TypeElement targetElement = (TypeElement) element;
+      if (hasPrivateEnclosingOrSelf(targetElement)) {
         processingEnv
             .getMessager()
             .printMessage(
                 Diagnostic.Kind.ERROR,
-                "[AdvantageKit] @GenerateBlank cannot be applied to a private interface",
-                interfaceElement);
+                "[AdvantageKit] @GenerateBlank cannot be applied to a private interface or abstract class",
+                targetElement);
         continue;
       }
 
-      DeclaredType interfaceType = (DeclaredType) interfaceElement.asType();
-      String blankPackage = elements.getPackageOf(interfaceElement).getQualifiedName().toString();
-      String blankClassName = interfaceElement.getSimpleName() + "Blank";
+      DeclaredType targetType = (DeclaredType) targetElement.asType();
+      String blankPackage = elements.getPackageOf(targetElement).getQualifiedName().toString();
+      String blankClassName = targetElement.getSimpleName() + "Blank";
 
       List<ExecutableElement> allMethods = new ArrayList<>();
-      for (Element member : elements.getAllMembers(interfaceElement)) {
+      for (Element member : elements.getAllMembers(targetElement)) {
         if (member.getKind() == ElementKind.METHOD) {
           allMethods.add((ExecutableElement) member);
         }
@@ -101,11 +103,11 @@ public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
         if (isObjectMethod(method)) {
           continue;
         }
-        if (isOverriddenByAnotherMember(method, allMethods, interfaceElement, elements)) {
+        if (isOverriddenByAnotherMember(method, allMethods, targetElement, elements)) {
           continue;
         }
 
-        ExecutableType resolvedMethod = (ExecutableType) types.asMemberOf(interfaceType, method);
+        ExecutableType resolvedMethod = (ExecutableType) types.asMemberOf(targetType, method);
         String signatureKey = erasedSignatureKey(method, resolvedMethod, types);
         if (!seenSignatures.add(signatureKey)) {
           continue;
@@ -119,7 +121,7 @@ public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
                   "[AdvantageKit] Method \""
                       + method.getSimpleName()
                       + "\" in \""
-                      + interfaceElement.getSimpleName()
+                      + targetElement.getSimpleName()
                       + "\" must have a void return type",
                   method);
           hasError = true;
@@ -136,15 +138,20 @@ public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
       TypeSpec.Builder classBuilder =
           TypeSpec.classBuilder(blankClassName)
               .addAnnotation(GENERATED_ANNOTATION)
-              .addModifiers(Modifier.PUBLIC)
-              .addSuperinterface(TypeName.get(interfaceType));
+              .addModifiers(Modifier.PUBLIC);
+      if (targetElement.getKind() == ElementKind.INTERFACE) {
+        classBuilder.addSuperinterface(TypeName.get(targetType));
+      } else {
+        // Is abstract class
+        classBuilder.superclass(TypeName.get(targetType));
+      }
 
-      for (TypeParameterElement typeParam : interfaceElement.getTypeParameters()) {
+      for (TypeParameterElement typeParam : targetElement.getTypeParameters()) {
         classBuilder.addTypeVariable(TypeVariableName.get(typeParam));
       }
 
       for (ExecutableElement method : methodsToImplement) {
-        classBuilder.addMethod(MethodSpec.overriding(method, interfaceType, types).build());
+        classBuilder.addMethod(MethodSpec.overriding(method, targetType, types).build());
       }
 
       JavaFile file = JavaFile.builder(blankPackage, classBuilder.build()).build();
@@ -156,7 +163,7 @@ public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
             .printMessage(
                 Diagnostic.Kind.ERROR,
                 "[AdvantageKit] Failed to write class \"" + blankClassName + "\": " + e,
-                interfaceElement);
+                targetElement);
       }
     }
 
@@ -177,10 +184,10 @@ public class GenerateBlankAnnotationProcessor extends AbstractProcessor {
   private static boolean isOverriddenByAnotherMember(
       ExecutableElement candidate,
       List<ExecutableElement> allMethods,
-      TypeElement interfaceElement,
+      TypeElement targetElement,
       Elements elements) {
     for (ExecutableElement other : allMethods) {
-      if (other != candidate && elements.overrides(other, candidate, interfaceElement)) {
+      if (other != candidate && elements.overrides(other, candidate, targetElement)) {
         return true;
       }
     }

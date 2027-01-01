@@ -64,7 +64,7 @@ Active OpMode selection is [automatically logged and replayed](/features/built-i
 
 ## ✨ Annotation Processor Updates {#annotation-processor}
 
-The annotation processor now includes **`@GenerateBlank`**, which automatically generates a blank no-op implementation (`<InterfaceName>Blank`) of an IO interface for log replay or stubbed simulation hardware. This lets you avoid adding `default` method bodies to the interface itself, preserving compile-time checks that real and simulated implementations implement every required method:
+The annotation processor now includes **`@GenerateBlank`**, which automatically generates a blank no-op implementation (`<InterfaceName|AbstractClassName>Blank`) of an IO interface or abstract class for log replay or stubbed simulation hardware. This lets you avoid implementing these methods, preserving compile-time checks that real and simulated implementations implement every required method:
 
 ```java
 @GenerateBlank
