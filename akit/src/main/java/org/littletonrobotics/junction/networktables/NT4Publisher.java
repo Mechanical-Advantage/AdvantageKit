@@ -38,7 +38,11 @@ public class NT4Publisher implements LogDataReceiver {
 
   /** Creates a new NT4Publisher. */
   public NT4Publisher() {
-    akitTable = NetworkTableInstance.getDefault().getTable("/AdvantageKit");
+    this(NetworkTableInstance.getDefault());
+  }
+
+  NT4Publisher(NetworkTableInstance instance) {
+    akitTable = instance.getTable("/AdvantageKit");
     timestampPublisher =
         akitTable
             .getIntegerTopic(timestampKey.substring(1))
@@ -66,15 +70,14 @@ public class NT4Publisher implements LogDataReceiver {
       }
 
       String fullKey = field.getKey();
-      String key = fullKey.substring(1);
       LogValue newValue = field.getValue();
       boolean valueChanged = !newValue.equals(oldMap.get(fullKey));
-      GenericPublisher publisher = publishers.get(key);
+      GenericPublisher publisher = publishers.get(fullKey);
 
       // Update metadata on existing publishers even if the value didn't change
       if (!valueChanged) {
         if (publisher != null) {
-          syncMetadata(key, allMetadata.get(fullKey), newValue.unitStr);
+          syncMetadata(fullKey, publisher, allMetadata.get(fullKey), newValue.unitStr);
         }
         continue;
       }
@@ -83,14 +86,14 @@ public class NT4Publisher implements LogDataReceiver {
       if (publisher == null) {
         publisher =
             akitTable
-                .getTopic(key)
+                .getTopic(fullKey.substring(1))
                 .genericPublishEx(
                     field.getValue().getNT4Type(), defaultPropertiesJson, PubSubOption.SEND_ALL);
-        publishers.put(key, publisher);
+        publishers.put(fullKey, publisher);
       }
 
       // Sync field metadata and unit properties
-      syncMetadata(key, allMetadata.get(fullKey), newValue.unitStr);
+      syncMetadata(fullKey, publisher, allMetadata.get(fullKey), newValue.unitStr);
 
       // Write new data
       switch (field.getValue().type) {
@@ -135,12 +138,13 @@ public class NT4Publisher implements LogDataReceiver {
   }
 
   /** Publishes any new or updated metadata properties for an NT4 topic. */
-  private void syncMetadata(String key, Map<String, Object> fieldMetadata, String unit) {
+  private void syncMetadata(
+      String fullKey, GenericPublisher publisher, Map<String, Object> fieldMetadata, String unit) {
     if ((fieldMetadata == null || fieldMetadata.isEmpty()) && unit == null) {
       return;
     }
-    Topic topic = akitTable.getTopic(key);
-    Map<String, Object> sent = publishedMetadata.computeIfAbsent(key, k -> new HashMap<>());
+    Topic topic = publisher.getTopic();
+    Map<String, Object> sent = publishedMetadata.computeIfAbsent(fullKey, k -> new HashMap<>());
     if (fieldMetadata != null) {
       for (Map.Entry<String, Object> prop : fieldMetadata.entrySet()) {
         String propKey = prop.getKey();

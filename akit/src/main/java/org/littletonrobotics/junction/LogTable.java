@@ -1987,6 +1987,13 @@ public class LogTable {
 
   /** Represents a value stored in a LogTable, including type and value. */
   public static class LogValue {
+    private static final byte[] emptyRaw = new byte[] {};
+    private static final boolean[] emptyBooleanArray = new boolean[] {};
+    private static final long[] emptyIntegerArray = new long[] {};
+    private static final float[] emptyFloatArray = new float[] {};
+    private static final double[] emptyDoubleArray = new double[] {};
+    private static final String[] emptyStringArray = new String[] {};
+
     private final Object value;
 
     /** The log value type. */
@@ -2179,7 +2186,7 @@ public class LogTable {
      * @return The value.
      */
     public byte[] getRaw() {
-      return getRaw(new byte[] {});
+      return getRaw(emptyRaw);
     }
 
     /**
@@ -2233,7 +2240,7 @@ public class LogTable {
      * @return The value.
      */
     public boolean[] getBooleanArray() {
-      return getBooleanArray(new boolean[] {});
+      return getBooleanArray(emptyBooleanArray);
     }
 
     /**
@@ -2242,7 +2249,7 @@ public class LogTable {
      * @return The value.
      */
     public long[] getIntegerArray() {
-      return getIntegerArray(new long[] {});
+      return getIntegerArray(emptyIntegerArray);
     }
 
     /**
@@ -2251,7 +2258,7 @@ public class LogTable {
      * @return The value.
      */
     public float[] getFloatArray() {
-      return getFloatArray(new float[] {});
+      return getFloatArray(emptyFloatArray);
     }
 
     /**
@@ -2260,7 +2267,7 @@ public class LogTable {
      * @return The value.
      */
     public double[] getDoubleArray() {
-      return getDoubleArray(new double[] {});
+      return getDoubleArray(emptyDoubleArray);
     }
 
     /**
@@ -2269,7 +2276,7 @@ public class LogTable {
      * @return The value.
      */
     public String[] getStringArray() {
-      return getStringArray(new String[] {});
+      return getStringArray(emptyStringArray);
     }
 
     /**
