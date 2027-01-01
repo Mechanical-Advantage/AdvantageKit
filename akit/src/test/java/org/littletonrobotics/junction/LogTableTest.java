@@ -29,6 +29,16 @@ import org.wpilib.units.measure.Angle;
 public class LogTableTest {
   public static record TestRecord(int x, double y) {}
 
+  @AutoLog
+  public static class NestedInputs {
+    public int value;
+  }
+
+  @AutoLog
+  public static class ParentInputs {
+    public NestedInputsAutoLogged nested = new NestedInputsAutoLogged();
+  }
+
   public enum TestEnum {
     ALPHA,
     BETA
