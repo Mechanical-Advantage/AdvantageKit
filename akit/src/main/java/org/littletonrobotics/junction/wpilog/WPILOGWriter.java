@@ -7,6 +7,7 @@
 
 package org.littletonrobotics.junction.wpilog;
 
+import io.avaje.json.JsonException;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -23,7 +24,6 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -57,8 +57,6 @@ public class WPILOGWriter implements LogDataReceiver {
   private static final DateTimeFormatter timeFormatter =
       DateTimeFormatter.ofPattern("yy-MM-dd_HH-mm-ss");
   private static final String advantageScopeFileName = "ascope-log-path.txt";
-  private static final String defaultMetadataJson =
-      LogMetadataUtil.toJson(Map.of("source", "AdvantageKit"));
   private static final String timestampMetadataJson =
       LogMetadataUtil.toJson(
           Map.of(
@@ -98,6 +96,8 @@ public class WPILOGWriter implements LogDataReceiver {
   private Map<String, Integer> entryIDs;
   private Map<String, LoggableType> entryTypes;
   private Map<String, String> entryMetadata;
+  private final MetadataJsonCache metadataCache = new MetadataJsonCache();
+  private long lastMetadataErrorTime;
 
   private volatile boolean failedFault = false;
   private static final Alert failedAlert =
@@ -237,6 +237,8 @@ public class WPILOGWriter implements LogDataReceiver {
     entryIDs = new HashMap<>();
     entryTypes = new HashMap<>();
     entryMetadata = new HashMap<>();
+    metadataCache.clear();
+    lastMetadataErrorTime = 0;
     logDate = null;
     logMatchText = null;
 
@@ -330,6 +332,7 @@ public class WPILOGWriter implements LogDataReceiver {
   }
 
   public void end() {
+    metadataCache.clear();
     if (waitingForMount) {
       waitingForMount = false;
       try {
@@ -529,7 +532,7 @@ public class WPILOGWriter implements LogDataReceiver {
         // Check if field should be updated
         LoggableType type = field.getValue().type;
         String unit = field.getValue().unitStr;
-        String metadata = buildMetadataJson(allMetadata.get(field.getKey()), unit);
+        String metadata = buildMetadataJson(field.getKey(), allMetadata.get(field.getKey()), unit);
         boolean appendData = false;
         if (!entryIDs.containsKey(field.getKey())) { // New field
           entryIDs.put(
@@ -650,25 +653,29 @@ public class WPILOGWriter implements LogDataReceiver {
     return !isOpen || failedFault;
   }
 
-  /** Builds the WPILOG JSON metadata string for a field from LogTable metadata and unit. */
-  private static String buildMetadataJson(Map<String, Object> fieldMetadata, String unit) {
-    boolean hasMetadata = fieldMetadata != null && !fieldMetadata.isEmpty();
-    if (!hasMetadata && unit == null) {
-      // Skip JSON encoding for efficiency
-      return defaultMetadataJson;
-    }
-    Map<String, Object> props = new LinkedHashMap<>();
-    props.put("source", "AdvantageKit");
-    if (hasMetadata) {
-      for (Map.Entry<String, Object> prop : fieldMetadata.entrySet()) {
-        if ("source".equals(prop.getKey())) continue;
-        props.put(prop.getKey(), prop.getValue());
+  private String buildMetadataJson(String key, Map<String, Object> fieldMetadata, String unit) {
+    String metadata = null;
+    try {
+      metadata = metadataCache.get(fieldMetadata, unit);
+    } catch (JsonException exception) {
+      long now = System.nanoTime();
+      if (lastMetadataErrorTime == 0 || now - lastMetadataErrorTime >= 1_000_000_000L) {
+        lastMetadataErrorTime = now;
+        DriverStationErrors.reportError(
+            "[AdvantageKit] Failed to serialize WPILOG metadata for "
+                + key
+                + ": "
+                + exception.getMessage(),
+            false);
       }
     }
-    if (unit != null) {
-      props.putIfAbsent("unit", unit);
+    if (metadata == null) {
+      metadata = entryMetadata.get(key);
+      if (metadata == null) {
+        metadata = metadataCache.getDefault(unit);
+      }
     }
-    return LogMetadataUtil.toJson(props);
+    return metadata;
   }
 
   /**

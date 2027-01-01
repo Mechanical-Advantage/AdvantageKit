@@ -214,6 +214,10 @@ public class LogTable {
   /**
    * Sets a metadata property for a field.
    *
+   * <p>Values must be JSON-serializable and must remain immutable after being supplied, including
+   * nested objects, maps, collections, and arrays. Supply a new value through this method to update
+   * a property; retained values may be shared with queued snapshots and cached by receivers.
+   *
    * @param key The field name.
    * @param property The metadata property name.
    * @param value The JSON-serializable property value.
@@ -221,7 +225,7 @@ public class LogTable {
   public void setMetadata(String key, String property, Object value) {
     if (key == null || property == null || value == null) return;
     if (value instanceof Double && !Double.isFinite((Double) value)) return;
-    String fullKey = prefix + key;
+    String fullKey = fullKey(key);
     Map<String, Object> existing = metadata.get(fullKey);
     if (existing != null && value.equals(existing.get(property))) {
       return;
@@ -240,12 +244,15 @@ public class LogTable {
    * @return Map of property name to value, or null.
    */
   public Map<String, Object> getMetadata(String key) {
-    return metadata.get(prefix + key);
+    return metadata.get(fullKey(key));
   }
 
   /**
    * Returns all field metadata maps from the table. If reading a single subtable, the outer map
    * will be a copy with stripped prefixes. Otherwise, it will be a reference.
+   *
+   * <p>Any property maps inserted through the returned outer map, and all their values, must remain
+   * immutable while retained by the logging pipeline.
    *
    * @param subtableOnly If true, include only fields in the subtable (no prefix). If false, include
    *     all fields.

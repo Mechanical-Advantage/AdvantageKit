@@ -735,7 +735,12 @@ public class Logger {
     }
   }
 
-  /** Sets a metadata property on an output field. */
+  /**
+   * Sets a metadata property on an output field.
+   *
+   * <p>Values must be JSON-serializable and remain immutable, including nested contents. Supply a
+   * new value to update a property; receivers may cache its serialization.
+   */
   static void setOutputMetadata(String key, String property, Object value) {
     if (running && outputTable != null) {
       outputTable.setMetadata(key, property, value);
