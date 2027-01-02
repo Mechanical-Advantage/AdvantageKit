@@ -179,7 +179,7 @@ const config: Config = {
       ? {
           announcementBar: {
             id: `version-banner-${docsVersion}`,
-            content: `You are viewing documentation for AdvantageKit ${docsVersion}. <a href="${siteUrl}${defaultVersion?.path ?? "/"}">View the latest version${defaultVersion ? ` (${defaultVersion.label})` : ""} →</a>`,
+            content: `You are viewing documentation for AdvantageKit ${docsVersion}. <a href="${defaultVersion?.path ?? "/"}">View the latest version${defaultVersion ? ` (${defaultVersion.label})` : ""} →</a>`,
             backgroundColor: "#fbc30c",
             textColor: "#1c1e21",
             isCloseable: false
@@ -201,7 +201,7 @@ const config: Config = {
                 position: "left" as const,
                 items: docsVersions.map((v) => ({
                   html: v.label,
-                  href: `${siteUrl}${v.path}`,
+                  href: `pathname://${v.path}`,
                   target: "_self",
                   className:
                     v.label === docsVersion ? "dropdown__link--active" : undefined
