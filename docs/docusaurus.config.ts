@@ -222,7 +222,7 @@ const config: Config = {
       ]
     },
     footer: {
-      copyright: "Copyright © 2021-2026 Littleton Robotics",
+      copyright: "Copyright © 2021-2027 Littleton Robotics",
       links: [
         {
           label: "Littleton Robotics",

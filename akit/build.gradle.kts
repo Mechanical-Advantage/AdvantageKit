@@ -128,7 +128,7 @@ tasks.withType<Javadoc> {
         val standardOptions = this as StandardJavadocDocletOptions
         standardOptions.windowTitle = apiTitle
         standardOptions.header = "<a class=\"akit-docs-link\" href=\"https://docs.advantagekit.org\">AdvantageKit Docs</a>"
-        standardOptions.bottom = "Copyright &copy; 2021-2026 <a href=\"https://littletonrobotics.org\">Littleton Robotics</a> &middot; <a href=\"https://docs.advantagekit.org\">Documentation</a> &middot; <a href=\"https://github.com/Mechanical-Advantage/AdvantageKit\">GitHub</a>"
+        standardOptions.bottom = "Copyright &copy; 2021-2027 <a href=\"https://littletonrobotics.org\">Littleton Robotics</a> &middot; <a href=\"https://docs.advantagekit.org\">Documentation</a> &middot; <a href=\"https://github.com/Mechanical-Advantage/AdvantageKit\">GitHub</a>"
         standardOptions.overview = file("javadoc-overview.html").absolutePath
         standardOptions.links("https://docs.oracle.com/en/java/javase/25/docs/api/", "https://github.wpilib.org/allwpilib/docs/release/java/")
         standardOptions.addStringOption("-add-stylesheet", file("javadoc.css").absolutePath)
@@ -185,7 +185,7 @@ spotless {
         removeUnusedImports()
         trimTrailingWhitespace()
         endWithNewline()
-        licenseHeader("// Copyright (c) 2021-2026 Littleton Robotics\n// http://github.com/Mechanical-Advantage\n//\n// Use of this source code is governed by a BSD\n// license that can be found in the LICENSE file\n// at the root directory of this project.\n\n")
+        licenseHeader("// Copyright (c) 2021-2027 Littleton Robotics\n// http://github.com/Mechanical-Advantage\n//\n// Use of this source code is governed by a BSD\n// license that can be found in the LICENSE file\n// at the root directory of this project.\n\n")
     }
     cpp {
         target("src/main/native/**/*.cc", "src/main/native/**/*.h", "src/test/native/**/*.cc", "src/test/native/**/*.h")
@@ -193,7 +193,7 @@ spotless {
         eclipseCdt()
         trimTrailingWhitespace()
         endWithNewline()
-        licenseHeader("// Copyright (c) 2021-2026 Littleton Robotics\n// http://github.com/Mechanical-Advantage\n//\n// Use of this source code is governed by a BSD\n// license that can be found in the LICENSE file\n// at the root directory of this project.\n\n")
+        licenseHeader("// Copyright (c) 2021-2027 Littleton Robotics\n// http://github.com/Mechanical-Advantage\n//\n// Use of this source code is governed by a BSD\n// license that can be found in the LICENSE file\n// at the root directory of this project.\n\n")
     }
 }
 

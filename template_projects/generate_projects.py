@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2021-2026 Littleton Robotics
+# Copyright (c) 2021-2027 Littleton Robotics
 # http://github.com/Mechanical-Advantage
 #
 # Use of this source code is governed by a BSD
