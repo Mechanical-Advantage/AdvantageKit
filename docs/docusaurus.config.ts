@@ -129,6 +129,7 @@ const config: Config = {
                 items: docsVersions.map((v) => ({
                   html: v.label,
                   href: `pathname://${v.path}`,
+                  autoAddBaseUrl: false,
                   target: "_self",
                   className:
                     v.label === docsVersion ? "dropdown__link--active" : undefined
