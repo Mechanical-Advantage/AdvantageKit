@@ -2,13 +2,13 @@
 
 AdvantageKit is a volunteer-run project that is owned and published by the Littleton STEM Educational Foundation ("Littleton Robotics"), a non-profit organization based in the United States.
 
-_This policy was last modified on December 21st, 2026._
+_This policy was last modified on January 1st, 2027._
 
 ## Information We Collect
 
-Littleton Robotics does not collect personal information or directly collect data from users of the AdvantageKit library or documentation site ([docs.advantagekit.org](https://docs.advantagekit.org)).
+Littleton Robotics does not collect personal information or directly collect data from users of the AdvantageKit library or documentation site ([docs.advantagekit.org](https://docs.advantagekit.org) and [akit.littletonrobotics.org](https://akit.littletonrobotics.org)).
 
-When running on Systemcore, the AdvantageKit library and template projects send limited, non-personal metrics ("usage reporting") through WPILib's usage reporting API. These metrics include the AdvantageKit version and which library components or templates are used. This information is only shared with and stored by the Field Management System (FMS) when the robot is connected to a competition field at a *FIRST*® Robotics Competition event. It is associated only with the team rather than any individual, and *FIRST* publicly shares an anonymized version with team numbers removed after each season to help inform future development. See the [WPILib privacy policy](https://docs.wpilib.org/en/stable/docs/legal/privacy-policy.html) for more details.
+When running on Systemcore, the AdvantageKit library and template projects send limited, non-personal metrics ("usage reporting") through WPILib's usage reporting API. These metrics include the AdvantageKit version and which library components or templates are used. This information is only shared with and stored by the Field Management System (FMS) when the robot is connected to a competition field at a *FIRST*® Robotics Competition event. It is associated only with the team rather than any individual, and _FIRST_ publicly shares an anonymized version with team numbers removed after each season to help inform future development. See the [WPILib privacy policy](https://docs.wpilib.org/en/stable/docs/legal/privacy-policy.html) for more details.
 
 ## Children's Privacy
 
@@ -16,7 +16,9 @@ Littleton Robotics does not knowingly collect personally identifying information
 
 ## Third-Party Data Collection
 
-The AdvantageKit code repository, GitHub Maven repository (pre-2025), and documentation site are hosted by GitHub, which publishes a [privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) that applies when interacting with these services.
+The AdvantageKit code repository, GitHub Maven repository (pre-2025), and documentation site ([docs.advantagekit.org](https://docs.advantagekit.org)) are hosted by GitHub, which publishes a [privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) that applies when interacting with these services.
+
+The documentation mirror ([akit.littletonrobotics.org](https://akit.littletonrobotics.org)) is hosted by Cloudflare, which publishes a [privacy policy](https://www.cloudflare.com/privacypolicy/) that applies when interacting with this service.
 
 The search feature of the AdvantageKit documentation uses Algolia, which publishes a [privacy policy](https://www.algolia.com/policies/privacy/) that applies when interacting with this service.
 
