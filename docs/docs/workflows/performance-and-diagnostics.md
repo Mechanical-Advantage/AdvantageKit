@@ -75,6 +75,7 @@ AdvantageKit automatically monitors its own logging pipeline and publishes diagn
 | **Receiver Queue Warning**  | "Log data receivers are falling behind. If logging with compression, consider lowering the preset or disabling compression."                                      | The log receiver queue has been partially full for a sustained period, indicating that data receivers are falling behind. Remains active for at least 30 seconds once triggered.   |
 | **Receiver Queue Overflow** | "Log data receivers are not keeping up, some AdvantageKit data will be lost. If logging with compression, consider lowering the preset or disabling compression." | The log receiver queue reached full capacity and AdvantageKit had to drop log cycles to avoid blocking the main robot loop. Remains active for at least 30 seconds once triggered. |
 | **Console Capture Failure** | "Failed to capture console data to AdvantageKit log."                                                                                                             | Systemcore console capture failed to start or encountered an error, so console output is not being saved to the AdvantageKit log.                                                  |
+| **Null Value**              | "Skipped logging '...' because ... is null." | Robot code tried to log an array with a `null` element or a record with a `null` component. Remains active until the robot code restarts, even if later values are valid. |
 
 </div>
 

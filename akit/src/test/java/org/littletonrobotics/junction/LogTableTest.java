@@ -15,12 +15,15 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.wpilib.units.Units.Rotations;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Twist2d;
+import org.wpilib.simulation.AlertSim;
 import org.wpilib.units.measure.Angle;
 
 /*
@@ -28,6 +31,15 @@ import org.wpilib.units.measure.Angle;
  */
 public class LogTableTest {
   public static record TestRecord(int x, double y) {}
+
+  public enum Mode {
+    A,
+    B
+  }
+
+  public static record PoseRecord(Pose2d pose, Mode mode) {}
+
+  public static record NestedRecord(PoseRecord inner) {}
 
   public enum TestEnum {
     ALPHA,
@@ -203,6 +215,80 @@ public class LogTableTest {
     table.put("Records", new TestRecord[] {new TestRecord(1, 2.0), null});
 
     assertTrue(table.getAll(true).isEmpty());
+  }
+
+  @Test
+  public void TestNullValueAlerts() {
+    LogTable table = new LogTable(0);
+
+    // Fields that are null don't create an alert
+    new NullDefaultInputsAutoLogged().toLog(table.getSubtable("NullFields"));
+
+    // Repeated writes create one alert per field, and the last valid value is kept
+    table.getSubtable("NullElements").put("Strings", new String[] {"a", "b"});
+    for (int i = 0; i < 3; i++) {
+      LogTable subtable = table.getSubtable("NullElements");
+      subtable.put("Strings", new String[] {"c", null});
+      subtable.put("Structs", new Twist2d[] {null, new Twist2d()});
+    }
+    assertArrayEquals(new String[] {"a", "b"}, table.get("NullElements/Strings").getStringArray());
+
+    List<String> alerts =
+        Arrays.stream(AlertSim.getActive())
+            .map(alert -> alert.text)
+            .filter(text -> text.contains("/Null"))
+            .sorted()
+            .toList();
+    assertEquals(2, alerts.size());
+    assertTrue(
+        alerts
+            .get(0)
+            .contains("\"/NullElements/Strings\" because the element at index 1 is null."));
+    assertTrue(
+        alerts
+            .get(1)
+            .contains("\"/NullElements/Structs\" because the element at index 0 is null."));
+
+    // The Driver Station doesn't support slashes in alert IDs
+    assertTrue(Arrays.stream(AlertSim.getActive()).noneMatch(alert -> alert.id.contains("/")));
+  }
+
+  @Test
+  public void TestRecordsWithNullComponents() {
+    LogTable table = new LogTable(0);
+    PoseRecord valid = new PoseRecord(new Pose2d(1.0, 2.0, new Rotation2d()), Mode.A);
+    PoseRecord nullPose = new PoseRecord(null, Mode.A);
+    PoseRecord nullMode = new PoseRecord(new Pose2d(), null);
+
+    // The last valid value is kept
+    table.put("NullRecords/Single", valid);
+    table.put("NullRecords/Single", nullPose);
+    assertEquals(valid, table.get("NullRecords/Single", nullMode));
+
+    // Arrays and nested records are skipped
+    table.put("NullRecords/Array", new PoseRecord[] {valid, nullMode});
+    table.put("NullRecords/Nested", new NestedRecord(nullPose));
+    assertNull(table.get("NullRecords/Array"));
+    assertNull(table.get("NullRecords/Nested"));
+
+    // Logging works again when the value is valid
+    PoseRecord updated = new PoseRecord(new Pose2d(3.0, 4.0, new Rotation2d()), Mode.B);
+    table.put("NullRecords/Single", updated);
+    table.put("NullRecords/Nested", new NestedRecord(updated));
+    assertEquals(updated, table.get("NullRecords/Single", valid));
+    assertEquals(
+        new NestedRecord(updated), table.get("NullRecords/Nested", new NestedRecord(valid)));
+
+    List<String> alerts =
+        Arrays.stream(AlertSim.getActive())
+            .map(alert -> alert.text)
+            .filter(text -> text.contains("/NullRecords/"))
+            .sorted()
+            .toList();
+    assertEquals(3, alerts.size());
+    assertTrue(alerts.get(0).contains("Array\" because record component \"mode\" is null."));
+    assertTrue(alerts.get(1).contains("Nested\" because record component \"inner.pose\" is null."));
+    assertTrue(alerts.get(2).contains("Single\" because record component \"pose\" is null."));
   }
 
   @Test
